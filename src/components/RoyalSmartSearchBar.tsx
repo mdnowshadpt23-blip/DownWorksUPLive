@@ -170,8 +170,9 @@ export function RoyalSmartSearchBar({
   // Interactive Frosted Ice state machine
   const [frostPhase, setFrostPhase] = useState<FrostPhase>('frosted');
   const [shatterKey, setShatterKey] = useState(0);
+  const [shatterRecoil, setShatterRecoil] = useState(false);
   const [shatterOrigin, setShatterOrigin] = useState<{ x: number; y: number } | null>(null);
-  const [thawOrigin, setThawOrigin] = useState<{ x: number; y: number } | null>(null);
+  const [hoverPoint, setHoverPoint] = useState<{ x: number; y: number } | null>(null);
 
   const isHoveredRef = useRef(false);
   const isFocusedRef = useRef(false);
@@ -179,6 +180,7 @@ export function RoyalSmartSearchBar({
   const regenTimerRef = useRef<number | null>(null);
   const clearTimerRef = useRef<number | null>(null);
   const frostDoneTimerRef = useRef<number | null>(null);
+  const recoilTimerRef = useRef<number | null>(null);
 
   const searchPillRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -198,6 +200,10 @@ export function RoyalSmartSearchBar({
     if (frostDoneTimerRef.current !== null) {
       window.clearTimeout(frostDoneTimerRef.current);
       frostDoneTimerRef.current = null;
+    }
+    if (recoilTimerRef.current !== null) {
+      window.clearTimeout(recoilTimerRef.current);
+      recoilTimerRef.current = null;
     }
   };
 
@@ -238,31 +244,47 @@ export function RoyalSmartSearchBar({
   const handlePillMouseEnter = (e: React.MouseEvent<HTMLFormElement>) => {
     isHoveredRef.current = true;
     clearTimers();
+    setHoverPoint(getRelativePoint(e.clientX, e.clientY));
     if (frostPhase === 'frosted' || frostPhase === 'regenerating') {
-      setThawOrigin(getRelativePoint(e.clientX, e.clientY));
-      setFrostPhase('thawing');
+      // Gently warm & thin the frost on hover so clicking reliably triggers a full shatter,
+      // while lingering without clicking still melts it away smoothly for seamless typing.
+      setFrostPhase('warming');
       clearTimerRef.current = window.setTimeout(() => {
         clearTimerRef.current = null;
-        setFrostPhase('clear');
-      }, 540);
+        if (isHoveredRef.current) {
+          setFrostPhase('clear');
+        }
+      }, 2200);
+    }
+  };
+
+  const handlePillMouseMove = (e: React.MouseEvent<HTMLFormElement>) => {
+    if (frostPhase === 'warming') {
+      setHoverPoint(getRelativePoint(e.clientX, e.clientY));
     }
   };
 
   const handlePillMouseLeave = () => {
     isHoveredRef.current = false;
+    setHoverPoint(null);
     if (!isFocusedRef.current && queryRef.current.trim().length === 0) {
       scheduleFrostRegeneration(850);
     }
   };
 
   const handlePillPointerDown = (e: React.PointerEvent<HTMLFormElement>) => {
-    // Shatter immediately if frosted, regenerating, or mid-thaw (handles both mobile tap and rapid desktop click!)
-    if (frostPhase === 'frosted' || frostPhase === 'regenerating' || frostPhase === 'thawing') {
+    // Shatter dramatically whenever clicked/tapped while frosted, regenerating, or warming!
+    if (frostPhase === 'frosted' || frostPhase === 'regenerating' || frostPhase === 'warming') {
       clearTimers();
       setShatterOrigin(getRelativePoint(e.clientX, e.clientY));
       setShatterKey((k) => k + 1);
       setFrostPhase('shattered');
       setShowSuggestions(true);
+      setShatterRecoil(true);
+      recoilTimerRef.current = window.setTimeout(() => {
+        recoilTimerRef.current = null;
+        setShatterRecoil(false);
+      }, 150);
       clearTimerRef.current = window.setTimeout(() => {
         clearTimerRef.current = null;
         setFrostPhase('clear');
@@ -448,9 +470,12 @@ export function RoyalSmartSearchBar({
         ref={searchPillRef}
         onSubmit={handleSubmit}
         onMouseEnter={handlePillMouseEnter}
+        onMouseMove={handlePillMouseMove}
         onMouseLeave={handlePillMouseLeave}
         onPointerDown={handlePillPointerDown}
-        className="relative p-[2.5px] rounded-full bg-gradient-to-r from-[#006A4E] via-[#C69C4B] to-[#D92338] shadow-[0_22px_48px_-12px_rgba(0,18,14,0.8)]"
+        className={`relative p-[2.5px] rounded-full bg-gradient-to-r from-[#006A4E] via-[#C69C4B] to-[#D92338] shadow-[0_22px_48px_-12px_rgba(0,18,14,0.8)] transition-transform duration-150 ${
+          shatterRecoil ? 'scale-[0.985]' : 'scale-100'
+        }`}
       >
         <div className="relative rounded-full bg-gradient-to-r from-[#071914] via-[#0B231C] to-[#071813] flex items-center gap-2 sm:gap-2.5 pl-2 pr-2 py-1.5">
           {/* Circular Freelancer/User Medallion */}
@@ -539,7 +564,7 @@ export function RoyalSmartSearchBar({
           weatherTheme={activeWeatherTheme}
           shatterOrigin={shatterOrigin}
           shatterKey={shatterKey}
-          thawOrigin={thawOrigin}
+          hoverPoint={hoverPoint}
         />
       </form>
     </div>
