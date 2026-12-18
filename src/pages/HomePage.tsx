@@ -81,7 +81,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
   }, []);
 
   return (
-    <div className="bg-[#F8F6EF] text-[#0A0C0B]">
+    <div className="bg-[#F8F6EF] text-[#0A0C0B] pb-36">
       {/* 1. Royal Ivory Category Strip */}
       <div className="bg-white/95 border-b border-[#E3DCC9]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-5 overflow-x-auto no-scrollbar">
@@ -134,37 +134,30 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
       )}
 
       {/* 3. Full-Width, Full-Height Freelancer Portrait Mosaic Backdrop Hero with Overlaid Copy & Search */}
-      <section className="relative overflow-hidden bg-[#002E22] text-white border-b-2 border-[#D92338] min-h-[540px] lg:min-h-[600px] flex items-center">
-        {/* Full-Bleed Freelancer Portrait Wall (100% width & 100% height of hero) */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 grid-rows-3 gap-[2px] bg-[#00241A]"
-        >
-          {heroMosaicTiles.map((tile) => (
-            <div key={tile.tileKey} className="relative w-full h-full overflow-hidden bg-[#003124]">
-              <ImageWithFallback
-                src={tile.imageUrl}
-                alt={`${tile.name}, ${tile.specialty}`}
-                fallbackLabel={tile.name}
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-          ))}
+      <section className="relative overflow-x-clip bg-[#002E22] text-white border-b-2 border-[#D92338] min-h-[580px] lg:min-h-[640px] flex flex-col justify-between">
+        {/* Clipped Background Layer (Full-Bleed Freelancer Portrait Wall + Directional Scrims) */}
+        <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+          <div className="absolute inset-0 w-full h-full grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 grid-rows-3 gap-[2px] bg-[#00241A]">
+            {heroMosaicTiles.map((tile) => (
+              <div key={tile.tileKey} className="relative w-full h-full overflow-hidden bg-[#003124]">
+                <ImageWithFallback
+                  src={tile.imageUrl}
+                  alt={`${tile.name}, ${tile.specialty}`}
+                  fallbackLabel={tile.name}
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Bangladesh Bottle-Green Directional Scrim — Keeps Portraits Visible While Ensuring Crisp Text Contrast */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#00261C]/92 via-[#003829]/78 to-[#002B20]/55" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#002017]/88 via-transparent to-[#002017]/45" />
         </div>
 
-        {/* Bangladesh Bottle-Green Directional Scrim — Keeps Portraits Visible While Ensuring Crisp Text Contrast */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#00261C]/92 via-[#003829]/78 to-[#002B20]/55"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#002017]/80 via-transparent to-[#002017]/45"
-        />
-
         {/* Foreground Content Layered Directly Over the Full-Width Freelancer Photo Background */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 w-full">
-          <div className="max-w-2xl mx-auto md:mx-0 space-y-6 text-center md:text-left">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 lg:pt-16 lg:pb-12 w-full flex flex-col justify-between flex-1">
+          <div className="max-w-2xl mx-auto md:mx-0 space-y-5 text-center md:text-left">
             <h1
               className="font-display font-bold tracking-tight leading-[1.12] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
               style={{ fontSize: 'clamp(2.2rem, 4.6vw, 3.85rem)', textWrap: 'balance' }}
@@ -186,13 +179,6 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                 'Hire proven independent specialists with confidence — transparent BDT (৳) terms, bKash, Nagad, Rocket, Upay, Bank & Cash Pickup payouts, starting at ৳500.'
               )}
             </p>
-
-            {/* Royal Smart Search & Marketplace Suggestions Bar (Image 1 Style in Royal Palette) */}
-            <RoyalSmartSearchBar
-              mode={isFreelancerAccount ? 'jobs' : 'talent'}
-              onSearch={onSearchRedirect}
-              avatarUrl={HERO_FREELANCER_MOSAIC[1]?.imageUrl}
-            />
 
             {/* Strictly Role-Aware CTA Buttons */}
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-3.5 pt-1">
@@ -277,6 +263,18 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
         </div>
         <div className="absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
       </section>
+
+      {/* Fixed Bottom-Center Docked Royal Smart Search & Bangladesh Weather Frost Bar */}
+      <div className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-3xl pointer-events-none">
+        <div className="pointer-events-auto">
+          <RoyalSmartSearchBar
+            mode={isFreelancerAccount ? 'jobs' : 'talent'}
+            onSearch={onSearchRedirect}
+            avatarUrl={HERO_FREELANCER_MOSAIC[1]?.imageUrl}
+            centered
+          />
+        </div>
+      </div>
 
       {/* 4. Upwork-Style "Find quality talent or specialists" Category Cards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">

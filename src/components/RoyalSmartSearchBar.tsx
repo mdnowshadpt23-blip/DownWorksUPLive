@@ -1,7 +1,25 @@
-import { useMemo, useRef, useState } from 'react';
-import { ArrowUp, BadgeCheck, Mic, MicOff, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowUp,
+  BadgeCheck,
+  Cloud,
+  CloudLightning,
+  CloudRain,
+  Mic,
+  MicOff,
+  Snowflake,
+  Sparkles,
+  Sun,
+  X,
+} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useMarketplace } from '../context/MarketplaceContext';
+import {
+  useBangladeshWeather,
+  WEATHER_LABELS,
+  type BangladeshWeatherTheme,
+} from '../hooks/useBangladeshWeather';
+import { FrostedIceOverlay, type FrostPhase } from './FrostedIceOverlay';
 
 interface SuggestionItem {
   id: string;
@@ -43,69 +61,222 @@ const TALENT_SUGGESTIONS: SuggestionItem[] = [
   },
   {
     id: 'content-writer',
-    bn: 'কন্টেন্ট রাইটার ও ব্র্যান্ড কপিরাইটার',
-    en: 'Content Writer & Brand Copywriter',
+    bn: 'কনটেন্ট রাইটার ও ব্র্যান্ড স্ট্র্যাটেজিস্ট',
+    en: 'Content Writer & Brand Strategist',
     query: 'Writing',
   },
 ];
 
 const JOB_SUGGESTIONS: SuggestionItem[] = [
   {
-    id: 'job-react',
-    bn: 'রিয়েক্ট ও টাইপস্ক্রিপ্ট ওয়েব অ্যাপ (৳২,২০০/ঘণ্টা)',
-    en: 'React & TypeScript Web App',
-    query: 'React',
+    id: 'job-ecommerce',
+    bn: 'ই-কমার্স ওয়েবসাইট ও পেমেন্ট ইন্টিগ্রেশন',
+    en: 'E-commerce Website & Payment Integration',
+    query: 'Web',
   },
   {
     id: 'job-ui',
-    bn: 'ক্লিনিক পোর্টাল ও অ্যাপ ইউআই ডিজাইন',
-    en: 'Clinic Portal & App UI Design',
+    bn: 'ফিগমা মোবাইল অ্যাপ ইউআই ডিজাইন',
+    en: 'Figma Mobile App UI Design',
     query: 'Design',
   },
   {
-    id: 'job-fixed-500',
-    bn: 'ফিক্সড প্রজেক্ট (৳৫০০ থেকে শুরু)',
-    en: 'Fixed Projects (From ৳500)',
-    query: '',
+    id: 'job-nextjs',
+    bn: 'রিয়েক্ট / নেক্সট.জেএস ড্যাশবোর্ড ডেভেলপমেন্ট',
+    en: 'React / Next.js Dashboard Development',
+    query: 'React',
+  },
+  {
+    id: 'job-ai',
+    bn: 'এআই চ্যাটবট ও অটোমেশন ওয়ার্কফ্লো',
+    en: 'AI Chatbot & Automation Workflow',
+    query: 'AI',
   },
   {
     id: 'job-seo',
-    bn: 'বিটুবি এসইও ও কনটেন্ট স্ট্র্যাটেজি',
-    en: 'B2B SEO & Content Strategy',
-    query: 'SEO',
-  },
-  {
-    id: 'job-data',
-    bn: 'পাইথন ডেটা অ্যানালিটিক্স ও ড্যাশবোর্ড',
-    en: 'Python Data Analytics & Dashboard',
-    query: 'Data',
-  },
-  {
-    id: 'job-mobile',
-    bn: 'অ্যান্ড্রয়েড ও ফ্লাটার অ্যাপ প্রজেক্ট',
-    en: 'Android & Flutter App Project',
-    query: 'Mobile',
+    bn: 'টেকনিক্যাল এসইও ও গ্রোথ মার্কেটিং',
+    en: 'Technical SEO & Growth Marketing',
+    query: 'Marketing',
   },
 ];
+
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike {
+  0: SpeechRecognitionAlternativeLike;
+}
+
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
 
 interface RoyalSmartSearchBarProps {
   mode: 'jobs' | 'talent';
   onSearch: (mode: 'jobs' | 'talent', query: string) => void;
   avatarUrl?: string;
+  centered?: boolean;
 }
 
 export function RoyalSmartSearchBar({
   mode,
   onSearch,
   avatarUrl,
+  centered = true,
 }: RoyalSmartSearchBarProps) {
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, toggleLang, t, formatNumber } = useLanguage();
   const { user, myFreelancerProfile, pushToast } = useMarketplace();
+  const liveWeather = useBangladeshWeather();
+  const [overrideWeather, setOverrideWeather] = useState<BangladeshWeatherTheme | null>(null);
+
+  const activeWeatherTheme: BangladeshWeatherTheme = overrideWeather ?? liveWeather.theme;
+
+  const WEATHER_ORDER: (BangladeshWeatherTheme | null)[] = [
+    null,
+    'winter_frost',
+    'monsoon_rain',
+    'thunderstorm',
+    'sunny_golden',
+    'cloudy_breeze',
+  ];
+
+  const cycleWeatherPreview = () => {
+    const idx = WEATHER_ORDER.indexOf(overrideWeather);
+    const next = WEATHER_ORDER[(idx + 1) % WEATHER_ORDER.length];
+    setOverrideWeather(next);
+    // Briefly show the weather frost animation when previewing
+    if (!isFocusedRef.current && queryRef.current.trim().length === 0) {
+      clearTimers();
+      setFrostPhase('frosted');
+    }
+  };
+
+  const WeatherIcon =
+    activeWeatherTheme === 'winter_frost'
+      ? Snowflake
+      : activeWeatherTheme === 'monsoon_rain'
+        ? CloudRain
+        : activeWeatherTheme === 'thunderstorm'
+          ? CloudLightning
+          : activeWeatherTheme === 'sunny_golden'
+            ? Sun
+            : Cloud;
 
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [listening, setListening] = useState(false);
+
+  // Interactive Frosted Ice state machine
+  const [frostPhase, setFrostPhase] = useState<FrostPhase>('frosted');
+  const [shatterKey, setShatterKey] = useState(0);
+  const [shatterOrigin, setShatterOrigin] = useState<{ x: number; y: number } | null>(null);
+  const [thawOrigin, setThawOrigin] = useState<{ x: number; y: number } | null>(null);
+
+  const isHoveredRef = useRef(false);
+  const isFocusedRef = useRef(false);
+  const queryRef = useRef('');
+  const regenTimerRef = useRef<number | null>(null);
+  const clearTimerRef = useRef<number | null>(null);
+  const frostDoneTimerRef = useRef<number | null>(null);
+
+  const searchPillRef = useRef<HTMLFormElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
+
+  queryRef.current = query;
+
+  const clearTimers = () => {
+    if (regenTimerRef.current !== null) {
+      window.clearTimeout(regenTimerRef.current);
+      regenTimerRef.current = null;
+    }
+    if (clearTimerRef.current !== null) {
+      window.clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = null;
+    }
+    if (frostDoneTimerRef.current !== null) {
+      window.clearTimeout(frostDoneTimerRef.current);
+      frostDoneTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearTimers();
+    };
+  }, []);
+
+  const scheduleFrostRegeneration = (delayMs = 900) => {
+    if (regenTimerRef.current !== null) {
+      window.clearTimeout(regenTimerRef.current);
+    }
+    regenTimerRef.current = window.setTimeout(() => {
+      regenTimerRef.current = null;
+      if (isHoveredRef.current || isFocusedRef.current || queryRef.current.trim().length > 0) {
+        return;
+      }
+      setFrostPhase('regenerating');
+      frostDoneTimerRef.current = window.setTimeout(() => {
+        frostDoneTimerRef.current = null;
+        if (!isHoveredRef.current && !isFocusedRef.current && queryRef.current.trim().length === 0) {
+          setFrostPhase('frosted');
+        }
+      }, 1250);
+    }, delayMs);
+  };
+
+  const getRelativePoint = (clientX: number, clientY: number) => {
+    const rect = searchPillRef.current?.getBoundingClientRect();
+    if (!rect) return { x: 260, y: 28 };
+    return {
+      x: Math.max(0, Math.min(rect.width, clientX - rect.left)),
+      y: Math.max(0, Math.min(rect.height, clientY - rect.top)),
+    };
+  };
+
+  const handlePillMouseEnter = (e: React.MouseEvent<HTMLFormElement>) => {
+    isHoveredRef.current = true;
+    clearTimers();
+    if (frostPhase === 'frosted' || frostPhase === 'regenerating') {
+      setThawOrigin(getRelativePoint(e.clientX, e.clientY));
+      setFrostPhase('thawing');
+      clearTimerRef.current = window.setTimeout(() => {
+        clearTimerRef.current = null;
+        setFrostPhase('clear');
+      }, 540);
+    }
+  };
+
+  const handlePillMouseLeave = () => {
+    isHoveredRef.current = false;
+    if (!isFocusedRef.current && queryRef.current.trim().length === 0) {
+      scheduleFrostRegeneration(850);
+    }
+  };
+
+  const handlePillPointerDown = (e: React.PointerEvent<HTMLFormElement>) => {
+    // Shatter immediately if frosted, regenerating, or mid-thaw (handles both mobile tap and rapid desktop click!)
+    if (frostPhase === 'frosted' || frostPhase === 'regenerating' || frostPhase === 'thawing') {
+      clearTimers();
+      setShatterOrigin(getRelativePoint(e.clientX, e.clientY));
+      setShatterKey((k) => k + 1);
+      setFrostPhase('shattered');
+      setShowSuggestions(true);
+      clearTimerRef.current = window.setTimeout(() => {
+        clearTimerRef.current = null;
+        setFrostPhase('clear');
+      }, 420);
+
+      // Focus input seamlessly unless user specifically clicked one of the action buttons
+      const target = e.target as HTMLElement;
+      if (!target.closest('button')) {
+        window.requestAnimationFrame(() => {
+          inputRef.current?.focus();
+        });
+      }
+    }
+  };
 
   const baseSuggestions = mode === 'jobs' ? JOB_SUGGESTIONS : TALENT_SUGGESTIONS;
 
@@ -128,23 +299,42 @@ export function RoyalSmartSearchBar({
 
   const handleChipClick = (item: SuggestionItem) => {
     const displayLabel = lang === 'bn' ? item.bn : item.en;
+    clearTimers();
+    setFrostPhase('clear');
     setQuery(item.query || displayLabel);
     onSearch(mode, item.query);
   };
 
   const handleVoiceSearch = () => {
-    if (listening && recognitionRef.current) {
-      recognitionRef.current.stop();
-      setListening(false);
-      return;
-    }
+    clearTimers();
+    setFrostPhase('clear');
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        start: () => void;
+        stop: () => void;
+        onstart: (() => void) | null;
+        onend: (() => void) | null;
+        onerror: (() => void) | null;
+        onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        start: () => void;
+        stop: () => void;
+        onstart: (() => void) | null;
+        onend: (() => void) | null;
+        onerror: (() => void) | null;
+        onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+      };
+    };
 
-    const SpeechRecognitionCtor =
-      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
-        .SpeechRecognition ||
-      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
-
-    if (!SpeechRecognitionCtor) {
+    const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechCtor) {
       pushToast(
         'info',
         t(
@@ -155,18 +345,14 @@ export function RoyalSmartSearchBar({
       return;
     }
 
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+
     try {
-      const recognition = new SpeechRecognitionCtor() as {
-        lang: string;
-        interimResults: boolean;
-        maxAlternatives: number;
-        onstart: () => void;
-        onend: () => void;
-        onerror: () => void;
-        onresult: (event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-        start: () => void;
-        stop: () => void;
-      };
+      const recognition = new SpeechCtor();
       recognition.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
@@ -193,10 +379,14 @@ export function RoyalSmartSearchBar({
     './assets/freelancers/fl_2.jpg';
 
   return (
-    <div className="w-full max-w-3xl mx-auto md:mx-0 space-y-2.5 text-left">
+    <div
+      className={`w-full max-w-3xl space-y-2.5 text-left ${
+        centered ? 'mx-auto' : 'mx-auto md:mx-0'
+      }`}
+    >
       {/* 1. Floating Suggested Chips Pill (DownWorksUp Marketplace Suggestions) */}
       {showSuggestions && (
-        <div className="royal-search-pill-surface relative bg-white/98 backdrop-blur-md border border-[#DFD8C4] rounded-full px-3 sm:px-4 py-1.5 shadow-[0_10px_28px_-10px_rgba(0,30,22,0.4)] flex items-center gap-2.5">
+        <div className="royal-search-pill-surface relative bg-white/98 backdrop-blur-md border border-[#DFD8C4] rounded-full px-3 sm:px-4 py-1.5 shadow-[0_12px_30px_-10px_rgba(0,30,22,0.45)] flex items-center gap-2.5">
           <div className="inline-flex items-center gap-1.5 shrink-0 pr-2.5 border-r border-[#DFD8C4]">
             <Sparkles className="w-4 h-4 text-[#C69C4B] shrink-0" />
             <span className="text-xs sm:text-sm font-bold text-[#004432] whitespace-nowrap">
@@ -220,6 +410,30 @@ export function RoyalSmartSearchBar({
 
           <button
             type="button"
+            onClick={cycleWeatherPreview}
+            title={
+              overrideWeather
+                ? t(
+                    'বাংলাদেশের লাইভ আবহাওয়া অ্যানিমেশন পরিবর্তন করতে ক্লিক করুন',
+                    'Click to cycle Bangladesh weather animation'
+                  )
+                : t(
+                    'ঢাকা, বাংলাদেশ লাইভ আবহাওয়া · ক্লিক করে অন্য আবহাওয়া দেখুন',
+                    'Live Dhaka, Bangladesh weather · click to preview other weather'
+                  )
+            }
+            className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#F3F8F5] hover:bg-[#E8F4EF] border border-[#D8DFDA] text-[11px] font-medium text-[#004432] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            <WeatherIcon className="w-3.5 h-3.5 text-[#006A4E] shrink-0" />
+            <span>
+              {overrideWeather
+                ? t(WEATHER_LABELS[overrideWeather].bn, WEATHER_LABELS[overrideWeather].en)
+                : `${t('ঢাকা', 'BD')} ${formatNumber(liveWeather.temperatureC)}°C`}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowSuggestions(false)}
             aria-label={t('সাজেস্ট বন্ধ করুন', 'Close suggestions')}
             className="p-1 text-[#5A5445] hover:text-[#D92338] rounded-full hover:bg-black/5 shrink-0 cursor-pointer transition-colors"
@@ -229,14 +443,18 @@ export function RoyalSmartSearchBar({
         </div>
       )}
 
-      {/* 2. Signature Royal Gradient-Bordered Smart Search Capsule */}
+      {/* 2. Signature Royal Dark Obsidian-Emerald Smart Search Capsule + Interactive Snowy Graphic-Design Frost Overlay */}
       <form
+        ref={searchPillRef}
         onSubmit={handleSubmit}
-        className="p-[2.5px] rounded-full bg-gradient-to-r from-[#006A4E] via-[#C69C4B] to-[#D92338] shadow-[0_18px_40px_-14px_rgba(0,25,18,0.65)]"
+        onMouseEnter={handlePillMouseEnter}
+        onMouseLeave={handlePillMouseLeave}
+        onPointerDown={handlePillPointerDown}
+        className="relative p-[2.5px] rounded-full bg-gradient-to-r from-[#006A4E] via-[#C69C4B] to-[#D92338] shadow-[0_22px_48px_-12px_rgba(0,18,14,0.8)]"
       >
-        <div className="royal-search-pill-surface rounded-full bg-white flex items-center gap-2 sm:gap-2.5 pl-2 pr-2 py-1.5">
+        <div className="relative rounded-full bg-gradient-to-r from-[#071914] via-[#0B231C] to-[#071813] flex items-center gap-2 sm:gap-2.5 pl-2 pr-2 py-1.5">
           {/* Circular Freelancer/User Medallion */}
-          <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#C69C4B]/75 bg-[#003124] shrink-0">
+          <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#E5C784]/85 bg-[#003124] shrink-0">
             <img
               src={badgeAvatar}
               alt="DownWorksUp"
@@ -245,11 +463,25 @@ export function RoyalSmartSearchBar({
             />
           </div>
 
-          {/* Search Text Input */}
+          {/* Search Text Input (High-Contrast White Text on Deep Dark Capsule) */}
           <input
+            ref={inputRef}
             type="text"
             value={query}
-            onFocus={() => setShowSuggestions(true)}
+            onFocus={() => {
+              isFocusedRef.current = true;
+              clearTimers();
+              setShowSuggestions(true);
+              if (frostPhase !== 'shattered') {
+                setFrostPhase('clear');
+              }
+            }}
+            onBlur={() => {
+              isFocusedRef.current = false;
+              if (!isHoveredRef.current && queryRef.current.trim().length === 0) {
+                scheduleFrostRegeneration(1000);
+              }
+            }}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               mode === 'jobs'
@@ -262,7 +494,7 @@ export function RoyalSmartSearchBar({
                     'Search freelancers, skills, or services...'
                   )
             }
-            className="flex-1 min-w-0 bg-transparent px-1.5 py-2 text-sm sm:text-base text-[#0A0C0B] placeholder:text-[#5B6560] focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent px-1.5 py-2 text-sm sm:text-base text-[#F4FBF8] placeholder:text-[#9FC7B8] focus:outline-none"
           />
 
           {/* Compact Inline Language Toggle Chip (বাং / EN) */}
@@ -270,7 +502,7 @@ export function RoyalSmartSearchBar({
             type="button"
             onClick={toggleLang}
             title={t('ইংরেজিতে পরিবর্তন করুন', 'Switch to Bangla')}
-            className="hidden xs:inline-flex sm:inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl border border-[#DFD8C4] hover:border-[#006A4E] text-xs font-semibold text-[#004432] bg-[#FAF9F4] hover:bg-[#E8F4EF] transition-colors shrink-0 cursor-pointer"
+            className="hidden xs:inline-flex sm:inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl border border-[#C69C4B]/55 hover:border-[#E5C784] text-xs font-semibold text-[#F4E6C1] bg-white/10 hover:bg-white/16 transition-colors shrink-0 cursor-pointer"
           >
             {lang === 'bn' ? 'বাং' : 'EN'}
           </button>
@@ -283,8 +515,8 @@ export function RoyalSmartSearchBar({
             title={t('ভয়েস সার্চ', 'Voice search')}
             className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
               listening
-                ? 'bg-[#D92338] text-white ring-4 ring-[#D92338]/30 animate-pulse'
-                : 'bg-[#F2F4F2] hover:bg-[#E8F4EF] text-[#1E2421] hover:text-[#004432]'
+                ? 'bg-[#D92338] text-white ring-4 ring-[#D92338]/35 animate-pulse'
+                : 'bg-white/12 hover:bg-white/20 text-[#E8F6F0] hover:text-white border border-white/15'
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -295,11 +527,20 @@ export function RoyalSmartSearchBar({
             type="submit"
             aria-label={t('খুঁজুন', 'Search')}
             title={t('খুঁজুন', 'Search')}
-            className="w-10 h-10 rounded-full bg-gradient-to-br from-[#006A4E] to-[#003E2E] hover:from-[#007D5C] hover:to-[#004E3A] text-white flex items-center justify-center shadow-md shrink-0 transition-all cursor-pointer"
+            className="w-10 h-10 rounded-full bg-gradient-to-br from-[#008260] to-[#00573F] hover:from-[#009971] hover:to-[#006A4E] text-white border border-[#E5C784]/45 flex items-center justify-center shadow-md shrink-0 transition-all cursor-pointer"
           >
             <ArrowUp className="w-4 h-4" />
           </button>
         </div>
+
+        {/* Interactive Weather-Reactive Frosted Overlay — shatters on click, clears on mouse enter, auto-regenerates on leave */}
+        <FrostedIceOverlay
+          phase={frostPhase}
+          weatherTheme={activeWeatherTheme}
+          shatterOrigin={shatterOrigin}
+          shatterKey={shatterKey}
+          thawOrigin={thawOrigin}
+        />
       </form>
     </div>
   );

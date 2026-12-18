@@ -156,9 +156,9 @@ export function TopNav({
 
   return (
     <header className="sticky top-0 z-40 bg-gradient-to-r from-[#002D21] via-[#003F2E] to-[#002A1F] text-white shadow-[0_8px_24px_-12px_rgba(0,30,22,0.55)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        {/* Left Cluster: Brand Wordmark + Upwork-style Rounded Header Search */}
-        <div className="flex items-center gap-4 min-w-0">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+        {/* Left Cluster: Brand Wordmark + Safe-Width Header Search */}
+        <div className="flex items-center gap-3 lg:gap-4 shrink-0 mr-1 lg:mr-2">
           <button
             type="button"
             onClick={() => {
@@ -171,10 +171,10 @@ export function TopNav({
             DownWorks<span className="text-[#FF5A6B]">Up</span>
           </button>
 
-          {/* Compact Header Search Bar matching Reference Images 1–4 */}
+          {/* Responsive Header Search Bar — Safe Fixed Widths to Guarantee Zero Overlap */}
           <form
             onSubmit={handleHeaderSearchSubmit}
-            className="hidden md:flex items-center h-9 w-48 xl:w-64 rounded-full bg-white/12 hover:bg-white/16 focus-within:bg-white/20 border border-white/20 focus-within:border-white/45 px-2.5 gap-1.5 transition-colors"
+            className="hidden md:flex lg:hidden xl:flex items-center w-40 xl:w-44 2xl:w-56 h-9 rounded-full bg-white/12 hover:bg-white/16 focus-within:bg-white/20 border border-white/20 focus-within:border-white/45 px-3 gap-2 transition-colors overflow-hidden shrink-0"
           >
             <button
               type="submit"
@@ -188,7 +188,7 @@ export function TopNav({
                 value={guestSearchMode}
                 onChange={(e) => setGuestSearchMode(e.target.value as 'jobs' | 'talent')}
                 aria-label={t('সার্চ ধরন', 'Search type')}
-                className="bg-transparent text-[11px] font-semibold text-[#D6E8E0] focus:outline-none cursor-pointer pr-1 border-r border-white/20"
+                className="bg-transparent text-[11px] font-semibold text-[#D6E8E0] focus:outline-none cursor-pointer pr-1 border-r border-white/20 shrink-0"
               >
                 <option value="jobs" className="text-[#0A0C0B]">
                   {t('কাজ', 'Jobs')}
@@ -207,14 +207,14 @@ export function TopNav({
                   ? t('ট্যালেন্ট খুঁজুন...', 'Search talent')
                   : t('কাজ খুঁজুন...', 'Search')
               }
-              className="flex-1 min-w-0 bg-transparent text-xs text-white placeholder:text-[#C5DFD4] focus:outline-none"
+              className="flex-1 min-w-0 w-full bg-transparent text-xs text-white placeholder:text-[#C5DFD4] focus:outline-none truncate"
             />
             {headerQuery && (
               <button
                 type="button"
                 onClick={() => setHeaderQuery('')}
                 aria-label="Clear search"
-                className="text-[#C5DFD4] hover:text-white cursor-pointer"
+                className="text-[#C5DFD4] hover:text-white shrink-0 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -225,7 +225,7 @@ export function TopNav({
         {/* Center/Right Navigation Links — Strictly Role-Isolated + Upwork Find Work Dropdown */}
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-5 text-sm font-medium"
+          className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-sm font-medium shrink-0"
         >
           {/* Find Work Dropdown (Freelancers & Guests — strictly hidden from Client accounts) */}
           {!isClientAccount && (
@@ -638,8 +638,8 @@ export function TopNav({
           )}
         </nav>
 
-        {/* Right Utility Icons: Bell + Invitations Paper-Plane + Language + User Avatar Menu */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {/* Right Utility Icons: Bell + Invitations + Theme + Language + User Avatar Menu */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-1 sm:ml-2">
           {user && (
             <>
               {/* Tablet Messages Bubble (On small mobile, Messages is in the hamburger drawer to keep the header spacious) */}
@@ -753,7 +753,7 @@ export function TopNav({
                 }}
                 aria-label={t('ইনভাইটেশন ও BYO', 'Invitations & Direct Send')}
                 title={t('ইনভাইটেশন ও BYO', 'Invitations & BYO')}
-                className={`hidden sm:inline-flex items-center justify-center p-2 rounded-md transition-colors shrink-0 cursor-pointer ${
+                className={`hidden xl:inline-flex items-center justify-center p-2 rounded-md transition-colors shrink-0 cursor-pointer ${
                   currentRoute === 'invitations'
                     ? 'bg-white/15 text-white'
                     : 'text-[#E8F4EF] hover:text-white hover:bg-white/10'
@@ -770,13 +770,13 @@ export function TopNav({
               type="button"
               onClick={() => void handleInstallClick()}
               title={t('অ্যাপ ইনস্টল করুন', 'Install App')}
-              className="hidden xl:inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full bg-gradient-to-r from-[#006A4E] via-[#007B5B] to-[#004D39] hover:from-[#007B5B] hover:to-[#005B42] border border-[#E5C784]/55 text-white text-xs font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden xl:inline-flex items-center gap-1.5 px-2 2xl:pl-1.5 2xl:pr-3 py-1 rounded-full bg-gradient-to-r from-[#006A4E] via-[#007B5B] to-[#004D39] hover:from-[#007B5B] hover:to-[#005B42] border border-[#E5C784]/55 text-white text-xs font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span className="w-6 h-6 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
                 <Smartphone className="w-3.5 h-3.5 text-[#E5C784]" />
               </span>
               <Download className="w-3.5 h-3.5 text-[#E5C784] shrink-0" />
-              <span>{t('Install App', 'Install App')}</span>
+              <span className="hidden 2xl:inline">{t('Install App', 'Install App')}</span>
             </button>
           )}
 
@@ -814,13 +814,13 @@ export function TopNav({
             onClick={toggleTheme}
             aria-label={isDark ? t('দিনের মোডে যান', 'Switch to light mode') : t('রাতের মোডে যান', 'Switch to night mode')}
             title={isDark ? t('দিন মোড', 'Day Mode') : t('রাত মোড', 'Night Mode')}
-            className={`inline-flex items-center gap-1.5 pl-2.5 pr-1 py-0.5 rounded-full border text-xs font-semibold shadow-[0_6px_14px_-6px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 pl-1 2xl:pl-2.5 pr-1 py-0.5 rounded-full border text-xs font-semibold shadow-[0_6px_14px_-6px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               isDark
                 ? 'bg-gradient-to-r from-[#F7F3E6] to-[#E9DFC3] border-[#C69C4B] text-[#003124]'
                 : 'bg-gradient-to-r from-[#071510] to-[#112A21] border-[#C69C4B]/50 text-white'
             }`}
           >
-            <span className="hidden md:inline">{isDark ? t('দিন', 'Day') : t('রাত', 'Night')}</span>
+            <span className="hidden 2xl:inline">{isDark ? t('দিন', 'Day') : t('রাত', 'Night')}</span>
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
                 isDark
@@ -889,10 +889,11 @@ export function TopNav({
                 <button
                   type="button"
                   onClick={() => onNavigate('super-admin')}
-                  className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  title={t('অ্যাডমিন', 'Admin')}
+                  className="hidden xl:inline-flex items-center gap-1.5 px-2 2xl:px-2.5 py-1.5 text-xs font-semibold text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Shield className="w-3.5 h-3.5 shrink-0" />
-                  {t('অ্যাডমিন', 'Admin')}
+                  <span className="hidden 2xl:inline">{t('অ্যাডমিন', 'Admin')}</span>
                 </button>
               )}
               <div className="relative" ref={dropdownRef}>
@@ -918,7 +919,7 @@ export function TopNav({
                       {displayName.slice(0, 2).toUpperCase()}
                     </span>
                   )}
-                  <span className="hidden sm:inline max-w-[90px] truncate text-xs">
+                  <span className="hidden 2xl:inline max-w-[90px] truncate text-xs">
                     {displayName}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-[#D6E8E0] shrink-0" />
