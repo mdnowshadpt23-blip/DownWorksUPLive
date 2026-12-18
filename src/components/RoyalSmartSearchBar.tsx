@@ -3,8 +3,9 @@ import {
   ArrowUp,
   BadgeCheck,
   Cloud,
-  CloudLightning,
   CloudRain,
+  Flower2,
+  Leaf,
   Mic,
   MicOff,
   Snowflake,
@@ -15,11 +16,15 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
+  BANGLADESH_SEASONS,
+  SIX_SEASON_ORDER,
   useBangladeshWeather,
-  WEATHER_LABELS,
-  type BangladeshWeatherTheme,
+  type BangladeshSeason,
 } from '../hooks/useBangladeshWeather';
 import { FrostedIceOverlay, type FrostPhase } from './FrostedIceOverlay';
+
+const CUSTOM_DESIGN_LOGO_SRC =
+  './assets/aistudio/Colorful_graphic_design_tools_icon_ab5a4aa5_4491ebb4.jpg';
 
 interface SuggestionItem {
   id: string;
@@ -122,46 +127,39 @@ interface RoyalSmartSearchBarProps {
 export function RoyalSmartSearchBar({
   mode,
   onSearch,
-  avatarUrl,
   centered = true,
 }: RoyalSmartSearchBarProps) {
   const { lang, toggleLang, t, formatNumber } = useLanguage();
-  const { user, myFreelancerProfile, pushToast } = useMarketplace();
+  const { pushToast } = useMarketplace();
   const liveWeather = useBangladeshWeather();
-  const [overrideWeather, setOverrideWeather] = useState<BangladeshWeatherTheme | null>(null);
+  const [overrideSeason, setOverrideSeason] = useState<BangladeshSeason | null>(null);
 
-  const activeWeatherTheme: BangladeshWeatherTheme = overrideWeather ?? liveWeather.theme;
+  const activeSeason: BangladeshSeason = overrideSeason ?? liveWeather.season;
 
-  const WEATHER_ORDER: (BangladeshWeatherTheme | null)[] = [
-    null,
-    'winter_frost',
-    'monsoon_rain',
-    'thunderstorm',
-    'sunny_golden',
-    'cloudy_breeze',
-  ];
+  const SEASON_CYCLE: (BangladeshSeason | null)[] = [null, ...SIX_SEASON_ORDER];
 
-  const cycleWeatherPreview = () => {
-    const idx = WEATHER_ORDER.indexOf(overrideWeather);
-    const next = WEATHER_ORDER[(idx + 1) % WEATHER_ORDER.length];
-    setOverrideWeather(next);
-    // Briefly show the weather frost animation when previewing
+  const cycleSeasonPreview = () => {
+    const idx = SEASON_CYCLE.indexOf(overrideSeason);
+    const next = SEASON_CYCLE[(idx + 1) % SEASON_CYCLE.length];
+    setOverrideSeason(next);
     if (!isFocusedRef.current && queryRef.current.trim().length === 0) {
       clearTimers();
       setFrostPhase('frosted');
     }
   };
 
-  const WeatherIcon =
-    activeWeatherTheme === 'winter_frost'
-      ? Snowflake
-      : activeWeatherTheme === 'monsoon_rain'
+  const SeasonIcon =
+    activeSeason === 'grishmo'
+      ? Sun
+      : activeSeason === 'borsha'
         ? CloudRain
-        : activeWeatherTheme === 'thunderstorm'
-          ? CloudLightning
-          : activeWeatherTheme === 'sunny_golden'
-            ? Sun
-            : Cloud;
+        : activeSeason === 'shorot'
+          ? Cloud
+          : activeSeason === 'hemonto'
+            ? Leaf
+            : activeSeason === 'boshonto'
+              ? Flower2
+              : Snowflake;
 
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(true);
@@ -395,11 +393,6 @@ export function RoyalSmartSearchBar({
     }
   };
 
-  const badgeAvatar =
-    (user ? myFreelancerProfile?.avatarUrl || user.photoURL : undefined) ||
-    avatarUrl ||
-    './assets/freelancers/fl_2.jpg';
-
   return (
     <div
       className={`w-full max-w-3xl space-y-2.5 text-left ${
@@ -408,23 +401,23 @@ export function RoyalSmartSearchBar({
     >
       {/* 1. Floating Suggested Chips Pill (DownWorksUp Marketplace Suggestions) */}
       {showSuggestions && (
-        <div className="royal-search-pill-surface relative bg-white/98 backdrop-blur-md border border-[#DFD8C4] rounded-full px-3 sm:px-4 py-1.5 shadow-[0_12px_30px_-10px_rgba(0,30,22,0.45)] flex items-center gap-2.5">
-          <div className="inline-flex items-center gap-1.5 shrink-0 pr-2.5 border-r border-[#DFD8C4]">
-            <Sparkles className="w-4 h-4 text-[#C69C4B] shrink-0" />
+        <div className="royal-search-pill-surface relative bg-white/98 backdrop-blur-md border border-[#DFD8C4] rounded-full px-2.5 sm:px-4 py-1 sm:py-1.5 shadow-[0_12px_30px_-10px_rgba(0,30,22,0.45)] flex items-center gap-1.5 sm:gap-2.5">
+          <div className="inline-flex items-center gap-1 sm:gap-1.5 shrink-0 pr-2 sm:pr-2.5 border-r border-[#DFD8C4]">
+            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C69C4B] shrink-0" />
             <span className="text-xs sm:text-sm font-bold text-[#004432] whitespace-nowrap">
               {t('সাজেস্ট', 'Suggested')}
             </span>
           </div>
 
-          <div className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
             {filteredSuggestions.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleChipClick(item)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F8F6EF] hover:bg-[#E8F4EF] border border-[#E3DCC9] hover:border-[#006A4E] text-xs sm:text-sm text-[#0A0C0B] whitespace-nowrap shrink-0 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#F8F6EF] hover:bg-[#E8F4EF] border border-[#E3DCC9] hover:border-[#006A4E] text-xs sm:text-sm text-[#0A0C0B] whitespace-nowrap shrink-0 transition-all cursor-pointer"
               >
-                <BadgeCheck className="w-4 h-4 text-[#006A4E] shrink-0" />
+                <BadgeCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#006A4E] shrink-0" />
                 <span>{t(item.bn, item.en)}</span>
               </button>
             ))}
@@ -432,25 +425,25 @@ export function RoyalSmartSearchBar({
 
           <button
             type="button"
-            onClick={cycleWeatherPreview}
+            onClick={cycleSeasonPreview}
             title={
-              overrideWeather
+              overrideSeason
                 ? t(
-                    'বাংলাদেশের লাইভ আবহাওয়া অ্যানিমেশন পরিবর্তন করতে ক্লিক করুন',
-                    'Click to cycle Bangladesh weather animation'
+                    `${BANGLADESH_SEASONS[overrideSeason].bn} (${BANGLADESH_SEASONS[overrideSeason].descBn}) · ক্লিক করে পরের ঋতু দেখুন`,
+                    `${BANGLADESH_SEASONS[overrideSeason].en} (${BANGLADESH_SEASONS[overrideSeason].descEn}) · click to preview next season`
                   )
                 : t(
-                    'ঢাকা, বাংলাদেশ লাইভ আবহাওয়া · ক্লিক করে অন্য আবহাওয়া দেখুন',
-                    'Live Dhaka, Bangladesh weather · click to preview other weather'
+                    `বাংলাদেশের ষড়ঋতু (লাইভ: ${BANGLADESH_SEASONS[liveWeather.season].bn}) · ক্লিক করে ৬ ঋতু দেখুন`,
+                    `Bangladesh Six Seasons (Live: ${BANGLADESH_SEASONS[liveWeather.season].en}) · click to preview all 6 seasons`
                   )
             }
-            className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#F3F8F5] hover:bg-[#E8F4EF] border border-[#D8DFDA] text-[11px] font-medium text-[#004432] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-[#F3F8F5] hover:bg-[#E8F4EF] border border-[#D8DFDA] text-[11px] font-medium text-[#004432] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
-            <WeatherIcon className="w-3.5 h-3.5 text-[#006A4E] shrink-0" />
-            <span>
-              {overrideWeather
-                ? t(WEATHER_LABELS[overrideWeather].bn, WEATHER_LABELS[overrideWeather].en)
-                : `${t('ঢাকা', 'BD')} ${formatNumber(liveWeather.temperatureC)}°C`}
+            <SeasonIcon className="w-3.5 h-3.5 text-[#006A4E] shrink-0" />
+            <span className="hidden sm:inline">
+              {overrideSeason
+                ? t(BANGLADESH_SEASONS[overrideSeason].bn, BANGLADESH_SEASONS[overrideSeason].en)
+                : `${t(BANGLADESH_SEASONS[liveWeather.season].bn, BANGLADESH_SEASONS[liveWeather.season].en)} · ${formatNumber(liveWeather.temperatureC)}°C`}
             </span>
           </button>
 
@@ -477,15 +470,31 @@ export function RoyalSmartSearchBar({
           shatterRecoil ? 'scale-[0.985]' : 'scale-100'
         }`}
       >
-        <div className="relative rounded-full bg-gradient-to-r from-[#071914] via-[#0B231C] to-[#071813] flex items-center gap-2 sm:gap-2.5 pl-2 pr-2 py-1.5">
-          {/* Circular Freelancer/User Medallion */}
-          <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-[#E5C784]/85 bg-[#003124] shrink-0">
-            <img
-              src={badgeAvatar}
-              alt="DownWorksUp"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-top"
+        <div className="relative rounded-full bg-gradient-to-r from-[#071914] via-[#0B231C] to-[#071813] flex items-center gap-1.5 sm:gap-2.5 pl-1.5 sm:pl-2 pr-1.5 sm:pr-2 py-1 sm:py-1.5">
+          {/* Animated Graphic Design Icon Medallion (Image 1 Optimized Inside Circular Ring) */}
+          <div className="group relative w-9 h-9 sm:w-11 sm:h-11 rounded-full p-[2px] shrink-0 shadow-[0_0_16px_rgba(229,199,132,0.45)]">
+            {/* Orbiting Royal Gold-Emerald-Crimson Halo Ring */}
+            <div
+              aria-hidden="true"
+              className="royal-ring-orbit absolute inset-0 rounded-full"
+              style={{
+                background:
+                  'conic-gradient(from 0deg, #E5C784, #5CE6A0, #FF5A6B, #7DD3FC, #E5C784)',
+              }}
             />
+            {/* Crisp Circular Lens Frame with GPU Floating & Tilting Logo + Passing Glass Sheen */}
+            <div className="relative w-full h-full rounded-full overflow-hidden bg-white flex items-center justify-center ring-1 ring-[#071914]/60">
+              <img
+                src={CUSTOM_DESIGN_LOGO_SRC}
+                alt="DownWorksUp Creative Studio"
+                referrerPolicy="no-referrer"
+                className="royal-logo-float w-full h-full object-cover transition-transform duration-300 group-hover:scale-125"
+              />
+              <span
+                aria-hidden="true"
+                className="royal-logo-sheen pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/75 to-transparent"
+              />
+            </div>
           </div>
 
           {/* Search Text Input (High-Contrast White Text on Deep Dark Capsule) */}
@@ -519,7 +528,7 @@ export function RoyalSmartSearchBar({
                     'Search freelancers, skills, or services...'
                   )
             }
-            className="flex-1 min-w-0 bg-transparent px-1.5 py-2 text-sm sm:text-base text-[#F4FBF8] placeholder:text-[#9FC7B8] focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent px-1 sm:px-1.5 py-1.5 sm:py-2 text-sm sm:text-base text-[#F4FBF8] placeholder:text-[#9FC7B8] focus:outline-none"
           />
 
           {/* Compact Inline Language Toggle Chip (বাং / EN) */}
@@ -527,7 +536,7 @@ export function RoyalSmartSearchBar({
             type="button"
             onClick={toggleLang}
             title={t('ইংরেজিতে পরিবর্তন করুন', 'Switch to Bangla')}
-            className="hidden xs:inline-flex sm:inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl border border-[#C69C4B]/55 hover:border-[#E5C784] text-xs font-semibold text-[#F4E6C1] bg-white/10 hover:bg-white/16 transition-colors shrink-0 cursor-pointer"
+            className="hidden sm:inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl border border-[#C69C4B]/55 hover:border-[#E5C784] text-xs font-semibold text-[#F4E6C1] bg-white/10 hover:bg-white/16 transition-colors shrink-0 cursor-pointer"
           >
             {lang === 'bn' ? 'বাং' : 'EN'}
           </button>
@@ -538,7 +547,7 @@ export function RoyalSmartSearchBar({
             onClick={handleVoiceSearch}
             aria-label={t('ভয়েস সার্চ', 'Voice search')}
             title={t('ভয়েস সার্চ', 'Voice search')}
-            className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 transition-all cursor-pointer ${
               listening
                 ? 'bg-[#D92338] text-white ring-4 ring-[#D92338]/35 animate-pulse'
                 : 'bg-white/12 hover:bg-white/20 text-[#E8F6F0] hover:text-white border border-white/15'
@@ -552,16 +561,17 @@ export function RoyalSmartSearchBar({
             type="submit"
             aria-label={t('খুঁজুন', 'Search')}
             title={t('খুঁজুন', 'Search')}
-            className="w-10 h-10 rounded-full bg-gradient-to-br from-[#008260] to-[#00573F] hover:from-[#009971] hover:to-[#006A4E] text-white border border-[#E5C784]/45 flex items-center justify-center shadow-md shrink-0 transition-all cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#008260] to-[#00573F] hover:from-[#009971] hover:to-[#006A4E] text-white border border-[#E5C784]/45 flex items-center justify-center shadow-md shrink-0 transition-all cursor-pointer"
           >
             <ArrowUp className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Interactive Weather-Reactive Frosted Overlay — shatters on click, clears on mouse enter, auto-regenerates on leave */}
+        {/* Interactive Six-Season Bangladesh + Continuous Winter Snow Frosted Overlay */}
         <FrostedIceOverlay
           phase={frostPhase}
-          weatherTheme={activeWeatherTheme}
+          season={activeSeason}
+          isStormNow={liveWeather.isStormNow}
           shatterOrigin={shatterOrigin}
           shatterKey={shatterKey}
           hoverPoint={hoverPoint}

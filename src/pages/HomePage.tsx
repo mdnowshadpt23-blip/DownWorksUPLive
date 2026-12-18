@@ -156,7 +156,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
         </div>
 
         {/* Foreground Content Layered Directly Over the Full-Width Freelancer Photo Background */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10 lg:pt-16 lg:pb-12 w-full flex flex-col justify-between flex-1">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-28 sm:pt-12 sm:pb-24 lg:pt-16 lg:pb-16 w-full flex flex-col justify-between flex-1">
           <div className="max-w-2xl mx-auto md:mx-0 space-y-5 text-center md:text-left">
             <h1
               className="font-display font-bold tracking-tight leading-[1.12] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
@@ -264,9 +264,9 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
         <div className="absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
       </section>
 
-      {/* Fixed Bottom-Center Docked Royal Smart Search & Bangladesh Weather Frost Bar */}
-      <div className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-3xl pointer-events-none">
-        <div className="pointer-events-auto">
+      {/* Fixed Bottom-Center Docked Royal Smart Search & Bangladesh Six-Season Snow Frost Bar */}
+      <div className="fixed bottom-2.5 sm:bottom-4 inset-x-0 z-30 px-3 sm:px-6 pointer-events-none flex justify-center overflow-x-clip">
+        <div className="w-full max-w-3xl pointer-events-auto">
           <RoyalSmartSearchBar
             mode={isFreelancerAccount ? 'jobs' : 'talent'}
             onSearch={onSearchRedirect}
@@ -337,36 +337,36 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
         </div>
 
         {/* Royal Quantitative Proof Strip */}
-        <div className="mt-12 pt-8 border-t border-[#DFD8C4] grid grid-cols-2 lg:grid-cols-4 gap-8">
-          <div>
-            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#003B2B] tabular-nums">
+        <div className="mt-12 pt-8 border-t border-[#DFD8C4] grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8">
+          <div className="min-w-0">
+            <p className="font-mono text-xl sm:text-3xl font-bold text-[#003B2B] tabular-nums">
               {t('৳৫০০', '৳500')}
             </p>
-            <p className="text-sm text-[#262B28] mt-1">
+            <p className="text-xs sm:text-sm text-[#262B28] mt-1">
               {t('ন্যূনতম ফিক্সড প্রজেক্ট বাজেট', 'Minimum fixed-price project budget')}
             </p>
           </div>
-          <div>
-            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#006A4E] tabular-nums">
+          <div className="min-w-0">
+            <p className="font-mono text-xl sm:text-3xl font-bold text-[#006A4E] tabular-nums">
               {formatNumber('96.4')}%
             </p>
-            <p className="text-sm text-[#262B28] mt-1">
+            <p className="text-xs sm:text-sm text-[#262B28] mt-1">
               {t('সময়মতো মাইলস্টোন সম্পন্ন হওয়ার হার', 'On-time milestone completion rate')}
             </p>
           </div>
-          <div>
-            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#0A0C0B] tabular-nums">
+          <div className="min-w-0">
+            <p className="font-mono text-lg sm:text-2xl lg:text-3xl font-bold text-[#0A0C0B] tabular-nums break-words">
               {t('৪৫+ ব্যাংক ও মোবাইল ব্যাংকিং', '45+ BD Banks & MFS')}
             </p>
-            <p className="text-sm text-[#262B28] mt-1">
+            <p className="text-xs sm:text-sm text-[#262B28] mt-1">
               {t('বিকাশ, রকেট, নগদ ও সকল ব্যাংক', 'bKash, Rocket, Nagad & all local banks')}
             </p>
           </div>
-          <div>
-            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#D92338] tabular-nums">
+          <div className="min-w-0">
+            <p className="font-mono text-xl sm:text-3xl font-bold text-[#D92338] tabular-nums">
               {formatNumber(platformSettings.byoFeePercent)}%
             </p>
-            <p className="text-sm text-[#262B28] mt-1">
+            <p className="text-xs sm:text-sm text-[#262B28] mt-1">
               {t('নিজস্ব ট্যালেন্ট (বিওয়াইও) ইনভাইটে ফি', 'Sourcing fee on Bring-Your-Own invites')}
             </p>
           </div>

@@ -1,22 +1,25 @@
 import { useEffect, useState } from 'react';
 
-export type BangladeshWeatherTheme =
-  | 'winter_frost'
-  | 'monsoon_rain'
-  | 'thunderstorm'
-  | 'sunny_golden'
-  | 'cloudy_breeze';
+export type BangladeshSeason =
+  | 'grishmo'  // গ্রীষ্ম — Summer (Mid-Apr to Mid-Jun)
+  | 'borsha'   // বর্ষা — Monsoon (Mid-Jun to Mid-Aug)
+  | 'shorot'   // শরৎ — Autumn (Mid-Aug to Mid-Oct)
+  | 'hemonto'  // হেমন্ত — Late Autumn / Harvest (Mid-Oct to Mid-Dec)
+  | 'sheet'    // শীত — Winter (Mid-Dec to Mid-Feb)
+  | 'boshonto'; // বসন্ত — Spring (Mid-Feb to Mid-Apr)
 
 export interface BangladeshWeatherState {
-  theme: BangladeshWeatherTheme;
+  season: BangladeshSeason;
   temperatureC: number;
   isDay: boolean;
+  isRainingNow: boolean;
+  isStormNow: boolean;
   labelBn: string;
   labelEn: string;
   isLive: boolean;
 }
 
-const CACHE_KEY = 'downworksup_bd_weather_v1';
+const CACHE_KEY = 'downworksup_bd_six_seasons_v2';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 interface CachedWeather {
@@ -24,86 +27,107 @@ interface CachedWeather {
   data: BangladeshWeatherState;
 }
 
-export const WEATHER_LABELS: Record<BangladeshWeatherTheme, { bn: string; en: string }> = {
-  winter_frost: { bn: 'শীত ও তুষার', en: 'Winter Frost' },
-  monsoon_rain: { bn: 'বর্ষা ও বৃষ্টি', en: 'Monsoon Rain' },
-  thunderstorm: { bn: 'কালবৈশাখী ঝড়', en: 'Stormy' },
-  sunny_golden: { bn: 'সোনালী রোদ', en: 'Golden Sun' },
-  cloudy_breeze: { bn: 'মেঘলা ও স্নিগ্ধ', en: 'Breezy Mist' },
+export const BANGLADESH_SEASONS: Record<
+  BangladeshSeason,
+  { bn: string; en: string; descBn: string; descEn: string }
+> = {
+  grishmo: {
+    bn: 'গ্রীষ্মকাল',
+    en: 'Summer (Grishmo)',
+    descBn: 'সোনালী রোদ ও তুষার',
+    descEn: 'Golden Sun & Snow',
+  },
+  borsha: {
+    bn: 'বর্ষাকাল',
+    en: 'Monsoon (Borsha)',
+    descBn: 'বৃষ্টি ও তুষার',
+    descEn: 'Monsoon Rain & Snow',
+  },
+  shorot: {
+    bn: 'শরৎকাল',
+    en: 'Autumn (Shorot)',
+    descBn: 'সাদা মেঘ, কাশফুল ও তুষার',
+    descEn: 'Kashphul Breeze & Snow',
+  },
+  hemonto: {
+    bn: 'হেমন্তকাল',
+    en: 'Late Autumn (Hemonto)',
+    descBn: 'সোনালী ফসল, শিশির ও তুষার',
+    descEn: 'Harvest Gold & Snow',
+  },
+  sheet: {
+    bn: 'শীতকাল',
+    en: 'Winter (Sheet)',
+    descBn: 'কুয়াশা, বরফ ও তুষারপাত',
+    descEn: 'Winter Frost & Snowfall',
+  },
+  boshonto: {
+    bn: 'বসন্তকাল',
+    en: 'Spring (Boshonto)',
+    descBn: 'কৃষ্ণচূড়া পাপড়ি ও তুষার',
+    descEn: 'Spring Blossoms & Snow',
+  },
 };
 
+export const SIX_SEASON_ORDER: BangladeshSeason[] = [
+  'grishmo',
+  'borsha',
+  'shorot',
+  'hemonto',
+  'sheet',
+  'boshonto',
+];
+
+/**
+ * Computes the exact current Bangladesh season (ষড়ঋতু) using Dhaka local time (UTC+6)
+ * aligned with the official Bengali calendar (Boishakh–Chaitra).
+ */
+export function getCurrentBangladeshSeason(date = new Date()): BangladeshSeason {
+  const dhakaMs = date.getTime() + 6 * 60 * 60 * 1000;
+  const d = new Date(dhakaMs);
+  const m = d.getUTCMonth() + 1; // 1..12
+  const day = d.getUTCDate(); // 1..31
+  const md = m * 100 + day;
+
+  // Boishakh & Jyoishtho: Apr 14 – Jun 14 (Grishmo / Summer)
+  if (md >= 414 && md <= 614) return 'grishmo';
+  // Asharh & Shrabon: Jun 15 – Aug 15 (Borsha / Monsoon)
+  if (md >= 615 && md <= 815) return 'borsha';
+  // Bhadro & Ashwin: Aug 16 – Oct 15 (Shorot / Autumn)
+  if (md >= 816 && md <= 1015) return 'shorot';
+  // Kartik & Ogrohayon: Oct 16 – Dec 14 (Hemonto / Late Autumn)
+  if (md >= 1016 && md <= 1214) return 'hemonto';
+  // Poush & Magh: Dec 15 – Feb 13 (Sheet / Winter)
+  if (md >= 1215 || md <= 213) return 'sheet';
+  // Falgun & Chaitro: Feb 14 – Apr 13 (Boshonto / Spring)
+  return 'boshonto';
+}
+
 function getSeasonalBangladeshFallback(): BangladeshWeatherState {
-  // Use current Dhaka time & month so fallback matches Bangladesh's real 6-season climate
   const now = new Date();
   const dhakaHour = (now.getUTCHours() + 6) % 24;
   const isDay = dhakaHour >= 6 && dhakaHour < 18;
-  const month = now.getUTCMonth() + 1; // 1..12
+  const season = getCurrentBangladeshSeason(now);
 
-  if (month === 12 || month === 1 || month === 2) {
-    return {
-      theme: 'winter_frost',
-      temperatureC: isDay ? 20 : 14,
-      isDay,
-      labelBn: WEATHER_LABELS.winter_frost.bn,
-      labelEn: WEATHER_LABELS.winter_frost.en,
-      isLive: false,
-    };
-  }
-  if (month >= 6 && month <= 9) {
-    return {
-      theme: 'monsoon_rain',
-      temperatureC: isDay ? 29 : 26,
-      isDay,
-      labelBn: WEATHER_LABELS.monsoon_rain.bn,
-      labelEn: WEATHER_LABELS.monsoon_rain.en,
-      isLive: false,
-    };
-  }
-  if (month === 4 || month === 5) {
-    return {
-      theme: isDay ? 'sunny_golden' : 'thunderstorm',
-      temperatureC: isDay ? 34 : 27,
-      isDay,
-      labelBn: isDay ? WEATHER_LABELS.sunny_golden.bn : WEATHER_LABELS.thunderstorm.bn,
-      labelEn: isDay ? WEATHER_LABELS.sunny_golden.en : WEATHER_LABELS.thunderstorm.en,
-      isLive: false,
-    };
-  }
+  const defaultTemps: Record<BangladeshSeason, [number, number]> = {
+    grishmo: [34, 27],
+    borsha: [30, 26],
+    shorot: [31, 25],
+    hemonto: [27, 20],
+    sheet: [20, 13],
+    boshonto: [29, 21],
+  };
+
   return {
-    theme: isDay ? 'sunny_golden' : 'cloudy_breeze',
-    temperatureC: isDay ? 28 : 23,
+    season,
+    temperatureC: isDay ? defaultTemps[season][0] : defaultTemps[season][1],
     isDay,
-    labelBn: isDay ? WEATHER_LABELS.sunny_golden.bn : WEATHER_LABELS.cloudy_breeze.bn,
-    labelEn: isDay ? WEATHER_LABELS.sunny_golden.en : WEATHER_LABELS.cloudy_breeze.en,
+    isRainingNow: season === 'borsha',
+    isStormNow: false,
+    labelBn: BANGLADESH_SEASONS[season].bn,
+    labelEn: BANGLADESH_SEASONS[season].en,
     isLive: false,
   };
-}
-
-function mapOpenMeteoToTheme(
-  weatherCode: number,
-  tempC: number,
-  isDay: boolean
-): BangladeshWeatherTheme {
-  // WMO weather interpretation codes
-  if (weatherCode >= 95) return 'thunderstorm';
-  if (
-    (weatherCode >= 51 && weatherCode <= 67) ||
-    (weatherCode >= 80 && weatherCode <= 82)
-  ) {
-    return 'monsoon_rain';
-  }
-  if (
-    weatherCode === 45 ||
-    weatherCode === 48 ||
-    (weatherCode >= 71 && weatherCode <= 77) ||
-    tempC <= 21
-  ) {
-    return 'winter_frost';
-  }
-  if ((weatherCode === 0 || weatherCode === 1) && isDay) {
-    return 'sunny_golden';
-  }
-  return 'cloudy_breeze';
 }
 
 export function useBangladeshWeather() {
@@ -117,7 +141,7 @@ export function useBangladeshWeather() {
         }
       }
     } catch {
-      // Ignore storage failures
+      // Ignore storage errors
     }
     return getSeasonalBangladeshFallback();
   });
@@ -161,14 +185,28 @@ export function useBangladeshWeather() {
         const tempC = Math.round(current.temperature_2m);
         const code = typeof current.weather_code === 'number' ? current.weather_code : 0;
         const isDay = current.is_day !== 0;
-        const theme = mapOpenMeteoToTheme(code, tempC, isDay);
+
+        const isStormNow = code >= 95;
+        const isRainingNow =
+          isStormNow ||
+          (code >= 51 && code <= 67) ||
+          (code >= 80 && code <= 82);
+
+        // Start from Bangladesh's true current Bengali calendar season,
+        // and dynamically elevate to Borsha if live rain is falling in Dhaka
+        let season = getCurrentBangladeshSeason();
+        if (isRainingNow && season !== 'sheet') {
+          season = 'borsha';
+        }
 
         const nextState: BangladeshWeatherState = {
-          theme,
+          season,
           temperatureC: tempC,
           isDay,
-          labelBn: WEATHER_LABELS[theme].bn,
-          labelEn: WEATHER_LABELS[theme].en,
+          isRainingNow,
+          isStormNow,
+          labelBn: BANGLADESH_SEASONS[season].bn,
+          labelEn: BANGLADESH_SEASONS[season].en,
           isLive: true,
         };
 

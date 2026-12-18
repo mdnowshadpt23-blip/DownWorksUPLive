@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-bn: "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", serif;
   --font-display: "Bricolage Grotesque", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", serif;
@@ -13,6 +15,16 @@
     scroll-behavior: smooth;
     background-color: #F8F6EF;
     color: #0A0C0B;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4 {
@@ -21,38 +33,69 @@
 }
 
 /* Bengali serif fonts (SutonnyOMJ / SolaimanLipi / Noto Serif Bengali) naturally render
-   ~20% visually smaller than Latin sans-serif at the same px size. Override Tailwind v4
-   text scale tokens for Bangla so every heading, nav link, menu, card, and label is
-   comfortably larger and clearer without distorting icons or layout spacing. */
+   ~20% visually smaller than Latin sans-serif at the same px size. Use a clean responsive
+   scale: balanced & compact on phones (<640px) so headers/pills never overflow, and
+   generously scaled on tablet & desktop (>=640px). */
 html[lang="bn"] {
-  --text-xs: 0.9375rem;      /* ~15px (was 12px) */
-  --text-xs--line-height: 1.5;
-  --text-sm: 1.0625rem;      /* ~17px (was 14px) */
-  --text-sm--line-height: 1.55;
-  --text-base: 1.1875rem;    /* ~19px (was 16px) */
-  --text-base--line-height: 1.65;
-  --text-lg: 1.3125rem;      /* ~21px (was 18px) */
-  --text-lg--line-height: 1.55;
-  --text-xl: 1.45rem;        /* ~23px (was 20px) */
-  --text-xl--line-height: 1.45;
-  --text-2xl: 1.75rem;       /* ~28px (was 24px) */
-  --text-2xl--line-height: 1.35;
-  --text-3xl: 2.125rem;      /* ~34px (was 30px) */
-  --text-3xl--line-height: 1.28;
-  --text-4xl: 2.55rem;       /* ~41px (was 36px) */
+  --text-xs: 0.8125rem;      /* ~13px on mobile */
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;      /* ~15px on mobile */
+  --text-sm--line-height: 1.5;
+  --text-base: 1.03125rem;   /* ~16.5px on mobile */
+  --text-base--line-height: 1.6;
+  --text-lg: 1.15rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.28rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.32;
+  --text-3xl: 1.8rem;
+  --text-3xl--line-height: 1.25;
+  --text-4xl: 2.15rem;
   --text-4xl--line-height: 1.2;
-  --text-5xl: 3.25rem;       /* ~52px (was 48px) */
+  --text-5xl: 2.6rem;
   --text-5xl--line-height: 1.15;
+}
+
+@media (min-width: 640px) {
+  html[lang="bn"] {
+    --text-xs: 0.9375rem;      /* ~15px on tablet/desktop */
+    --text-xs--line-height: 1.5;
+    --text-sm: 1.0625rem;      /* ~17px on tablet/desktop */
+    --text-sm--line-height: 1.55;
+    --text-base: 1.1875rem;    /* ~19px on tablet/desktop */
+    --text-base--line-height: 1.65;
+    --text-lg: 1.3125rem;      /* ~21px */
+    --text-lg--line-height: 1.55;
+    --text-xl: 1.45rem;        /* ~23px */
+    --text-xl--line-height: 1.45;
+    --text-2xl: 1.75rem;       /* ~28px */
+    --text-2xl--line-height: 1.35;
+    --text-3xl: 2.125rem;      /* ~34px */
+    --text-3xl--line-height: 1.28;
+    --text-4xl: 2.55rem;       /* ~41px */
+    --text-4xl--line-height: 1.2;
+    --text-5xl: 3.25rem;       /* ~52px */
+    --text-5xl--line-height: 1.15;
+  }
 }
 
 html[lang="bn"],
 html[lang="bn"] body {
   font-family: var(--font-bn);
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 400;
   font-synthesis-weight: none;
   letter-spacing: 0;
-  line-height: 1.65;
+  line-height: 1.6;
+}
+
+@media (min-width: 640px) {
+  html[lang="bn"],
+  html[lang="bn"] body {
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
 }
 
 /* Keep Bangla menus, links, labels, buttons, and body copy crisp Regular (400)
@@ -187,6 +230,54 @@ html[data-theme="dark"] .royal-search-pill-surface {
 html[data-theme="dark"] .royal-search-pill-surface input {
   background-color: transparent !important;
   color: #F3FAF6 !important;
+}
+
+/* Optimized GPU-only animation for the Royal Smart Search circular icon medallion */
+@keyframes royalLogoFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.1) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0) scale(1.16) rotate(4deg);
+  }
+}
+
+@keyframes royalRingOrbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes royalLogoSheen {
+  0%, 65% {
+    transform: translateX(-140%) skewX(-24deg);
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(160%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.royal-logo-float {
+  animation: royalLogoFloat 3.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform;
+}
+
+.royal-ring-orbit {
+  animation: royalRingOrbit 7s linear infinite;
+  will-change: transform;
+}
+
+.royal-logo-sheen {
+  animation: royalLogoSheen 4.4s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -155,10 +155,10 @@ export function TopNav({
     (isFreelancerAccount && currentRoute === 'billing');
 
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-r from-[#002D21] via-[#003F2E] to-[#002A1F] text-white shadow-[0_8px_24px_-12px_rgba(0,30,22,0.55)]">
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+    <header className="sticky top-0 z-40 w-full max-w-full bg-gradient-to-r from-[#002D21] via-[#003F2E] to-[#002A1F] text-white shadow-[0_8px_24px_-12px_rgba(0,30,22,0.55)]">
+      <div className="max-w-[1440px] w-full mx-auto px-2.5 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-4">
         {/* Left Cluster: Brand Wordmark + Safe-Width Header Search */}
-        <div className="flex items-center gap-3 lg:gap-4 shrink-0 mr-1 lg:mr-2">
+        <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 min-w-0 shrink-0 sm:mr-1 lg:mr-2">
           <button
             type="button"
             onClick={() => {
@@ -166,7 +166,7 @@ export function TopNav({
               setMobileOpen(false);
               setFindWorkOpen(false);
             }}
-            className="font-display text-lg sm:text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F42A41]"
+            className="font-display text-[17px] sm:text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F42A41]"
           >
             DownWorks<span className="text-[#FF5A6B]">Up</span>
           </button>
@@ -174,7 +174,7 @@ export function TopNav({
           {/* Responsive Header Search Bar — Safe Fixed Widths to Guarantee Zero Overlap */}
           <form
             onSubmit={handleHeaderSearchSubmit}
-            className="hidden md:flex lg:hidden xl:flex items-center w-40 xl:w-44 2xl:w-56 h-9 rounded-full bg-white/12 hover:bg-white/16 focus-within:bg-white/20 border border-white/20 focus-within:border-white/45 px-3 gap-2 transition-colors overflow-hidden shrink-0"
+            className="hidden md:flex lg:hidden xl:flex items-center w-36 md:w-40 xl:w-44 2xl:w-56 h-9 rounded-full bg-white/12 hover:bg-white/16 focus-within:bg-white/20 border border-white/20 focus-within:border-white/45 px-3 gap-2 transition-colors overflow-hidden shrink-0"
           >
             <button
               type="submit"
@@ -639,7 +639,7 @@ export function TopNav({
         </nav>
 
         {/* Right Utility Icons: Bell + Invitations + Theme + Language + User Avatar Menu */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-1 sm:ml-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0 sm:ml-2">
           {user && (
             <>
               {/* Tablet Messages Bubble (On small mobile, Messages is in the hamburger drawer to keep the header spacious) */}
@@ -674,7 +674,7 @@ export function TopNav({
                   aria-label={t('নোটিফিকেশন', 'Notifications')}
                   title={t('নোটিফিকেশন', 'Notifications')}
                   aria-expanded={notifOpen}
-                  className="relative inline-flex items-center justify-center p-2 rounded-md text-[#E8F4EF] hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+                  className="relative inline-flex items-center justify-center p-1.5 sm:p-2 rounded-md text-[#E8F4EF] hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
                 >
                   <Bell className="w-4 h-4 shrink-0" />
                   {unreadNotificationsCount > 0 && (
@@ -685,7 +685,7 @@ export function TopNav({
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white text-[#0A0C0B] border border-[#D8DFDA] rounded-lg shadow-xl z-50 overflow-hidden">
+                  <div className="fixed sm:absolute right-3 sm:right-0 top-14 sm:top-auto sm:mt-2 w-[min(22rem,calc(100vw-1.5rem))] sm:w-96 bg-white text-[#0A0C0B] border border-[#D8DFDA] rounded-lg shadow-xl z-50 overflow-hidden">
                     <div className="px-4 py-3 border-b border-[#E8EEEA] flex items-center justify-between gap-2">
                       <p className="font-display text-sm font-bold text-[#0A0C0B]">
                         {t('নোটিফিকেশন', 'Notifications')}
@@ -798,10 +798,10 @@ export function TopNav({
               <button
                 type="button"
                 onClick={() => onNavigate('signup')}
-                className="inline-flex items-center gap-1.5 sm:gap-2 pl-3 sm:pl-3.5 pr-1 py-1 rounded-full bg-gradient-to-r from-[#D92338] via-[#E53246] to-[#B5182B] hover:from-[#E53246] hover:to-[#9F1424] border-[1.5px] border-[#FF9CA6]/55 text-white text-xs font-semibold shadow-[0_8px_18px_-6px_rgba(217,35,56,0.55),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:pl-3.5 sm:pr-1 py-1 rounded-full bg-gradient-to-r from-[#D92338] via-[#E53246] to-[#B5182B] hover:from-[#E53246] hover:to-[#9F1424] border border-[#FF9CA6]/55 text-white text-xs font-semibold shadow-[0_8px_18px_-6px_rgba(217,35,56,0.55),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>{t('রেজিস্ট্রেশন', 'Sign Up')}</span>
-                <span className="w-6 h-6 rounded-full bg-white text-[#B5182B] flex items-center justify-center shadow-sm shrink-0">
+                <span className="hidden sm:flex w-6 h-6 rounded-full bg-white text-[#B5182B] items-center justify-center shadow-sm shrink-0">
                   <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 </span>
               </button>
@@ -814,7 +814,7 @@ export function TopNav({
             onClick={toggleTheme}
             aria-label={isDark ? t('দিনের মোডে যান', 'Switch to light mode') : t('রাতের মোডে যান', 'Switch to night mode')}
             title={isDark ? t('দিন মোড', 'Day Mode') : t('রাত মোড', 'Night Mode')}
-            className={`inline-flex items-center gap-1.5 pl-1 2xl:pl-2.5 pr-1 py-0.5 rounded-full border text-xs font-semibold shadow-[0_6px_14px_-6px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 p-0.5 2xl:pl-2.5 2xl:pr-1 rounded-full border text-xs font-semibold shadow-[0_6px_14px_-6px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               isDark
                 ? 'bg-gradient-to-r from-[#F7F3E6] to-[#E9DFC3] border-[#C69C4B] text-[#003124]'
                 : 'bg-gradient-to-r from-[#071510] to-[#112A21] border-[#C69C4B]/50 text-white'
@@ -832,11 +832,45 @@ export function TopNav({
             </span>
           </button>
 
-          {/* Dual-Flag Language Capsule Switcher (বাংলা / En) */}
+          {/* Compact Single-Tap Language Toggle on Mobile (<640px) to Prevent Header Overflow */}
+          <button
+            type="button"
+            onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+            aria-label={t('ভাষা পরিবর্তন করুন', 'Switch language')}
+            className="sm:hidden inline-flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#F7F5EE] border border-[#C69C4B]/70 text-[#0A0C0B] text-[11px] font-bold shadow-inner shrink-0 cursor-pointer"
+          >
+            {lang === 'bn' ? (
+              <>
+                <svg viewBox="0 0 24 24" className="w-4 h-4 rounded-full shrink-0" aria-hidden="true">
+                  <circle cx="12" cy="12" r="12" fill="#006A4E" />
+                  <circle cx="11" cy="12" r="5" fill="#D92338" />
+                </svg>
+                <span>En</span>
+              </>
+            ) : (
+              <>
+                <svg viewBox="0 0 24 24" className="w-4 h-4 rounded-full shrink-0" aria-hidden="true">
+                  <clipPath id="ukFlagClipMob">
+                    <circle cx="12" cy="12" r="12" />
+                  </clipPath>
+                  <g clipPath="url(#ukFlagClipMob)">
+                    <rect width="24" height="24" fill="#012169" />
+                    <path d="M0 0 L24 24 M24 0 L0 24" stroke="#FFF" strokeWidth="4.5" />
+                    <path d="M0 0 L24 24 M24 0 L0 24" stroke="#C8102E" strokeWidth="2.2" />
+                    <path d="M12 0 V24 M0 12 H24" stroke="#FFF" strokeWidth="6.5" />
+                    <path d="M12 0 V24 M0 12 H24" stroke="#C8102E" strokeWidth="3.5" />
+                  </g>
+                </svg>
+                <span>বাং</span>
+              </>
+            )}
+          </button>
+
+          {/* Dual-Flag Language Capsule Switcher (বাংলা / En) on Tablet & Desktop (>=640px) */}
           <div
             role="group"
             aria-label={t('ভাষা পরিবর্তন', 'Language selector')}
-            className="inline-flex items-center p-0.5 rounded-full bg-[#F7F5EE] border border-[#C69C4B]/60 shadow-inner shrink-0"
+            className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-[#F7F5EE] border border-[#C69C4B]/60 shadow-inner shrink-0"
           >
             <button
               type="button"
@@ -852,8 +886,8 @@ export function TopNav({
                 <circle cx="12" cy="12" r="12" fill="#006A4E" />
                 <circle cx="11" cy="12" r="5" fill="#D92338" />
               </svg>
-              <span className="hidden sm:inline">বাংলা</span>
-              {lang === 'bn' && <Check className="w-3 h-3 hidden sm:inline shrink-0" />}
+              <span className="hidden md:inline">বাংলা</span>
+              {lang === 'bn' && <Check className="w-3 h-3 hidden md:inline shrink-0" />}
             </button>
 
             <button
@@ -879,7 +913,7 @@ export function TopNav({
                 </g>
               </svg>
               <span>En</span>
-              {lang === 'en' && <Check className="w-3 h-3 hidden sm:inline shrink-0" />}
+              {lang === 'en' && <Check className="w-3 h-3 hidden md:inline shrink-0" />}
             </button>
           </div>
 
@@ -1107,16 +1141,34 @@ export function TopNav({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="lg:hidden p-2 text-zinc-200 hover:bg-white/10 rounded-md cursor-pointer"
+            className="lg:hidden p-1.5 sm:p-2 text-white hover:bg-white/10 rounded-md shrink-0 cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Nav Drawer (Strictly Role-Isolated + Mobile Search) */}
+      {/* Mobile & Tablet Nav Drawer (Strictly Role-Isolated + Mobile Search + Theme/Lang Quick Bar) */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-white/10 bg-[#003628] px-4 py-3 space-y-1.5">
+        <div className="lg:hidden border-t border-white/10 bg-[#003628] px-4 py-3 space-y-1.5 max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+          <div className="flex items-center justify-between gap-2 pb-2 mb-1 border-b border-white/10">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-[#C69C4B]/40 text-xs font-semibold text-white cursor-pointer"
+            >
+              {isDark ? <Sun className="w-4 h-4 text-[#E5C784]" /> : <Moon className="w-4 h-4 text-[#E5C784]" />}
+              <span>{isDark ? t('দিন মোড (Light)', 'Day Mode (Light)') : t('রাত মোড (Dark)', 'Night Mode (Dark)')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#F7F5EE] border border-[#C69C4B]/70 text-xs font-bold text-[#0A0C0B] shrink-0 cursor-pointer"
+            >
+              <span>{lang === 'bn' ? 'English' : 'বাংলা'}</span>
+            </button>
+          </div>
+
           <form
             onSubmit={handleHeaderSearchSubmit}
             className="flex items-center h-10 rounded-full bg-white/12 border border-white/20 px-3 gap-2 mb-2"
@@ -1131,7 +1183,7 @@ export function TopNav({
                   ? t('ট্যালেন্ট খুঁজুন...', 'Search talent')
                   : t('কাজ খুঁজুন...', 'Search for jobs')
               }
-              className="flex-1 bg-transparent text-sm text-white placeholder:text-[#C5DFD4] focus:outline-none"
+              className="flex-1 min-w-0 bg-transparent text-sm text-white placeholder:text-[#C5DFD4] focus:outline-none"
             />
           </form>
 

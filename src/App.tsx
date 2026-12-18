@@ -191,7 +191,7 @@ function MarketplaceShell() {
   const bannerText = platformSettings.maintenanceBanner.trim();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F6EF] text-[#0A0C0B]">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#F8F6EF] text-[#0A0C0B]">
       <TopNav
         currentRoute={routeState.route}
         currentSubId={routeState.id}
