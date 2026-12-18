@@ -1,0 +1,636 @@
+import { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Code2,
+  Database,
+  LayoutGrid,
+  MapPin,
+  Megaphone,
+  Palette,
+  Search,
+  Sparkles,
+  PenTool,
+  X,
+} from 'lucide-react';
+import { useMarketplace } from '../context/MarketplaceContext';
+import { useLanguage } from '../context/LanguageContext';
+import { CATEGORIES, HERO_FREELANCER_MOSAIC } from '../data/catalog';
+import { ImageWithFallback } from '../components/ImageWithFallback';
+import { BangladeshPaymentLogosStrip } from '../components/BangladeshPaymentLogos';
+import type { AppRoute } from '../types/marketplace';
+
+interface HomePageProps {
+  onNavigate: (route: AppRoute, id?: string) => void;
+  onSearchRedirect: (mode: 'jobs' | 'talent', query: string) => void;
+}
+
+const CATEGORY_STRIP_LINKS = [
+  { bn: 'ওয়েব ডেভ', en: 'Web Dev', query: 'Web & Mobile Development' },
+  { bn: 'মোবাইল অ্যাপ', en: 'Mobile Dev', query: 'Mobile' },
+  { bn: 'ডিজাইন', en: 'Design', query: 'Design & Creative' },
+  { bn: 'রাইটিং', en: 'Writing', query: 'Writing & Strategy' },
+  { bn: 'ডেটা ও অ্যানালিটিক্স', en: 'Data & Analytics', query: 'Data Science & Analytics' },
+  { bn: 'এআই ও অটোমেশন', en: 'AI & Automation', query: 'AI & Machine Learning' },
+  { bn: 'মার্কেটিং', en: 'Marketing', query: 'Sales & Marketing' },
+  { bn: 'সকল ক্যাটাগরি', en: 'See All Categories', query: '' },
+] as const;
+
+const CATEGORY_ICONS = [Code2, Palette, Database, Sparkles, Megaphone, PenTool];
+
+export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
+  const { user, activeRole, allFreelancers, allJobs, platformSettings } = useMarketplace();
+  const {
+    t,
+    formatNumber,
+    formatTaka,
+    formatBudgetRange,
+    translateCategory,
+    translateExperience,
+    translateDuration,
+    localizeFreelancer,
+    localizeJob,
+  } = useLanguage();
+  const [searchText, setSearchText] = useState('');
+  const [showPromoBar, setShowPromoBar] = useState(true);
+
+  const isClientAccount = Boolean(user && activeRole === 'client');
+  const isFreelancerAccount = Boolean(user && activeRole === 'freelancer');
+
+  const featuredFreelancers = useMemo(
+    () => allFreelancers.slice(0, 4).map((fl) => localizeFreelancer(fl)),
+    [allFreelancers, localizeFreelancer]
+  );
+  const featuredJobs = useMemo(
+    () => allJobs.slice(0, 3).map((j) => localizeJob(j)),
+    [allJobs, localizeJob]
+  );
+
+  // Build 24 tiles (3 rows x 8 cols on desktop) of default freelancer portraits staggered so adjacent faces never repeat
+  const heroMosaicTiles = useMemo(() => {
+    const base = HERO_FREELANCER_MOSAIC;
+    const order = [
+      0, 1, 2, 3, 4, 5, 6, 7,
+      8, 9, 4, 0, 6, 1, 9, 2,
+      3, 5, 7, 8, 2, 4, 0, 6,
+    ];
+    return order.map((idx, tileIndex) => ({
+      ...base[idx % base.length],
+      tileKey: `${base[idx % base.length].id}_${tileIndex}`,
+    }));
+  }, []);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetMode: 'jobs' | 'talent' = isFreelancerAccount ? 'jobs' : 'talent';
+    onSearchRedirect(targetMode, searchText.trim());
+  };
+
+  return (
+    <div className="bg-[#F8F6EF] text-[#0A0C0B]">
+      {/* 1. Royal Ivory Category Strip */}
+      <div className="bg-white/95 border-b border-[#E3DCC9]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-5 overflow-x-auto no-scrollbar">
+          {CATEGORY_STRIP_LINKS.map((item) => (
+            <button
+              key={item.en}
+              type="button"
+              onClick={() =>
+                item.query
+                  ? onSearchRedirect(isFreelancerAccount ? 'jobs' : 'talent', item.query)
+                  : onNavigate(isFreelancerAccount ? 'find-work' : 'search-talent')
+              }
+              className="text-sm font-normal text-[#141816] hover:text-[#006A4E] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
+              {t(item.bn, item.en)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 2. Subtle Announcement Strip (Upwork-style slim notice above hero) */}
+      {showPromoBar && (
+        <div className="bg-[#F2F6F3] border-b border-[#D8DFDA]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2 sm:gap-4 text-sm">
+            <div className="flex-1 flex flex-wrap items-center justify-center text-center gap-x-2.5 gap-y-1 text-[#0A0C0B]">
+              <span className="font-normal">
+                {t(
+                  'ফিক্সড প্রজেক্ট মাত্র ৳৫০০ টাকা থেকে · বিকাশ, নগদ, রকেট, উপায়, ব্যাংক একাউন্ট ও ক্যাশ পিকআপ পেমেন্ট সুবিধা।',
+                  'Fixed-price projects starting at ৳500 · bKash, Nagad, Rocket, Upay, Bank Account & Cash Pickup supported.'
+                )}
+              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('billing')}
+                className="font-medium text-[#006A4E] hover:underline whitespace-nowrap cursor-pointer"
+              >
+                {t('পেমেন্ট মাধ্যম দেখুন', 'View payment options')}
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPromoBar(false)}
+              aria-label={t('বন্ধ করুন', 'Dismiss')}
+              className="p-1 text-[#4A524D] hover:text-[#0A0C0B] cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Full-Width, Full-Height Freelancer Portrait Mosaic Backdrop Hero with Overlaid Copy & Search */}
+      <section className="relative overflow-hidden bg-[#002E22] text-white border-b-2 border-[#D92338] min-h-[540px] lg:min-h-[600px] flex items-center">
+        {/* Full-Bleed Freelancer Portrait Wall (100% width & 100% height of hero) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 grid-rows-3 gap-[2px] bg-[#00241A]"
+        >
+          {heroMosaicTiles.map((tile) => (
+            <div key={tile.tileKey} className="relative w-full h-full overflow-hidden bg-[#003124]">
+              <ImageWithFallback
+                src={tile.imageUrl}
+                alt={`${tile.name}, ${tile.specialty}`}
+                fallbackLabel={tile.name}
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Bangladesh Bottle-Green Directional Scrim — Keeps Portraits Visible While Ensuring Crisp Text Contrast */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#00261C]/92 via-[#003829]/78 to-[#002B20]/55"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#002017]/80 via-transparent to-[#002017]/45"
+        />
+
+        {/* Foreground Content Layered Directly Over the Full-Width Freelancer Photo Background */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 w-full">
+          <div className="max-w-2xl mx-auto md:mx-0 space-y-6 text-center md:text-left">
+            <h1
+              className="font-display font-bold tracking-tight leading-[1.12] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
+              style={{ fontSize: 'clamp(2.2rem, 4.6vw, 3.85rem)', textWrap: 'balance' }}
+            >
+              <span className="block text-[#5CE6A0]">
+                {t('দক্ষ ফ্রিল্যান্সার', 'In-demand talent')}
+              </span>
+              <span className="block text-[#5CE6A0]">
+                {t('যেকোনো সময়।', 'on demand.')}
+              </span>
+              <span className="block text-white mt-1">
+                {t('DownWorksUp-এ সহজেই।', 'DownWorksUp is how.')}
+              </span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-[#F0F8F4] leading-relaxed max-w-xl mx-auto md:mx-0 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+              {t(
+                'যাচাইকৃত দক্ষ ফ্রিল্যান্সারদের সাথে আত্মবিশ্বাসের সাথে কাজ করুন — স্বচ্ছ টাকা (৳) বিডিং, বিকাশ/নগদ/রকেট/উপায়/ব্যাংক/ক্যাশ পিকআপ পেমেন্ট এবং মাত্র ৫০০ টাকা থেকে ফিক্সড প্রজেক্ট।',
+                'Hire proven independent specialists with confidence — transparent BDT (৳) terms, bKash, Nagad, Rocket, Upay, Bank & Cash Pickup payouts, starting at ৳500.'
+              )}
+            </p>
+
+            {/* Prominent Search Bar Layered Over Hero Background */}
+            <form
+              onSubmit={handleSearchSubmit}
+              className="w-full max-w-xl mx-auto md:mx-0 bg-white/98 backdrop-blur-xs border-2 border-white/80 rounded-lg p-1.5 shadow-2xl flex items-center gap-1.5 text-left"
+            >
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-[#4A524D] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder={
+                    isFreelancerAccount
+                      ? t('পছন্দের কাজ খুঁজুন...', 'Find a project...')
+                      : t('দক্ষ ফ্রিল্যান্সার খুঁজুন...', 'Find a skilled specialist...')
+                  }
+                  className="w-full pl-10 pr-3 py-2.5 text-sm text-[#0A0C0B] placeholder:text-[#4A524D] bg-transparent focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#006A4E] hover:bg-[#00503A] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {t('খুঁজুন', 'Search')}
+              </button>
+            </form>
+
+            {/* Strictly Role-Aware CTA Buttons */}
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3.5 pt-1">
+              {!user ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('signup')}
+                    className="px-6 py-3 text-sm font-semibold text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {t('শুরু করুন — ফ্রি!', 'Get Started')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('search-talent')}
+                    className="px-6 py-3 text-sm font-semibold text-[#004432] bg-white hover:bg-[#E8F4EF] rounded-md shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {t('ফ্রিল্যান্সার দেখুন', 'Browse Talent')}
+                  </button>
+                </>
+              ) : isClientAccount ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('client-dashboard')}
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {t('ক্লায়েন্ট ড্যাশবোর্ড খুলুন', 'Open Client Hub')}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('search-talent')}
+                    className="px-6 py-3 text-sm font-semibold text-[#004432] bg-white hover:bg-[#E8F4EF] rounded-md shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {t('ট্যালেন্ট খুঁজুন', 'Search Talent')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('freelancer-dashboard')}
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {t('ফ্রিল্যান্সার ড্যাশবোর্ড খুলুন', 'Open Freelancer Hub')}
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('find-work')}
+                    className="px-6 py-3 text-sm font-semibold text-[#004432] bg-white hover:bg-[#E8F4EF] rounded-md shadow-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {t('নতুন কাজ খুঁজুন', 'Find Work')}
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Trust Checkmarks & Active Talent Metric */}
+            <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 text-xs font-medium text-[#E4F2EC] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#5CE6A0] shrink-0" />
+                {t('ন্যূনতম ফিক্সড প্রজেক্ট ৳৫০০', 'Fixed projects from ৳500')}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#5CE6A0] shrink-0" />
+                {t('বিকাশ · নগদ · রকেট · উপায় · ব্যাংক · ক্যাশ পিকআপ', 'bKash · Nagad · Rocket · Upay · Bank · Cash Pickup')}
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">
+                <CheckCircle2 className="w-4 h-4 text-[#E5C784] shrink-0" />
+                {t(
+                  `${formatNumber(platformSettings.platformFeePercent)}% প্ল্যাটফর্ম ফি`,
+                  `${platformSettings.platformFeePercent}% flat fee`
+                )}
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[#E5C784] tabular-nums">
+                {formatNumber(allFreelancers.length)}+ {t('ট্যালেন্ট সক্রিয়', 'active pros')}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bottom-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+      </section>
+
+      {/* 4. Upwork-Style "Find quality talent or specialists" Category Cards */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between text-center sm:text-left gap-4 mb-7">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight">
+              {t('মানসম্মত ট্যালেন্ট ও ক্যাটাগরি খুঁজুন', 'Find quality talent or specialists')}
+            </h2>
+            <p className="text-sm text-[#262B28] mt-1">
+              {t(
+                'ছয়টি বিশেষায়িত ক্ষেত্রে যাচাইকৃত দক্ষ ফ্রিল্যান্সার ব্রাউজ করুন।',
+                'Explore vetted practitioners across six specialized operating tracks.'
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate(isFreelancerAccount ? 'find-work' : 'search-talent')}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#006A4E] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {isFreelancerAccount
+              ? t('সকল কাজ দেখুন', 'Browse all open work')
+              : t('ট্যালেন্ট ডিরেক্টরি দেখুন', 'Open talent directory')}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {CATEGORIES.map((category, idx) => {
+            const Icon = CATEGORY_ICONS[idx % CATEGORY_ICONS.length] || LayoutGrid;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() =>
+                  onSearchRedirect(isFreelancerAccount ? 'jobs' : 'talent', category)
+                }
+                className="group text-left bg-white border border-[#DFD8C4] hover:border-[#C69C4B] rounded-xl shadow-[0_8px_24px_-16px_rgba(0,44,32,0.18)] hover:shadow-[0_14px_30px_-14px_rgba(0,44,32,0.24)] overflow-hidden transition-all cursor-pointer"
+              >
+                <div className="bg-gradient-to-r from-[#003224] via-[#004432] to-[#003628] px-5 py-4 flex items-center justify-between border-b-2 border-[#C69C4B]/70">
+                  <div className="w-9 h-9 rounded-lg bg-[#E5C784]/12 border border-[#E5C784]/30 flex items-center justify-center text-[#E5C784]">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#E5C784]/80 group-hover:text-[#E5C784] transition-colors" />
+                </div>
+                <div className="p-5">
+                  <h3 className="font-display text-base font-bold text-[#0A0C0B] group-hover:text-[#004432] transition-colors">
+                    {translateCategory(category)}
+                  </h3>
+                  <p className="text-xs text-[#3C4440] mt-1.5 leading-relaxed">
+                    {t(
+                      'ন্যূনতম ৳৫০০ ফিক্সড বা ঘণ্টাভিত্তিক চুক্তিতে যাচাইকৃত স্পেশালিস্ট',
+                      'Verified specialists for fixed-price (min ৳500) and hourly retainers'
+                    )}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Royal Quantitative Proof Strip */}
+        <div className="mt-12 pt-8 border-t border-[#DFD8C4] grid grid-cols-2 lg:grid-cols-4 gap-8">
+          <div>
+            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#003B2B] tabular-nums">
+              {t('৳৫০০', '৳500')}
+            </p>
+            <p className="text-sm text-[#262B28] mt-1">
+              {t('ন্যূনতম ফিক্সড প্রজেক্ট বাজেট', 'Minimum fixed-price project budget')}
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#006A4E] tabular-nums">
+              {formatNumber('96.4')}%
+            </p>
+            <p className="text-sm text-[#262B28] mt-1">
+              {t('সময়মতো মাইলস্টোন সম্পন্ন হওয়ার হার', 'On-time milestone completion rate')}
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#0A0C0B] tabular-nums">
+              {t('৪৫+ ব্যাংক ও মোবাইল ব্যাংকিং', '45+ BD Banks & MFS')}
+            </p>
+            <p className="text-sm text-[#262B28] mt-1">
+              {t('বিকাশ, রকেট, নগদ ও সকল ব্যাংক', 'bKash, Rocket, Nagad & all local banks')}
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-2xl sm:text-3xl font-bold text-[#D92338] tabular-nums">
+              {formatNumber(platformSettings.byoFeePercent)}%
+            </p>
+            <p className="text-sm text-[#262B28] mt-1">
+              {t('নিজস্ব ট্যালেন্ট (বিওয়াইও) ইনভাইটে ফি', 'Sourcing fee on Bring-Your-Own invites')}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Featured Specialists Roster */}
+      <section className="border-t border-[#D8DFDA] bg-white py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between text-center sm:text-left gap-4 mb-8">
+            <div>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight">
+                {t('সেরা দক্ষ ফ্রিল্যান্সারগণ', 'Featured independent specialists')}
+              </h2>
+              <p className="text-sm text-[#262B28] mt-1">
+                {t(
+                  'যাচাইকৃত কাজের ইতিহাস, ক্লায়েন্ট ফিডব্যাক ও রেট দেখে সরাসরি যোগাযোগ করুন।',
+                  'Inspect verified work history, client feedback, and hourly rates.'
+                )}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('search-talent')}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#006A4E] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {t('সকল স্পেশালিস্ট দেখুন', 'View all specialists')}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {featuredFreelancers.map((fl) => (
+              <article
+                key={fl.id}
+                onClick={() => onNavigate('freelancer-profile', fl.id)}
+                className="group bg-[#FCFBF7] hover:bg-[#F3F7F4] border border-[#DFD8C4] hover:border-[#C69C4B] rounded-xl p-6 shadow-[0_6px_22px_-14px_rgba(0,44,32,0.14)] transition-all cursor-pointer"
+              >
+                <div className="flex items-start gap-4">
+                  <ImageWithFallback
+                    src={fl.avatarUrl}
+                    alt={fl.displayName}
+                    fallbackLabel={fl.displayName}
+                    className="w-16 h-16 rounded-lg object-cover object-top shrink-0 border border-[#DFD8C4]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-display text-base font-bold text-[#0A0C0B] group-hover:text-[#004432] transition-colors truncate">
+                          {fl.displayName}
+                        </h3>
+                        <p className="text-sm text-[#1E2421] truncate mt-0.5">{fl.title}</p>
+                      </div>
+                      <p className="font-mono text-sm font-bold text-[#004432] tabular-nums whitespace-nowrap shrink-0">
+                        {formatTaka(fl.hourlyRate, { perHour: true })}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4A524D] mt-2">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-[#D92338]" />
+                        {fl.location}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums text-[#006A4E] font-medium">
+                        {formatNumber(fl.jobSuccess ?? 98)}% {t('সফলতা', 'Job Success')}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="tabular-nums text-[#0A0C0B] font-medium">
+                        {fl.totalEarned ? formatNumber(fl.totalEarned) : t('নতুন ট্যালেন্ট', 'New Talent')}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-[#262B28] line-clamp-2 mt-3 leading-relaxed">
+                      {fl.overview}
+                    </p>
+
+                    <p className="font-mono text-xs text-[#5A5445] mt-3 truncate">
+                      {fl.skills.slice(0, 5).join(' · ')}
+                    </p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Active Client Briefs Ledger */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between text-center sm:text-left gap-4 mb-8">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight">
+              {t('চলমান ক্লায়েন্ট প্রজেক্টসমূহ', 'Active client briefs')}
+            </h2>
+            <p className="text-sm text-[#262B28] mt-1">
+              {t(
+                'যাচাইকৃত প্রতিষ্ঠানসমূহ এখনই ফ্রিল্যান্সারদের প্রপোজাল পর্যালোচনা করছে।',
+                'Verified organizations currently reviewing independent proposals.'
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('find-work')}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#006A4E] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {t('সব কাজ দেখুন', 'Browse all briefs')}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="bg-white border border-[#DFD8C4] rounded-xl shadow-[0_10px_30px_-18px_rgba(0,44,32,0.14)] divide-y divide-[#EAE4D4] overflow-hidden">
+          {featuredJobs.map((job) => (
+            <article
+              key={job.id}
+              onClick={() => onNavigate('job-detail', job.id)}
+              className="p-6 hover:bg-[#FCFBF7] transition-colors cursor-pointer"
+            >
+              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                <div className="max-w-3xl">
+                  <p className="text-xs text-[#5A5445] mb-1.5">
+                    {job.postedLabel || t('লাইভ প্রজেক্ট', 'Live Marketplace Brief')} ·{' '}
+                    {translateCategory(job.category)} · {translateExperience(job.experienceLevel)}
+                  </p>
+                  <h3 className="font-display text-lg font-bold text-[#0A0C0B] hover:text-[#004432] transition-colors">
+                    {job.title}
+                  </h3>
+                  <p className="text-sm text-[#262B28] line-clamp-2 mt-2 leading-relaxed">
+                    {job.description}
+                  </p>
+                  <p className="font-mono text-xs text-[#5A5445] mt-3">{job.skills.join(' · ')}</p>
+                </div>
+                <div className="md:text-right shrink-0">
+                  <p className="font-mono text-sm font-bold text-[#004432] tabular-nums">
+                    {formatBudgetRange(job.budgetMin, job.budgetMax, job.budgetType)}
+                  </p>
+                  <p className="text-xs text-[#4A524D] mt-1">
+                    {job.budgetType === 'hourly' ? t('ঘণ্টাভিত্তিক', 'Hourly') : t('ফিক্সড বাজেট', 'Fixed-price')} ·{' '}
+                    {translateDuration(job.duration)}
+                  </p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 6.5 Official Bangladesh Payment Logos Showcase */}
+      <BangladeshPaymentLogosStrip
+        variant="home"
+        onViewAllClick={() => onNavigate('billing')}
+      />
+
+      {/* 7. Royal Architectural Footer (Strictly Role-Isolated) */}
+      <footer className="relative bg-gradient-to-r from-[#002D21] via-[#003E2E] to-[#00281D] text-[#D6E8E0] py-10">
+        <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center sm:items-center justify-between text-center sm:text-left gap-6">
+          <div>
+            <span className="font-display text-lg font-bold text-white">
+              DownWorks<span className="text-[#FF5A6B]">Up</span>
+            </span>
+            <p className="text-xs text-[#C2DACE] mt-1">
+              © {formatNumber(new Date().getFullYear())}{' '}
+              {t(
+                'ডাউনওয়ার্কসআপ — প্রিমিয়াম স্বাধীন ফ্রিল্যান্সিং মার্কেটপ্লেস।',
+                'DownWorksUp Independent Talent Marketplace.'
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-6 text-xs font-medium text-[#D6E8E0]">
+            {!isClientAccount && (
+              <button
+                type="button"
+                onClick={() => onNavigate('find-work')}
+                className="hover:text-white cursor-pointer"
+              >
+                {t('কাজ খুঁজুন', 'Find Work')}
+              </button>
+            )}
+            {!isFreelancerAccount && (
+              <button
+                type="button"
+                onClick={() => onNavigate('search-talent')}
+                className="hover:text-white cursor-pointer"
+              >
+                {t('ট্যালেন্ট খুঁজুন', 'Find Talent')}
+              </button>
+            )}
+            {(!user || isClientAccount) && (
+              <button
+                type="button"
+                onClick={() => onNavigate('client-dashboard')}
+                className="hover:text-white cursor-pointer"
+              >
+                {t('ক্লায়েন্ট হাব', 'Client Hub')}
+              </button>
+            )}
+            {(!user || isFreelancerAccount) && (
+              <button
+                type="button"
+                onClick={() => onNavigate('freelancer-dashboard')}
+                className="hover:text-white cursor-pointer"
+              >
+                {t('ফ্রিল্যান্সার হাব', 'Freelancer Hub')}
+              </button>
+            )}
+            {user && (
+              <button
+                type="button"
+                onClick={() => onNavigate('messages')}
+                className="hover:text-white cursor-pointer"
+              >
+                {t('মেসেজ', 'Messages')}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onNavigate('billing')}
+              className="hover:text-white cursor-pointer"
+            >
+              {t('বিলিং ও পেমেন্ট', 'Billing & Deposits')}
+            </button>
+            {isClientAccount && (
+              <button
+                type="button"
+                onClick={() => onNavigate('client-info')}
+                className="hover:text-white cursor-pointer"
+              >
+                {t('অ্যাকাউন্ট তথ্য', 'Account Info')}
+              </button>
+            )}
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

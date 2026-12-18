@@ -1,0 +1,624 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Security Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'mdnowshad.pt23@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'activeRole', 'onboardingCompleted', 'savedJobIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'activeRole', 'onboardingCompleted', 'savedJobIds', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.activeRole in ['client', 'freelancer']
+        && data.onboardingCompleted is bool
+        && data.savedJobIds is list && data.savedJobIds.size() <= 50
+        && (data.savedJobIds.size() == 0 || (data.savedJobIds[0] is string && data.savedJobIds[0].size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateAccountInfo(data) {
+      return data.keys().hasAll(['ownerId', 'companyName', 'industry', 'companySize', 'website', 'contactEmail', 'contactPhone', 'streetAddress', 'city', 'country', 'timezone', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'companyName', 'industry', 'companySize', 'website', 'contactEmail', 'contactPhone', 'streetAddress', 'city', 'country', 'timezone', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.companyName is string && data.companyName.size() <= 140
+        && data.industry is string && data.industry.size() <= 80
+        && data.companySize is string && data.companySize.size() <= 60
+        && data.website is string && data.website.size() <= 200
+        && data.contactEmail is string && data.contactEmail.size() <= 160
+        && data.contactPhone is string && data.contactPhone.size() <= 40
+        && data.streetAddress is string && data.streetAddress.size() <= 200
+        && data.city is string && data.city.size() <= 100
+        && data.country is string && data.country.size() <= 100
+        && data.timezone is string && data.timezone.size() <= 80
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentMethod(data) {
+      return data.keys().hasAll(['ownerId', 'methodType', 'purpose', 'label', 'brand', 'last4', 'expiry', 'isDefault', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'methodType', 'purpose', 'label', 'brand', 'last4', 'expiry', 'isDefault', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.methodType in ['mfs', 'bank', 'card', 'ach', 'wire']
+        && data.purpose in ['billing', 'payout']
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 140
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 80
+        && data.last4 is string && data.last4.size() == 4 && data.last4.matches('^[0-9]{4}$')
+        && data.expiry is string && data.expiry.size() <= 40
+        && data.isDefault is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedApplication(data) {
+      return data.keys().hasAll(['ownerId', 'jobId', 'jobTitle', 'clientName', 'bidAmount', 'bidType', 'estimatedDuration', 'coverLetter', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'jobId', 'jobTitle', 'clientName', 'bidAmount', 'bidType', 'estimatedDuration', 'coverLetter', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.jobId)
+        && data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 160
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && data.bidAmount is number && data.bidAmount > 0 && data.bidAmount <= 50000000
+        && data.bidType in ['fixed', 'hourly']
+        && (data.bidType != 'fixed' || data.bidAmount >= 500)
+        && data.estimatedDuration is string && data.estimatedDuration.size() >= 2 && data.estimatedDuration.size() <= 80
+        && data.coverLetter is string && data.coverLetter.size() >= 20 && data.coverLetter.size() <= 3000
+        && data.status in ['submitted', 'withdrawn']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFreelancerProfile(data) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'title', 'overview', 'category', 'specialty', 'experienceLevel', 'hourlyRate', 'skills', 'location', 'availability', 'goal', 'avatarUrl', 'isPublic', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'title', 'overview', 'category', 'specialty', 'experienceLevel', 'hourlyRate', 'skills', 'location', 'availability', 'goal', 'avatarUrl', 'isPublic', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.overview is string && data.overview.size() >= 20 && data.overview.size() <= 2500
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 100
+        && data.experienceLevel in ['entry', 'intermediate', 'expert']
+        && data.hourlyRate is number && data.hourlyRate >= 5 && data.hourlyRate <= 250000
+        && data.skills is list && data.skills.size() >= 1 && data.skills.size() <= 10
+        && data.skills[0] is string && data.skills[0].size() >= 1 && data.skills[0].size() <= 40
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
+        && data.availability in ['More than 30 hrs/week', 'Less than 30 hrs/week', 'As needed']
+        && data.goal is string && data.goal.size() <= 120
+        && data.avatarUrl is string && data.avatarUrl.size() <= 300
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJobPosting(data) {
+      return data.keys().hasAll(['clientId', 'clientName', 'clientLocation', 'title', 'description', 'category', 'budgetType', 'budgetMin', 'budgetMax', 'experienceLevel', 'duration', 'skills', 'status', 'isPublic', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['clientId', 'clientName', 'clientLocation', 'title', 'description', 'category', 'budgetType', 'budgetMin', 'budgetMax', 'experienceLevel', 'duration', 'skills', 'status', 'isPublic', 'createdAt', 'updatedAt'])
+        && isValidId(data.clientId)
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && data.clientLocation is string && data.clientLocation.size() >= 2 && data.clientLocation.size() <= 100
+        && data.title is string && data.title.size() >= 5 && data.title.size() <= 160
+        && data.description is string && data.description.size() >= 20 && data.description.size() <= 4000
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.budgetType in ['fixed', 'hourly']
+        && data.budgetMin is number && data.budgetMin > 0 && data.budgetMin <= 50000000
+        && (data.budgetType != 'fixed' || data.budgetMin >= 500)
+        && data.budgetMax is number && data.budgetMax >= data.budgetMin && data.budgetMax <= 50000000
+        && data.experienceLevel in ['entry', 'intermediate', 'expert']
+        && data.duration is string && data.duration.size() >= 2 && data.duration.size() <= 80
+        && data.skills is list && data.skills.size() >= 1 && data.skills.size() <= 10
+        && data.skills[0] is string && data.skills[0].size() >= 1 && data.skills[0].size() <= 40
+        && data.status in ['open', 'in_progress', 'closed']
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProposal(data) {
+      return data.keys().hasAll(['jobId', 'jobTitle', 'clientId', 'freelancerId', 'freelancerName', 'bidAmount', 'bidType', 'estimatedDuration', 'coverLetter', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['jobId', 'jobTitle', 'clientId', 'freelancerId', 'freelancerName', 'bidAmount', 'bidType', 'estimatedDuration', 'coverLetter', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.jobId)
+        && data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 160
+        && isValidId(data.clientId)
+        && isValidId(data.freelancerId)
+        && data.freelancerName is string && data.freelancerName.size() >= 1 && data.freelancerName.size() <= 120
+        && data.bidAmount is number && data.bidAmount > 0 && data.bidAmount <= 50000000
+        && data.bidType in ['fixed', 'hourly']
+        && (data.bidType != 'fixed' || data.bidAmount >= 500)
+        && data.estimatedDuration is string && data.estimatedDuration.size() >= 2 && data.estimatedDuration.size() <= 80
+        && data.coverLetter is string && data.coverLetter.size() >= 20 && data.coverLetter.size() <= 3000
+        && data.status in ['submitted', 'shortlisted', 'hired', 'declined', 'withdrawn']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvitation(data) {
+      return data.keys().hasAll(['clientId', 'clientName', 'inviteType', 'freelancerId', 'recipientName', 'recipientEmail', 'jobTitle', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['clientId', 'clientName', 'inviteType', 'freelancerId', 'recipientName', 'recipientEmail', 'jobTitle', 'message', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.clientId)
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 120
+        && data.inviteType in ['platform', 'byo']
+        && data.freelancerId is string && data.freelancerId.size() <= 128
+        && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 120
+        && data.recipientEmail is string && data.recipientEmail.size() <= 160
+        && data.jobTitle is string && data.jobTitle.size() >= 2 && data.jobTitle.size() <= 160
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 1500
+        && data.status in ['pending', 'accepted', 'declined', 'revoked']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.keys().hasAll(['platformFeePercent', 'byoFeePercent', 'allowNewSignups', 'allowJobPostings', 'maintenanceBanner', 'announcementTone', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['platformFeePercent', 'byoFeePercent', 'allowNewSignups', 'allowJobPostings', 'maintenanceBanner', 'announcementTone', 'updatedBy', 'updatedAt'])
+        && data.platformFeePercent is number && data.platformFeePercent >= 0 && data.platformFeePercent <= 50
+        && data.byoFeePercent is number && data.byoFeePercent >= 0 && data.byoFeePercent <= 25
+        && data.allowNewSignups is bool
+        && data.allowJobPostings is bool
+        && data.maintenanceBanner is string && data.maintenanceBanner.size() <= 240
+        && data.announcementTone in ['info', 'warning']
+        && isValidId(data.updatedBy)
+        && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'addedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidId(data.addedBy)
+        && data.addedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['ownerId', 'kind', 'title', 'body', 'route', 'targetId', 'isRead', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'kind', 'title', 'body', 'route', 'targetId', 'isRead', 'createdAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.kind in ['message', 'proposal', 'invitation', 'system']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 400
+        && data.route is string && data.route.size() >= 1 && data.route.size() <= 40
+        && data.targetId is string && data.targetId.size() <= 128
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['participantIds', 'participantNames', 'participantRoles', 'participantAvatars', 'jobTitle', 'lastMessageText', 'lastSenderId', 'unreadBy', 'personalNotes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['participantIds', 'participantNames', 'participantRoles', 'participantAvatars', 'jobTitle', 'lastMessageText', 'lastSenderId', 'unreadBy', 'personalNotes', 'createdAt', 'updatedAt'])
+        && data.participantIds is list && data.participantIds.size() == 2
+        && data.participantIds[0] is string && data.participantIds[0].size() >= 1 && data.participantIds[0].size() <= 128
+        && data.participantIds[1] is string && data.participantIds[1].size() >= 1 && data.participantIds[1].size() <= 128
+        && data.participantNames is map
+        && data.participantRoles is map
+        && data.participantAvatars is map
+        && data.jobTitle is string && data.jobTitle.size() >= 1 && data.jobTitle.size() <= 160
+        && data.lastMessageText is string && data.lastMessageText.size() <= 2000
+        && data.lastSenderId is string && data.lastSenderId.size() >= 1 && data.lastSenderId.size() <= 128
+        && data.unreadBy is list && data.unreadBy.size() <= 2
+        && data.personalNotes is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['senderId', 'senderName', 'text', 'attachmentName', 'createdAt'])
+        && data.keys().hasOnly(['senderId', 'senderName', 'text', 'attachmentName', 'createdAt'])
+        && data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 2000
+        && data.attachmentName is string && data.attachmentName.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Security Rules
+
+    // Super Admin Registry (strictly Admin-only)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminMember(incoming())
+        && incoming().uid == adminUid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    // Platform Global Settings (public read for 'global', strictly Admin write)
+    match /platformSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'global';
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(settingId)
+        && settingId == 'global'
+        && isValidPlatformSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(settingId)
+        && settingId == 'global'
+        && isValidPlatformSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'platformFeePercent', 'byoFeePercent', 'allowNewSignups',
+          'allowJobPostings', 'maintenanceBanner', 'announcementTone',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Users workspace state (strictly owner-only or Super Admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccount(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserAccount(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['activeRole', 'onboardingCompleted', 'displayName', 'updatedAt'])) ||
+          (isOwner(userId) && incoming().ownerId == request.auth.uid && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['activeRole', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['savedJobIds', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['onboardingCompleted', 'activeRole', 'displayName', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          ))
+        );
+      allow delete: if false;
+
+      // Private Account Info & PII (strictly owner-only, never exposed)
+      match /private/{docId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(docId);
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && isValidPrivateAccountInfo(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(docId)
+          && isValidPrivateAccountInfo(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'companyName', 'industry', 'companySize', 'website',
+            'contactEmail', 'contactPhone', 'streetAddress',
+            'city', 'country', 'timezone', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      // Payment & Deposit Methods (strictly owner-only)
+      match /paymentMethods/{methodId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(methodId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(methodId)
+          && isValidPaymentMethod(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(methodId)
+          && isValidPaymentMethod(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isDefault', 'label', 'updatedAt']);
+        allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(userId) && isValidId(methodId);
+      }
+
+      // Catalog Applications (strictly owner-only)
+      match /applications/{applicationId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(applicationId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(applicationId)
+          && isValidSavedApplication(incoming())
+          && incoming().status == 'submitted'
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(applicationId)
+          && isValidSavedApplication(incoming())
+          && existing().status == 'submitted'
+          && incoming().status == 'withdrawn'
+          && incoming().ownerId == existing().ownerId
+          && incoming().jobId == existing().jobId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // User Notifications (strictly owner-only)
+      match /notifications/{notificationId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(notificationId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(notificationId)
+          && isValidNotification(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(userId)
+          && isValidId(notificationId)
+          && isValidNotification(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+        allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(userId) && isValidId(notificationId);
+      }
+    }
+
+    // Public Freelancer Profiles (Zero PII; moderated by Super Admin)
+    match /freelancers/{freelancerId} {
+      allow get: if isValidId(freelancerId)
+        && (resource.data.isPublic == true || (isSignedIn() && resource.data.ownerId == request.auth.uid) || isAdmin());
+      allow list: if resource.data.isPublic == true || (isSignedIn() && resource.data.ownerId == request.auth.uid) || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(freelancerId)
+        && freelancerId == request.auth.uid
+        && isValidFreelancerProfile(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(freelancerId)
+        && isValidFreelancerProfile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['isPublic', 'hourlyRate', 'availability', 'updatedAt'])) ||
+          (
+            freelancerId == request.auth.uid
+            && existing().ownerId == request.auth.uid
+            && incoming().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'title', 'overview', 'category', 'specialty',
+              'experienceLevel', 'hourlyRate', 'skills', 'location',
+              'availability', 'goal', 'avatarUrl', 'isPublic', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(freelancerId);
+    }
+
+    // Client Job Postings (Zero PII; moderated by Super Admin)
+    match /jobs/{jobId} {
+      allow get: if isValidId(jobId)
+        && (resource.data.isPublic == true || (isSignedIn() && resource.data.clientId == request.auth.uid) || isAdmin());
+      allow list: if resource.data.isPublic == true || (isSignedIn() && resource.data.clientId == request.auth.uid) || isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(jobId)
+        && isValidJobPosting(incoming())
+        && incoming().clientId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(jobId)
+        && isValidJobPosting(incoming())
+        && incoming().clientId == existing().clientId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Super Admin moderation override
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'isPublic', 'updatedAt'])) ||
+          // Action: Owner updates status / visibility on non-closed job
+          (
+            existing().clientId == request.auth.uid
+            && existing().status != 'closed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'isPublic', 'updatedAt'])
+          ) ||
+          // Action: Owner edits open job details
+          (
+            existing().clientId == request.auth.uid
+            && existing().status == 'open'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'category', 'budgetType', 'budgetMin',
+              'budgetMax', 'experienceLevel', 'duration', 'skills', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(jobId);
+    }
+
+    // Live Proposals (Restricted strictly to participants or Super Admin)
+    match /proposals/{proposalId} {
+      allow get: if isSignedIn()
+        && isValidId(proposalId)
+        && (resource.data.freelancerId == request.auth.uid || resource.data.clientId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn()
+        && (resource.data.freelancerId == request.auth.uid || resource.data.clientId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(proposalId)
+        && isValidProposal(incoming())
+        && incoming().freelancerId == request.auth.uid
+        && incoming().status == 'submitted'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/jobs/$(incoming().jobId))
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.clientId == incoming().clientId
+        && get(/databases/$(database)/documents/jobs/$(incoming().jobId)).data.status == 'open';
+      allow update: if isVerifiedUser()
+        && isValidId(proposalId)
+        && isValidProposal(incoming())
+        && incoming().jobId == existing().jobId
+        && incoming().clientId == existing().clientId
+        && incoming().freelancerId == existing().freelancerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Super Admin moderation override
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          // Action: Freelancer withdraws a submitted proposal
+          (
+            existing().freelancerId == request.auth.uid
+            && existing().status == 'submitted'
+            && incoming().status == 'withdrawn'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Action: Client shortlists, hires, or declines an active proposal
+          (
+            existing().clientId == request.auth.uid
+            && existing().status in ['submitted', 'shortlisted']
+            && incoming().status in ['shortlisted', 'hired', 'declined']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(proposalId);
+    }
+
+    // Invitations (Restricted strictly to participants or Super Admin)
+    match /invitations/{invitationId} {
+      allow get: if isSignedIn()
+        && isValidId(invitationId)
+        && (resource.data.clientId == request.auth.uid || resource.data.freelancerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn()
+        && (resource.data.clientId == request.auth.uid || resource.data.freelancerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(invitationId)
+        && isValidInvitation(incoming())
+        && incoming().clientId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(invitationId)
+        && isValidInvitation(incoming())
+        && incoming().clientId == existing().clientId
+        && incoming().freelancerId == existing().freelancerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Super Admin moderation override
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          // Action: Client revokes pending invitation
+          (
+            existing().clientId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'revoked'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          // Action: Platform freelancer accepts or declines pending invitation
+          (
+            existing().freelancerId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status in ['accepted', 'declined']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(invitationId);
+    }
+
+    // Direct Messages & Conversations (Restricted strictly to participants or Super Admin)
+    match /conversations/{conversationId} {
+      allow get: if isSignedIn()
+        && isValidId(conversationId)
+        && (request.auth.uid in resource.data.participantIds || isAdmin());
+      allow list: if isSignedIn()
+        && (request.auth.uid in resource.data.participantIds || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(conversationId)
+        && isValidConversation(incoming())
+        && request.auth.uid in incoming().participantIds
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(conversationId)
+        && request.auth.uid in existing().participantIds
+        && isValidConversation(incoming())
+        && incoming().participantIds == existing().participantIds
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'lastMessageText', 'lastSenderId', 'unreadBy', 'personalNotes', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(conversationId);
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && (request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds || isAdmin());
+        allow list: if isSignedIn()
+          && isValidId(conversationId)
+          && (request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds || isAdmin());
+        allow create: if isVerifiedUser()
+          && isValidId(conversationId)
+          && isValidId(messageId)
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds
+          && isValidChatMessage(incoming())
+          && (
+            incoming().senderId == request.auth.uid ||
+            (incoming().senderId == 'downworksup_support' && 'downworksup_support' in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds)
+          )
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(conversationId) && isValidId(messageId);
+      }
+    }
+  }
+}

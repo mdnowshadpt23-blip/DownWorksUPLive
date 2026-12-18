@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --font-bn: "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", serif;
+  --font-display: "Bricolage Grotesque", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", serif;
+  --font-sans: "Public Sans", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", serif;
+  --font-mono: "IBM Plex Mono", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #F8F6EF;
+    color: #0A0C0B;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+/* Bengali serif fonts (SutonnyOMJ / SolaimanLipi / Noto Serif Bengali) naturally render
+   ~20% visually smaller than Latin sans-serif at the same px size. Override Tailwind v4
+   text scale tokens for Bangla so every heading, nav link, menu, card, and label is
+   comfortably larger and clearer without distorting icons or layout spacing. */
+html[lang="bn"] {
+  --text-xs: 0.9375rem;      /* ~15px (was 12px) */
+  --text-xs--line-height: 1.5;
+  --text-sm: 1.0625rem;      /* ~17px (was 14px) */
+  --text-sm--line-height: 1.55;
+  --text-base: 1.1875rem;    /* ~19px (was 16px) */
+  --text-base--line-height: 1.65;
+  --text-lg: 1.3125rem;      /* ~21px (was 18px) */
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.45rem;        /* ~23px (was 20px) */
+  --text-xl--line-height: 1.45;
+  --text-2xl: 1.75rem;       /* ~28px (was 24px) */
+  --text-2xl--line-height: 1.35;
+  --text-3xl: 2.125rem;      /* ~34px (was 30px) */
+  --text-3xl--line-height: 1.28;
+  --text-4xl: 2.55rem;       /* ~41px (was 36px) */
+  --text-4xl--line-height: 1.2;
+  --text-5xl: 3.25rem;       /* ~52px (was 48px) */
+  --text-5xl--line-height: 1.15;
+}
+
+html[lang="bn"],
+html[lang="bn"] body {
+  font-family: var(--font-bn);
+  font-size: 1.125rem;
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: 0;
+  line-height: 1.65;
+}
+
+/* Keep Bangla menus, links, labels, buttons, and body copy crisp Regular (400)
+   like classic SutonnyMJ Regular, reserving Bold (700) only for primary headings. */
+html[lang="bn"] .font-normal,
+html[lang="bn"] .font-medium,
+html[lang="bn"] .font-semibold {
+  font-weight: 400;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] h4,
+html[lang="bn"] .font-display,
+html[lang="bn"] .font-sans,
+html[lang="bn"] .font-mono {
+  font-family: var(--font-bn);
+  letter-spacing: 0;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] .font-bold,
+html[lang="bn"] .font-extrabold {
+  font-weight: 700;
+}
+
+html[lang="bn"] .text-\[11px\] {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+html[lang="bn"] .text-\[10px\] {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

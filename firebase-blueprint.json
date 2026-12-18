@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user workspace preferences and bookmarks (no PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "activeRole": { "type": "string", "enum": ["client", "freelancer"] },
+        "onboardingCompleted": { "type": "boolean" },
+        "savedJobIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "activeRole", "onboardingCompleted", "savedJobIds", "createdAt", "updatedAt"]
+    },
+    "PrivateAccountInfo": {
+      "title": "PrivateAccountInfo",
+      "description": "Strictly owner-only PII, client company details, and contact address.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "companyName": { "type": "string", "maxLength": 140 },
+        "industry": { "type": "string", "maxLength": 80 },
+        "companySize": { "type": "string", "maxLength": 60 },
+        "website": { "type": "string", "maxLength": 200 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "streetAddress": { "type": "string", "maxLength": 200 },
+        "city": { "type": "string", "maxLength": 100 },
+        "country": { "type": "string", "maxLength": 100 },
+        "timezone": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "companyName", "industry", "companySize", "website", "contactEmail", "contactPhone", "streetAddress", "city", "country", "timezone", "updatedAt"]
+    },
+    "PaymentMethod": {
+      "title": "PaymentMethod",
+      "description": "Non-sensitive payment or deposit method metadata owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "methodType": { "type": "string", "enum": ["card", "ach", "wire"] },
+        "purpose": { "type": "string", "enum": ["billing", "payout"] },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "brand": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "last4": { "type": "string", "minLength": 4, "maxLength": 4, "pattern": "^[0-9]{4}$" },
+        "expiry": { "type": "string", "maxLength": 10 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "methodType", "purpose", "label", "brand", "last4", "expiry", "isDefault", "createdAt", "updatedAt"]
+    },
+    "FreelancerProfile": {
+      "title": "FreelancerProfile",
+      "description": "Publicly discoverable freelancer talent profile (no private PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "overview": { "type": "string", "minLength": 20, "maxLength": 2500 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "specialty": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "experienceLevel": { "type": "string", "enum": ["entry", "intermediate", "expert"] },
+        "hourlyRate": { "type": "number" },
+        "skills": { "type": "array" },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "availability": { "type": "string", "enum": ["More than 30 hrs/week", "Less than 30 hrs/week", "As needed"] },
+        "goal": { "type": "string", "maxLength": 120 },
+        "avatarUrl": { "type": "string", "maxLength": 300 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "title", "overview", "category", "specialty", "experienceLevel", "hourlyRate", "skills", "location", "availability", "goal", "avatarUrl", "isPublic", "createdAt", "updatedAt"]
+    },
+    "JobPosting": {
+      "title": "JobPosting",
+      "description": "Client job posting discoverable in Find Work when public.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "clientLocation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 20, "maxLength": 4000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "budgetType": { "type": "string", "enum": ["fixed", "hourly"] },
+        "budgetMin": { "type": "number" },
+        "budgetMax": { "type": "number" },
+        "experienceLevel": { "type": "string", "enum": ["entry", "intermediate", "expert"] },
+        "duration": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "skills": { "type": "array" },
+        "status": { "type": "string", "enum": ["open", "in_progress", "closed"] },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "clientName", "clientLocation", "title", "description", "category", "budgetType", "budgetMin", "budgetMax", "experienceLevel", "duration", "skills", "status", "isPublic", "createdAt", "updatedAt"]
+    },
+    "Proposal": {
+      "title": "Proposal",
+      "description": "Freelancer proposal submitted to a live client job posting.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "freelancerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "freelancerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "bidAmount": { "type": "number" },
+        "bidType": { "type": "string", "enum": ["fixed", "hourly"] },
+        "estimatedDuration": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "coverLetter": { "type": "string", "minLength": 20, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["submitted", "shortlisted", "hired", "declined", "withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "jobTitle", "clientId", "freelancerId", "freelancerName", "bidAmount", "bidType", "estimatedDuration", "coverLetter", "status", "createdAt", "updatedAt"]
+    },
+    "SavedApplication": {
+      "title": "SavedApplication",
+      "description": "Freelancer proposal submitted to a featured marketplace catalog opportunity.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "bidAmount": { "type": "number" },
+        "bidType": { "type": "string", "enum": ["fixed", "hourly"] },
+        "estimatedDuration": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "coverLetter": { "type": "string", "minLength": 20, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["submitted", "withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "jobId", "jobTitle", "clientName", "bidAmount", "bidType", "estimatedDuration", "coverLetter", "status", "createdAt", "updatedAt"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Client invitation sent to a platform freelancer or external Bring-Your-Own talent.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "inviteType": { "type": "string", "enum": ["platform", "byo"] },
+        "freelancerId": { "type": "string", "maxLength": 128 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "recipientEmail": { "type": "string", "maxLength": 160 },
+        "jobTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "clientName", "inviteType", "freelancerId", "recipientName", "recipientEmail", "jobTitle", "message", "status", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Sitewide DownWorksUp configuration controlled exclusively by Super Admins.",
+      "type": "object",
+      "properties": {
+        "platformFeePercent": { "type": "number" },
+        "byoFeePercent": { "type": "number" },
+        "allowNewSignups": { "type": "boolean" },
+        "allowJobPostings": { "type": "boolean" },
+        "maintenanceBanner": { "type": "string", "maxLength": 240 },
+        "announcementTone": { "type": "string", "enum": ["info", "warning"] },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["platformFeePercent", "byoFeePercent", "allowNewSignups", "allowJobPostings", "maintenanceBanner", "announcementTone", "updatedBy", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Delegated Super Admin UID registry managed by Super Admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-only (and Super Admin managed) user workspace state and saved job bookmarks."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateAccountInfo" },
+      "description": "Strictly owner-only PII, company details, and contact address."
+    },
+    "/users/{userId}/paymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/PaymentMethod" },
+      "description": "Owner-only non-sensitive billing and deposit method metadata."
+    },
+    "/users/{userId}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/SavedApplication" },
+      "description": "Owner-only proposals submitted to curated catalog jobs."
+    },
+    "/freelancers/{freelancerId}": {
+      "schema": { "$ref": "#/entities/FreelancerProfile" },
+      "description": "Published freelancer profiles (isPublic == true) without PII; moderated by Super Admin."
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/JobPosting" },
+      "description": "Live client job postings (isPublic == true when open); moderated by Super Admin."
+    },
+    "/proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/Proposal" },
+      "description": "Proposals linking a freelancer to a live Firestore job posting; moderated by Super Admin."
+    },
+    "/invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Private invitations between clients and freelancers or external BYO talent; moderated by Super Admin."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global marketplace controls (fees, signups toggle, job posting toggle, site banner)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Super Admin role registry; strictly readable and writable by verified Super Admins."
+    }
+  }
+}
