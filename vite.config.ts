@@ -2,16 +2,39 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
+  const safeGeminiKey =
+    typeof process !== 'undefined' && process?.env?.GEMINI_API_KEY
+      ? process.env.GEMINI_API_KEY
+      : '';
+  const safeNodeEnv =
+    typeof process !== 'undefined' && process?.env?.NODE_ENV
+      ? process.env.NODE_ENV
+      : 'production';
+  const disableHmr =
+    typeof process !== 'undefined' && process?.env?.DISABLE_HMR === 'true';
+
   return {
+    base: './',
+    build: {
+      outDir: 'dist',
+      emptyOutDir: true,
+      sourcemap: false,
+    },
+    define: {
+      'process.env.GEMINI_API_KEY': JSON.stringify(safeGeminiKey),
+      'process.env.NODE_ENV': JSON.stringify(safeNodeEnv),
+      'process.env': JSON.stringify({
+        GEMINI_API_KEY: safeGeminiKey,
+        NODE_ENV: safeNodeEnv,
+      }),
+    },
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ so asset URLs resolve cleanly in static production builds.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -23,7 +46,7 @@ export default defineConfig(() => {
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
@@ -41,10 +64,8 @@ export default defineConfig(() => {
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      hmr: !disableHmr,
+      watch: disableHmr ? null : {},
     },
   };
 });

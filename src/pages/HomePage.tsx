@@ -9,7 +9,6 @@ import {
   MapPin,
   Megaphone,
   Palette,
-  Search,
   Sparkles,
   PenTool,
   X,
@@ -19,6 +18,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { CATEGORIES, HERO_FREELANCER_MOSAIC } from '../data/catalog';
 import { ImageWithFallback } from '../components/ImageWithFallback';
 import { BangladeshPaymentLogosStrip } from '../components/BangladeshPaymentLogos';
+import { RoyalSmartSearchBar } from '../components/RoyalSmartSearchBar';
 import type { AppRoute } from '../types/marketplace';
 
 interface HomePageProps {
@@ -52,7 +52,6 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
     localizeFreelancer,
     localizeJob,
   } = useLanguage();
-  const [searchText, setSearchText] = useState('');
   const [showPromoBar, setShowPromoBar] = useState(true);
 
   const isClientAccount = Boolean(user && activeRole === 'client');
@@ -80,12 +79,6 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
       tileKey: `${base[idx % base.length].id}_${tileIndex}`,
     }));
   }, []);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const targetMode: 'jobs' | 'talent' = isFreelancerAccount ? 'jobs' : 'talent';
-    onSearchRedirect(targetMode, searchText.trim());
-  };
 
   return (
     <div className="bg-[#F8F6EF] text-[#0A0C0B]">
@@ -194,32 +187,12 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
               )}
             </p>
 
-            {/* Prominent Search Bar Layered Over Hero Background */}
-            <form
-              onSubmit={handleSearchSubmit}
-              className="w-full max-w-xl mx-auto md:mx-0 bg-white/98 backdrop-blur-xs border-2 border-white/80 rounded-lg p-1.5 shadow-2xl flex items-center gap-1.5 text-left"
-            >
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#4A524D] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  placeholder={
-                    isFreelancerAccount
-                      ? t('পছন্দের কাজ খুঁজুন...', 'Find a project...')
-                      : t('দক্ষ ফ্রিল্যান্সার খুঁজুন...', 'Find a skilled specialist...')
-                  }
-                  className="w-full pl-10 pr-3 py-2.5 text-sm text-[#0A0C0B] placeholder:text-[#4A524D] bg-transparent focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#006A4E] hover:bg-[#00503A] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {t('খুঁজুন', 'Search')}
-              </button>
-            </form>
+            {/* Royal Smart Search & Marketplace Suggestions Bar (Image 1 Style in Royal Palette) */}
+            <RoyalSmartSearchBar
+              mode={isFreelancerAccount ? 'jobs' : 'talent'}
+              onSearch={onSearchRedirect}
+              avatarUrl={HERO_FREELANCER_MOSAIC[1]?.imageUrl}
+            />
 
             {/* Strictly Role-Aware CTA Buttons */}
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-3.5 pt-1">

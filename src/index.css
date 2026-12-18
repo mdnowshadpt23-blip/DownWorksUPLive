@@ -109,6 +109,86 @@ html[lang="bn"] .text-\[10px\] {
   display: none;
 }
 
+/* =========================================================================
+   Royal Obsidian-Emerald Night Mode (রাত) — Harmonized with DownWorksUp Palette
+   ========================================================================= */
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+  background-color: #07130F !important;
+  color: #EEF5F1 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#F8F6EF\],
+html[data-theme="dark"] .bg-\[\#F6F7F5\],
+html[data-theme="dark"] .bg-\[\#F2F6F3\] {
+  background-color: #091712 !important;
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-\[\#FCFBF7\],
+html[data-theme="dark"] .bg-\[\#FAF9F4\] {
+  background-color: #0F231C !important;
+}
+
+html[data-theme="dark"] .bg-\[\#F3F7F4\],
+html[data-theme="dark"] .bg-\[\#F3F8F5\],
+html[data-theme="dark"] .bg-\[\#EDF1EE\] {
+  background-color: #152F26 !important;
+}
+
+html[data-theme="dark"] .text-\[\#0A0C0B\],
+html[data-theme="dark"] .text-\[\#141816\],
+html[data-theme="dark"] .text-\[\#1E2421\],
+html[data-theme="dark"] .text-\[\#262B28\] {
+  color: #F0F6F2 !important;
+}
+
+html[data-theme="dark"] .text-\[\#4A524D\],
+html[data-theme="dark"] .text-\[\#5A5445\],
+html[data-theme="dark"] .text-\[\#5B6560\] {
+  color: #AFC7BC !important;
+}
+
+html[data-theme="dark"] .text-\[\#004432\],
+html[data-theme="dark"] .text-\[\#006A4E\] {
+  color: #6BE7B0 !important;
+}
+
+html[data-theme="dark"] .border-\[\#D8DFDA\],
+html[data-theme="dark"] .border-\[\#DFD8C4\],
+html[data-theme="dark"] .border-\[\#E3DCC9\],
+html[data-theme="dark"] .border-\[\#E5DEC9\],
+html[data-theme="dark"] .border-\[\#E8EEEA\],
+html[data-theme="dark"] .border-\[\#EAE4D4\] {
+  border-color: rgba(198, 156, 75, 0.24) !important;
+}
+
+html[data-theme="dark"] .divide-\[\#EAE4D4\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="dark"] .divide-\[\#E8EEEA\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="dark"] .divide-\[\#D8DFDA\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(198, 156, 75, 0.2) !important;
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #0B1B15;
+  color: #F0F6F2;
+  border-color: rgba(198, 156, 75, 0.32);
+}
+
+/* Keep smart search pill crisp white/light surface inside hero even in night mode */
+html[data-theme="dark"] .royal-search-pill-surface {
+  background-color: #10251E !important;
+  color: #F3FAF6 !important;
+}
+
+html[data-theme="dark"] .royal-search-pill-surface input {
+  background-color: transparent !important;
+  color: #F3FAF6 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

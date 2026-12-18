@@ -2,27 +2,35 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Bell,
   Briefcase,
+  Check,
   CheckCheck,
   ChevronDown,
+  ChevronRight,
   Compass,
+  Download,
   FileText,
-  Globe,
   Heart,
   LayoutDashboard,
+  LogIn,
   LogOut,
   Mail,
   Menu,
   MessageSquare,
+  Moon,
   Search,
   Send,
   Settings,
   Shield,
+  Smartphone,
+  Sun,
   User as UserIcon,
   Wallet,
   X,
 } from 'lucide-react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import type { AppRoute } from '../types/marketplace';
 
 interface TopNavProps {
@@ -54,10 +62,20 @@ export function TopNav({
     markAllNotificationsRead,
     signOut,
   } = useMarketplace();
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
+  const { isDark, toggleTheme } = useTheme();
+  const { isInstalled, isIOS, install } = usePWAInstall();
+  const [showInstallModal, setShowInstallModal] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [findWorkOpen, setFindWorkOpen] = useState(false);
   const [myJobsOpen, setMyJobsOpen] = useState(false);
+
+  const handleInstallClick = async () => {
+    const outcome = await install();
+    if (outcome === 'manual') {
+      setShowInstallModal(true);
+    }
+  };
   const [reportsOpen, setReportsOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -746,37 +764,126 @@ export function TopNav({
             </>
           )}
 
-          {/* Language Switch */}
-          <button
-            type="button"
-            onClick={toggleLang}
-            title={t('Switch to English', 'বাংলায় দেখুন')}
-            className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-1 sm:py-1.5 text-xs font-semibold text-[#D6E8E0] hover:text-white bg-white/10 hover:bg-white/15 border border-white/20 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Globe className="w-3.5 h-3.5 shrink-0" />
-            <span>{lang === 'bn' ? 'EN' : 'বাংলা'}</span>
-          </button>
+          {/* Install App Glossy Royal Emerald-Gold Pill */}
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={() => void handleInstallClick()}
+              title={t('অ্যাপ ইনস্টল করুন', 'Install App')}
+              className="hidden xl:inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full bg-gradient-to-r from-[#006A4E] via-[#007B5B] to-[#004D39] hover:from-[#007B5B] hover:to-[#005B42] border border-[#E5C784]/55 text-white text-xs font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="w-6 h-6 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                <Smartphone className="w-3.5 h-3.5 text-[#E5C784]" />
+              </span>
+              <Download className="w-3.5 h-3.5 text-[#E5C784] shrink-0" />
+              <span>{t('Install App', 'Install App')}</span>
+            </button>
+          )}
 
           {!user ? (
-            <>
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* Royal Glossy Login Capsule */}
               <button
                 type="button"
                 onClick={() => onNavigate('login')}
-                className={`hidden sm:inline-block text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer px-2 ${
-                  currentRoute === 'login' ? 'text-white' : 'text-[#D6E8E0] hover:text-white'
-                }`}
+                className="hidden sm:inline-flex items-center gap-2 pl-1 pr-3.5 py-1 rounded-full bg-gradient-to-r from-[#003E2E] via-[#005B42] to-[#003124] hover:from-[#004D39] hover:to-[#006A4E] border-[1.5px] border-[#C69C4B] text-white text-xs font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.48),inset_0_1px_1px_rgba(255,255,255,0.25)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {t('লগ ইন', 'Log In')}
+                <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#006A4E] to-[#002D21] border border-[#E5C784]/60 flex items-center justify-center shadow-inner shrink-0">
+                  <LogIn className="w-3.5 h-3.5 text-[#E5C784]" />
+                </span>
+                <span>{t('লগইন', 'Log In')}</span>
               </button>
+
+              {/* Royal Crimson Registration Capsule */}
               <button
                 type="button"
                 onClick={() => onNavigate('signup')}
-                className="px-3.5 py-2 text-sm font-medium text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="inline-flex items-center gap-1.5 sm:gap-2 pl-3 sm:pl-3.5 pr-1 py-1 rounded-full bg-gradient-to-r from-[#D92338] via-[#E53246] to-[#B5182B] hover:from-[#E53246] hover:to-[#9F1424] border-[1.5px] border-[#FF9CA6]/55 text-white text-xs font-semibold shadow-[0_8px_18px_-6px_rgba(217,35,56,0.55),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
-                {t('সাইন আপ', 'Sign Up')}
+                <span>{t('রেজিস্ট্রেশন', 'Sign Up')}</span>
+                <span className="w-6 h-6 rounded-full bg-white text-[#B5182B] flex items-center justify-center shadow-sm shrink-0">
+                  <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                </span>
               </button>
-            </>
-          ) : (
+            </div>
+          ) : null}
+
+          {/* Royal Day / Night (দিন / রাত) Capsule Switcher */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? t('দিনের মোডে যান', 'Switch to light mode') : t('রাতের মোডে যান', 'Switch to night mode')}
+            title={isDark ? t('দিন মোড', 'Day Mode') : t('রাত মোড', 'Night Mode')}
+            className={`inline-flex items-center gap-1.5 pl-2.5 pr-1 py-0.5 rounded-full border text-xs font-semibold shadow-[0_6px_14px_-6px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.18)] transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              isDark
+                ? 'bg-gradient-to-r from-[#F7F3E6] to-[#E9DFC3] border-[#C69C4B] text-[#003124]'
+                : 'bg-gradient-to-r from-[#071510] to-[#112A21] border-[#C69C4B]/50 text-white'
+            }`}
+          >
+            <span className="hidden md:inline">{isDark ? t('দিন', 'Day') : t('রাত', 'Night')}</span>
+            <span
+              className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
+                isDark
+                  ? 'bg-[#004432] text-[#E5C784]'
+                  : 'bg-white/12 border border-white/15 text-[#E5C784]'
+              }`}
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            </span>
+          </button>
+
+          {/* Dual-Flag Language Capsule Switcher (বাংলা / En) */}
+          <div
+            role="group"
+            aria-label={t('ভাষা পরিবর্তন', 'Language selector')}
+            className="inline-flex items-center p-0.5 rounded-full bg-[#F7F5EE] border border-[#C69C4B]/60 shadow-inner shrink-0"
+          >
+            <button
+              type="button"
+              onClick={() => setLang('bn')}
+              className={`inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                lang === 'bn'
+                  ? 'bg-gradient-to-r from-[#006A4E] to-[#008260] text-white shadow-sm'
+                  : 'text-[#1E2421] hover:text-[#004432]'
+              }`}
+            >
+              {/* Circular Bangladesh Flag */}
+              <svg viewBox="0 0 24 24" className="w-4 h-4 rounded-full shrink-0 border border-white/40" aria-hidden="true">
+                <circle cx="12" cy="12" r="12" fill="#006A4E" />
+                <circle cx="11" cy="12" r="5" fill="#D92338" />
+              </svg>
+              <span className="hidden sm:inline">বাংলা</span>
+              {lang === 'bn' && <Check className="w-3 h-3 hidden sm:inline shrink-0" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                lang === 'en'
+                  ? 'bg-gradient-to-r from-[#006A4E] to-[#008260] text-white shadow-sm'
+                  : 'text-[#1E2421] hover:text-[#004432]'
+              }`}
+            >
+              {/* Circular UK Flag */}
+              <svg viewBox="0 0 24 24" className="w-4 h-4 rounded-full shrink-0 border border-black/10" aria-hidden="true">
+                <clipPath id="ukFlagClip">
+                  <circle cx="12" cy="12" r="12" />
+                </clipPath>
+                <g clipPath="url(#ukFlagClip)">
+                  <rect width="24" height="24" fill="#012169" />
+                  <path d="M0 0 L24 24 M24 0 L0 24" stroke="#FFF" strokeWidth="4.5" />
+                  <path d="M0 0 L24 24 M24 0 L0 24" stroke="#C8102E" strokeWidth="2.2" />
+                  <path d="M12 0 V24 M0 12 H24" stroke="#FFF" strokeWidth="6.5" />
+                  <path d="M12 0 V24 M0 12 H24" stroke="#C8102E" strokeWidth="3.5" />
+                </g>
+              </svg>
+              <span>En</span>
+              {lang === 'en' && <Check className="w-3 h-3 hidden sm:inline shrink-0" />}
+            </button>
+          </div>
+
+          {user && (
             <div className="flex items-center gap-1.5">
               {isAdmin && (
                 <button
@@ -1235,17 +1342,32 @@ export function TopNav({
             </button>
           )}
 
+          {!isInstalled && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                void handleInstallClick();
+              }}
+              className="flex items-center justify-center gap-2 w-full px-3 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#006A4E] to-[#004432] border border-[#E5C784]/50 rounded-full"
+            >
+              <Download className="w-4 h-4 text-[#E5C784]" />
+              {t('অ্যাপ ইনস্টল করুন (Install App)', 'Install App')}
+            </button>
+          )}
+
           {!user && (
-            <>
+            <div className="grid grid-cols-2 gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => {
                   onNavigate('login');
                   setMobileOpen(false);
                 }}
-                className="block w-full text-left px-3 py-2.5 text-sm font-medium text-[#D6E8E0] hover:bg-white/10 rounded-md"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-white bg-[#004432] border border-[#C69C4B] rounded-full"
               >
-                {t('লগ ইন', 'Log In')}
+                <LogIn className="w-4 h-4 text-[#E5C784]" />
+                {t('লগইন', 'Log In')}
               </button>
               <button
                 type="button"
@@ -1253,15 +1375,66 @@ export function TopNav({
                   onNavigate('signup');
                   setMobileOpen(false);
                 }}
-                className="block w-full text-left px-3 py-2.5 text-sm font-medium text-white bg-[#D92338] rounded-md"
+                className="flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#D92338] to-[#B5182B] rounded-full"
               >
-                {t('সাইন আপ', 'Sign Up')}
+                {t('রেজিস্ট্রেশন', 'Sign Up')}
+                <ChevronRight className="w-4 h-4" />
               </button>
-            </>
+            </div>
           )}
         </div>
       )}
       <div className="h-[3px] w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+
+      {/* PWA Install Guide Modal (for iOS Safari & browsers without native beforeinstallprompt) */}
+      {showInstallModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-white text-[#0A0C0B] border border-[#DFD8C4] rounded-xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div className="h-[3px] w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+            <div className="p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-full bg-[#004432] text-[#E5C784] flex items-center justify-center">
+                    <Smartphone className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#0A0C0B]">
+                    {t('DownWorksUp অ্যাপ ইনস্টল করুন', 'Install DownWorksUp App')}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowInstallModal(false)}
+                  className="p-1 text-[#4A524D] hover:text-[#0A0C0B] cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="text-sm text-[#262B28] leading-relaxed">
+                {isIOS
+                  ? t(
+                      '১. Safari ব্রাউজারের নিচে Share বাটনে ট্যাপ করুন। ২. নিচে স্ক্রল করে "Add to Home Screen" বাটনে ট্যাপ করুন।',
+                      '1. Tap the Share button in Safari toolbar. 2. Scroll down and tap "Add to Home Screen".'
+                    )
+                  : t(
+                      'আপনার ব্রাউজারের অ্যাড্রেস বারের ডানদিকে ইনস্টল (Install) আইকনে ক্লিক করুন অথবা ব্রাউজার মেনু থেকে "Install App / Add to Home Screen" নির্বাচন করুন।',
+                      'Click the Install icon in your browser address bar, or open the browser menu and select "Install App" / "Add to Home Screen".'
+                    )}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowInstallModal(false)}
+                className="w-full py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#006A4E] to-[#004432] hover:from-[#007B5B] hover:to-[#00503A] rounded-full cursor-pointer"
+              >
+                {t('বুঝেছি', 'Got it')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
