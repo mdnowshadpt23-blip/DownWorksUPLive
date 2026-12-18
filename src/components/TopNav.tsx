@@ -837,7 +837,7 @@ export function TopNav({
             type="button"
             onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
             aria-label={t('ভাষা পরিবর্তন করুন', 'Switch language')}
-            className="sm:hidden inline-flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#F7F5EE] border border-[#C69C4B]/70 text-[#0A0C0B] text-[11px] font-bold shadow-inner shrink-0 cursor-pointer"
+            className="sm:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#F7F5EE] dark:bg-[#0D261D] border border-[#C69C4B]/70 dark:border-[#E5C784]/65 text-[#003124] dark:text-[#F5EFE0] text-[11px] font-bold shadow-inner shrink-0 cursor-pointer"
           >
             {lang === 'bn' ? (
               <>
@@ -870,7 +870,7 @@ export function TopNav({
           <div
             role="group"
             aria-label={t('ভাষা পরিবর্তন', 'Language selector')}
-            className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-[#F7F5EE] border border-[#C69C4B]/60 shadow-inner shrink-0"
+            className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-[#F7F5EE] dark:bg-[#0B2119] border border-[#C69C4B]/60 dark:border-[#E5C784]/55 shadow-inner shrink-0"
           >
             <button
               type="button"
@@ -878,7 +878,7 @@ export function TopNav({
               className={`inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 lang === 'bn'
                   ? 'bg-gradient-to-r from-[#006A4E] to-[#008260] text-white shadow-sm'
-                  : 'text-[#1E2421] hover:text-[#004432]'
+                  : 'text-[#003124] hover:text-[#002017] dark:text-[#E8F3EE] dark:hover:text-white'
               }`}
             >
               {/* Circular Bangladesh Flag */}
@@ -896,7 +896,7 @@ export function TopNav({
               className={`inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 lang === 'en'
                   ? 'bg-gradient-to-r from-[#006A4E] to-[#008260] text-white shadow-sm'
-                  : 'text-[#1E2421] hover:text-[#004432]'
+                  : 'text-[#003124] hover:text-[#002017] dark:text-[#E8F3EE] dark:hover:text-white'
               }`}
             >
               {/* Circular UK Flag */}
@@ -1163,7 +1163,7 @@ export function TopNav({
             <button
               type="button"
               onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#F7F5EE] border border-[#C69C4B]/70 text-xs font-bold text-[#0A0C0B] shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#F7F5EE] dark:bg-[#0D261D] border border-[#C69C4B]/70 dark:border-[#E5C784]/65 text-xs font-bold text-[#003124] dark:text-[#F5EFE0] shrink-0 cursor-pointer"
             >
               <span>{lang === 'bn' ? 'English' : 'বাংলা'}</span>
             </button>

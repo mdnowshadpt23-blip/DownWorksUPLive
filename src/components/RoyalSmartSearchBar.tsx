@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
   BadgeCheck,
+  Calendar,
+  Clock,
   Cloud,
   CloudRain,
   Flower2,
@@ -25,6 +27,69 @@ import { FrostedIceOverlay, type FrostPhase } from './FrostedIceOverlay';
 
 const CUSTOM_DESIGN_LOGO_SRC =
   './assets/aistudio/Colorful_graphic_design_tools_icon_ab5a4aa5_4491ebb4.jpg';
+
+const BN_SHORT_MONTHS = [
+  'জানু',
+  'ফেব্রু',
+  'মার্চ',
+  'এপ্রি',
+  'মে',
+  'জুন',
+  'জুলা',
+  'আগ',
+  'সেপ্টে',
+  'অক্টো',
+  'নভে',
+  'ডিসে',
+] as const;
+
+const EN_SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'] as const;
+
+function toBnDigits(input: string): string {
+  return input.replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
+}
+
+function getBangladeshDateTime(now: Date, lang: 'bn' | 'en'): { dateText: string; timeText: string } {
+  // Always compute exact Bangladesh Standard Time (UTC+6, Asia/Dhaka)
+  const dhaka = new Date(now.getTime() + 6 * 60 * 60 * 1000);
+  const day = dhaka.getUTCDate();
+  const monthIdx = dhaka.getUTCMonth();
+  const year = dhaka.getUTCFullYear();
+  const hours24 = dhaka.getUTCHours();
+  const minutes = dhaka.getUTCMinutes();
+  const seconds = dhaka.getUTCSeconds();
+
+  const period = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = hours24 % 12 || 12;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+
+  const rawTime = `${pad2(hours12)}:${pad2(minutes)}:${pad2(seconds)}`;
+  if (lang === 'bn') {
+    return {
+      dateText: `${toBnDigits(String(day))} ${BN_SHORT_MONTHS[monthIdx]}, ${toBnDigits(String(year))}`,
+      timeText: `${toBnDigits(rawTime)} ${period}`,
+    };
+  }
+  return {
+    dateText: `${pad2(day)} ${EN_SHORT_MONTHS[monthIdx]}, ${year}`,
+    timeText: `${rawTime} ${period}`,
+  };
+}
 
 interface SuggestionItem {
   id: string;
@@ -164,6 +229,16 @@ export function RoyalSmartSearchBar({
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(true);
   const [listening, setListening] = useState(false);
+  const [nowDate, setNowDate] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNowDate(new Date());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const bdClock = useMemo(() => getBangladeshDateTime(nowDate, lang), [nowDate, lang]);
 
   // Interactive Frosted Ice state machine
   const [frostPhase, setFrostPhase] = useState<FrostPhase>('frosted');
@@ -395,10 +470,56 @@ export function RoyalSmartSearchBar({
 
   return (
     <div
-      className={`w-full max-w-3xl space-y-2.5 text-left ${
+      className={`w-full max-w-3xl space-y-2 text-left ${
         centered ? 'mx-auto' : 'mx-auto md:mx-0'
       }`}
     >
+      {/* 0. Compact Live Bangladesh Date, AM/PM Clock & Six-Season Status Capsule */}
+      <div className="flex justify-center">
+        <div className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 px-3 sm:px-3.5 py-1 rounded-full bg-[#071914]/92 backdrop-blur-md border border-[#C69C4B]/55 text-[#F4FBF8] shadow-[0_8px_20px_-8px_rgba(0,18,14,0.7)] text-[11px] sm:text-xs">
+          <span className="inline-flex items-center gap-1.5 text-[#E5C784] font-medium whitespace-nowrap">
+            <Calendar className="w-3.5 h-3.5 shrink-0" />
+            <span className="tabular-nums">{bdClock.dateText}</span>
+          </span>
+          <span aria-hidden="true" className="text-white/25">
+            |
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-white whitespace-nowrap tabular-nums">
+            <Clock className="w-3.5 h-3.5 text-[#5CE6A0] shrink-0" />
+            <span>{bdClock.timeText}</span>
+            <span className="text-[10px] font-sans font-semibold text-[#9FC7B8]">
+              {t('বাংলাদেশ', 'BD')}
+            </span>
+          </span>
+          <span aria-hidden="true" className="hidden xs:inline sm:inline text-white/25">
+            |
+          </span>
+          <button
+            type="button"
+            onClick={cycleSeasonPreview}
+            title={
+              overrideSeason
+                ? t(
+                    `${BANGLADESH_SEASONS[overrideSeason].bn} (${BANGLADESH_SEASONS[overrideSeason].descBn}) · ক্লিক করে পরের ঋতু দেখুন`,
+                    `${BANGLADESH_SEASONS[overrideSeason].en} (${BANGLADESH_SEASONS[overrideSeason].descEn}) · click to preview next season`
+                  )
+                : t(
+                    `বাংলাদেশের ষড়ঋতু (লাইভ: ${BANGLADESH_SEASONS[liveWeather.season].bn}) · ক্লিক করে ৬ ঋতু দেখুন`,
+                    `Bangladesh Six Seasons (Live: ${BANGLADESH_SEASONS[liveWeather.season].en}) · click to preview all 6 seasons`
+                  )
+            }
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/18 border border-[#E5C784]/40 text-[11px] font-medium text-[#F4E6C1] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            <SeasonIcon className="w-3 h-3 text-[#5CE6A0] shrink-0" />
+            <span>
+              {overrideSeason
+                ? t(BANGLADESH_SEASONS[overrideSeason].bn, BANGLADESH_SEASONS[overrideSeason].en)
+                : `${t(BANGLADESH_SEASONS[liveWeather.season].bn, BANGLADESH_SEASONS[liveWeather.season].en)} · ${formatNumber(liveWeather.temperatureC)}°C`}
+            </span>
+          </button>
+        </div>
+      </div>
+
       {/* 1. Floating Suggested Chips Pill (DownWorksUp Marketplace Suggestions) */}
       {showSuggestions && (
         <div className="royal-search-pill-surface relative bg-white/98 backdrop-blur-md border border-[#DFD8C4] rounded-full px-2.5 sm:px-4 py-1 sm:py-1.5 shadow-[0_12px_30px_-10px_rgba(0,30,22,0.45)] flex items-center gap-1.5 sm:gap-2.5">
@@ -422,30 +543,6 @@ export function RoyalSmartSearchBar({
               </button>
             ))}
           </div>
-
-          <button
-            type="button"
-            onClick={cycleSeasonPreview}
-            title={
-              overrideSeason
-                ? t(
-                    `${BANGLADESH_SEASONS[overrideSeason].bn} (${BANGLADESH_SEASONS[overrideSeason].descBn}) · ক্লিক করে পরের ঋতু দেখুন`,
-                    `${BANGLADESH_SEASONS[overrideSeason].en} (${BANGLADESH_SEASONS[overrideSeason].descEn}) · click to preview next season`
-                  )
-                : t(
-                    `বাংলাদেশের ষড়ঋতু (লাইভ: ${BANGLADESH_SEASONS[liveWeather.season].bn}) · ক্লিক করে ৬ ঋতু দেখুন`,
-                    `Bangladesh Six Seasons (Live: ${BANGLADESH_SEASONS[liveWeather.season].en}) · click to preview all 6 seasons`
-                  )
-            }
-            className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-full bg-[#F3F8F5] hover:bg-[#E8F4EF] border border-[#D8DFDA] text-[11px] font-medium text-[#004432] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-          >
-            <SeasonIcon className="w-3.5 h-3.5 text-[#006A4E] shrink-0" />
-            <span className="hidden sm:inline">
-              {overrideSeason
-                ? t(BANGLADESH_SEASONS[overrideSeason].bn, BANGLADESH_SEASONS[overrideSeason].en)
-                : `${t(BANGLADESH_SEASONS[liveWeather.season].bn, BANGLADESH_SEASONS[liveWeather.season].en)} · ${formatNumber(liveWeather.temperatureC)}°C`}
-            </span>
-          </button>
 
           <button
             type="button"

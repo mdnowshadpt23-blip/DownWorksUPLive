@@ -180,6 +180,33 @@ html[data-theme="dark"] .bg-\[\#EDF1EE\] {
   background-color: #152F26 !important;
 }
 
+/* Prevent any light hover background from flashing white in Night Mode */
+html[data-theme="dark"] .hover\:bg-white:hover,
+html[data-theme="dark"] .hover\:bg-slate-50:hover,
+html[data-theme="dark"] .hover\:bg-slate-50\/50:hover,
+html[data-theme="dark"] .hover\:bg-zinc-100:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FCFBF7\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FCFBF7\]\/70:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FAF7EE\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FAFBF9\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F6F7F5\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F3F7F4\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F3F8F5\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#F3F8F5\]\/60:hover,
+html[data-theme="dark"] .hover\:bg-\[\#EDF1EE\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#E8F4EF\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#DDE7E2\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#D9EFE6\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#D7ECE3\]:hover,
+html[data-theme="dark"] .hover\:bg-black\/5:hover {
+  background-color: #17352A !important;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#FDF0F1\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#FCE2E5\]:hover {
+  background-color: #3D161E !important;
+}
+
 html[data-theme="dark"] .text-\[\#0A0C0B\],
 html[data-theme="dark"] .text-\[\#141816\],
 html[data-theme="dark"] .text-\[\#1E2421\],

@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
-import { CATEGORIES, HERO_FREELANCER_MOSAIC } from '../data/catalog';
+import { CATEGORIES, CATEGORY_ARTWORKS, HERO_FREELANCER_MOSAIC } from '../data/catalog';
 import { ImageWithFallback } from '../components/ImageWithFallback';
 import { BangladeshPaymentLogosStrip } from '../components/BangladeshPaymentLogos';
 import { RoyalSmartSearchBar } from '../components/RoyalSmartSearchBar';
@@ -305,6 +305,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {CATEGORIES.map((category, idx) => {
             const Icon = CATEGORY_ICONS[idx % CATEGORY_ICONS.length] || LayoutGrid;
+            const artworkUrl = CATEGORY_ARTWORKS[category];
             return (
               <button
                 key={category}
@@ -312,19 +313,34 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                 onClick={() =>
                   onSearchRedirect(isFreelancerAccount ? 'jobs' : 'talent', category)
                 }
-                className="group text-left bg-white border border-[#DFD8C4] hover:border-[#C69C4B] rounded-xl shadow-[0_8px_24px_-16px_rgba(0,44,32,0.18)] hover:shadow-[0_14px_30px_-14px_rgba(0,44,32,0.24)] overflow-hidden transition-all cursor-pointer"
+                className="group text-left bg-white border border-[#DFD8C4] hover:border-[#C69C4B] rounded-xl shadow-[0_8px_24px_-16px_rgba(0,44,32,0.18)] hover:shadow-[0_14px_30px_-14px_rgba(0,44,32,0.28)] overflow-hidden transition-all cursor-pointer flex flex-col"
               >
-                <div className="bg-gradient-to-r from-[#003224] via-[#004432] to-[#003628] px-5 py-4 flex items-center justify-between border-b-2 border-[#C69C4B]/70">
-                  <div className="w-9 h-9 rounded-lg bg-[#E5C784]/12 border border-[#E5C784]/30 flex items-center justify-center text-[#E5C784]">
-                    <Icon className="w-5 h-5" />
+                <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-[#002D21] border-b-2 border-[#C69C4B]/75">
+                  <img
+                    src={artworkUrl}
+                    alt={translateCategory(category)}
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#002017]/80 via-[#002017]/15 to-black/15"
+                  />
+                  <div className="absolute inset-x-4 bottom-3 flex items-center justify-between">
+                    <div className="w-9 h-9 rounded-lg bg-[#002D21]/80 backdrop-blur-sm border border-[#E5C784]/55 flex items-center justify-center text-[#E5C784] shadow-md">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-[#002D21]/75 backdrop-blur-sm border border-[#E5C784]/45 flex items-center justify-center text-[#E5C784] group-hover:bg-[#004432] group-hover:scale-105 transition-all shadow-md">
+                      <ArrowUpRight className="w-4 h-4" />
+                    </div>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-[#E5C784]/80 group-hover:text-[#E5C784] transition-colors" />
                 </div>
-                <div className="p-5">
-                  <h3 className="font-display text-base font-bold text-[#0A0C0B] group-hover:text-[#004432] transition-colors">
+                <div className="p-5 flex-1">
+                  <h3 className="font-display text-base font-bold text-[#0A0C0B] group-hover:text-[#004432] dark:group-hover:text-[#6BE7B0] transition-colors">
                     {translateCategory(category)}
                   </h3>
-                  <p className="text-xs text-[#3C4440] mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[#3C4440] dark:text-[#BED4C8] mt-1.5 leading-relaxed">
                     {t(
                       'ন্যূনতম ৳৫০০ ফিক্সড বা ঘণ্টাভিত্তিক চুক্তিতে যাচাইকৃত স্পেশালিস্ট',
                       'Verified specialists for fixed-price (min ৳500) and hourly retainers'

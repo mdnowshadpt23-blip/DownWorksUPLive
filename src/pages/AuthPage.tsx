@@ -368,7 +368,7 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
                         className={`relative text-left p-4 sm:p-5 rounded-xl border-2 transition-all cursor-pointer ${
                           role === 'client'
                             ? 'border-[#004432] bg-[#E8F5EF] dark:border-[#E5C784] dark:bg-[#004432] shadow-[0_8px_24px_-10px_rgba(0,68,50,0.32)]'
-                            : 'border-[#DDD6C3] bg-[#FFFFFF] hover:border-[#C69C4B] hover:bg-[#FCFBF7] dark:border-[#C69C4B]/30 dark:bg-[#11261E] dark:hover:border-[#E5C784]/65'
+                            : 'border-[#DDD6C3] bg-[#FFFFFF] hover:border-[#C69C4B] hover:bg-[#FCFBF7] dark:border-[#C69C4B]/30 dark:bg-[#11261E] dark:hover:bg-[#17352A] dark:hover:border-[#E5C784]/65'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
@@ -414,7 +414,7 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
                         className={`relative text-left p-4 sm:p-5 rounded-xl border-2 transition-all cursor-pointer ${
                           role === 'freelancer'
                             ? 'border-[#004432] bg-[#E8F5EF] dark:border-[#E5C784] dark:bg-[#004432] shadow-[0_8px_24px_-10px_rgba(0,68,50,0.32)]'
-                            : 'border-[#DDD6C3] bg-[#FFFFFF] hover:border-[#C69C4B] hover:bg-[#FCFBF7] dark:border-[#C69C4B]/30 dark:bg-[#11261E] dark:hover:border-[#E5C784]/65'
+                            : 'border-[#DDD6C3] bg-[#FFFFFF] hover:border-[#C69C4B] hover:bg-[#FCFBF7] dark:border-[#C69C4B]/30 dark:bg-[#11261E] dark:hover:bg-[#17352A] dark:hover:border-[#E5C784]/65'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">

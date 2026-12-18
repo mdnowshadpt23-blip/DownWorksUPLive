@@ -1,4 +1,10 @@
 import type { FreelancerProfile, JobPosting } from '../types/marketplace';
+import catWebDevImg from '../assets/images/cat_web_dev_1797612979976.jpg';
+import catDesignCreativeImg from '../assets/images/cat_design_creative_1797612981789.jpg';
+import catDataAnalyticsImg from '../assets/images/cat_data_analytics_1797612981899.jpg';
+import catProductOpsImg from '../assets/images/cat_product_ops_1797612983592.jpg';
+import catMarketingStrategyImg from '../assets/images/cat_marketing_strategy_1797612986121.jpg';
+import catWritingDocsImg from '../assets/images/cat_writing_docs_1797612984660.jpg';
 
 export const MARKETPLACE_IMAGES = {
   heroStudio: '/src/assets/images/hero_talent_studio_1797471150214.jpg',
@@ -44,6 +50,15 @@ export const CATEGORIES = [
   'Marketing & Strategy',
   'Writing & Documentation',
 ] as const;
+
+export const CATEGORY_ARTWORKS: Record<(typeof CATEGORIES)[number], string> = {
+  'Web & Software Dev': catWebDevImg,
+  'Design & Creative': catDesignCreativeImg,
+  'Data Science & Analytics': catDataAnalyticsImg,
+  'Product & Operations': catProductOpsImg,
+  'Marketing & Strategy': catMarketingStrategyImg,
+  'Writing & Documentation': catWritingDocsImg,
+};
 
 export const SPECIALTIES_BY_CATEGORY: Record<string, string[]> = {
   'Web & Software Dev': [
