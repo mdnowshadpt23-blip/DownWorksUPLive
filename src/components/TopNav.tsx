@@ -292,8 +292,8 @@ export function TopNav({
   return (
     <header className="sticky top-0 z-40 w-full max-w-full bg-gradient-to-r from-[#002D21] via-[#003F2E] to-[#002A1F] text-white shadow-[0_8px_24px_-12px_rgba(0,30,22,0.55)]">
       <div className="max-w-[1440px] w-full mx-auto px-2.5 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-4">
-        {/* Left Cluster: Brand Wordmark + Safe-Width Header Search */}
-        <div className="flex items-center gap-2 sm:gap-3 lg:gap-4 min-w-0 shrink-0 sm:mr-1 lg:mr-2">
+        {/* Left Cluster: Brand Wordmark + Generous Responsive Header Search */}
+        <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-4 flex-1 md:flex-initial xl:flex-1 min-w-0 max-w-[600px] sm:mr-1 lg:mr-2">
           <button
             type="button"
             onClick={() => {
@@ -306,10 +306,10 @@ export function TopNav({
             DownWorks<span className="text-[#FF5A6B]">Up</span>
           </button>
 
-          {/* Responsive Header Search Bar — Safe Fixed Widths to Guarantee Zero Overlap */}
+          {/* Generous Responsive Header Search Bar */}
           <form
             onSubmit={handleHeaderSearchSubmit}
-            className="hidden md:flex lg:hidden xl:flex items-center w-36 md:w-40 xl:w-44 2xl:w-56 h-9 rounded-full bg-white/12 hover:bg-white/16 focus-within:bg-white/20 border border-white/20 focus-within:border-white/45 px-3 gap-2 transition-colors overflow-hidden shrink-0"
+            className="hidden md:flex lg:hidden xl:flex items-center flex-1 md:w-72 xl:min-w-[260px] xl:max-w-[380px] 2xl:max-w-[440px] h-10 rounded-full bg-white/12 hover:bg-white/16 focus-within:bg-white/20 border border-white/25 focus-within:border-[#E5C784]/70 px-3.5 gap-2.5 transition-colors overflow-hidden"
           >
             <button
               type="submit"
@@ -323,7 +323,7 @@ export function TopNav({
                 value={guestSearchMode}
                 onChange={(e) => setGuestSearchMode(e.target.value as 'jobs' | 'talent')}
                 aria-label={t('সার্চ ধরন', 'Search type')}
-                className="bg-transparent text-[11px] font-semibold text-[#D6E8E0] focus:outline-none cursor-pointer pr-1 border-r border-white/20 shrink-0"
+                className="bg-transparent text-xs font-semibold text-[#D6E8E0] focus:outline-none cursor-pointer pr-1.5 border-r border-white/25 shrink-0"
               >
                 <option value="jobs" className="text-[#0A0C0B]">
                   {t('কাজ', 'Jobs')}
@@ -339,10 +339,10 @@ export function TopNav({
               onChange={(e) => setHeaderQuery(e.target.value)}
               placeholder={
                 effectiveSearchMode === 'talent'
-                  ? t('ট্যালেন্ট খুঁজুন...', 'Search talent')
-                  : t('কাজ খুঁজুন...', 'Search')
+                  ? t('ট্যালেন্ট খুঁজুন...', 'Search talent...')
+                  : t('কাজ খুঁজুন...', 'Search jobs...')
               }
-              className="flex-1 min-w-0 w-full bg-transparent text-xs text-white placeholder:text-[#C5DFD4] focus:outline-none truncate"
+              className="flex-1 min-w-0 w-full bg-transparent text-[13px] text-white placeholder:text-[#C5DFD4] focus:outline-none truncate"
             />
             {headerQuery && (
               <button
