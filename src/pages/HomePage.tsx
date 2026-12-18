@@ -84,7 +84,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
     <div className="bg-[#F8F6EF] text-[#0A0C0B] pb-36">
       {/* 1. Royal Ivory Category Strip */}
       <div className="bg-white/95 border-b border-[#E3DCC9]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-5 overflow-x-auto no-scrollbar">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-start md:justify-center lg:justify-between gap-5 overflow-x-auto no-scrollbar">
           {CATEGORY_STRIP_LINKS.map((item) => (
             <button
               key={item.en}
@@ -157,7 +157,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
 
         {/* Foreground Content Layered Directly Over the Full-Width Freelancer Photo Background */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-28 sm:pt-12 sm:pb-24 lg:pt-16 lg:pb-16 w-full flex flex-col justify-between flex-1">
-          <div className="max-w-2xl mx-auto md:mx-0 space-y-5 text-center md:text-left">
+          <div className="max-w-2xl mx-auto lg:mx-0 space-y-5 text-center lg:text-left">
             <h1
               className="font-display font-bold tracking-tight leading-[1.12] drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
               style={{ fontSize: 'clamp(2.2rem, 4.6vw, 3.85rem)', textWrap: 'balance' }}
@@ -173,7 +173,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-[#F0F8F4] leading-relaxed max-w-xl mx-auto md:mx-0 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+            <p className="text-base sm:text-lg text-[#F0F8F4] leading-relaxed max-w-xl mx-auto lg:mx-0 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
               {t(
                 'যাচাইকৃত দক্ষ ফ্রিল্যান্সারদের সাথে আত্মবিশ্বাসের সাথে কাজ করুন — স্বচ্ছ টাকা (৳) বিডিং, বিকাশ/নগদ/রকেট/উপায়/ব্যাংক/ক্যাশ পিকআপ পেমেন্ট এবং মাত্র ৫০০ টাকা থেকে ফিক্সড প্রজেক্ট।',
                 'Hire proven independent specialists with confidence — transparent BDT (৳) terms, bKash, Nagad, Rocket, Upay, Bank & Cash Pickup payouts, starting at ৳500.'
@@ -181,7 +181,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
             </p>
 
             {/* Strictly Role-Aware CTA Buttons */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3.5 pt-1">
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-1">
               {!user ? (
                 <>
                   <button
@@ -239,7 +239,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
             </div>
 
             {/* Trust Checkmarks & Active Talent Metric */}
-            <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-x-5 gap-y-2 text-xs font-medium text-[#E4F2EC] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
+            <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-medium text-[#E4F2EC] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#5CE6A0] shrink-0" />
                 {t('ন্যূনতম ফিক্সড প্রজেক্ট ৳৫০০', 'Fixed projects from ৳500')}
@@ -278,7 +278,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
 
       {/* 4. Upwork-Style "Find quality talent or specialists" Category Cards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between text-center sm:text-left gap-4 mb-7">
+        <div className="flex flex-col lg:flex-row items-center lg:items-end justify-between text-center lg:text-left gap-4 mb-7">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight">
               {t('মানসম্মত ট্যালেন্ট ও ক্যাটাগরি খুঁজুন', 'Find quality talent or specialists')}
@@ -313,7 +313,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                 onClick={() =>
                   onSearchRedirect(isFreelancerAccount ? 'jobs' : 'talent', category)
                 }
-                className="group text-left bg-white border border-[#DFD8C4] hover:border-[#C69C4B] rounded-xl shadow-[0_8px_24px_-16px_rgba(0,44,32,0.18)] hover:shadow-[0_14px_30px_-14px_rgba(0,44,32,0.28)] overflow-hidden transition-all cursor-pointer flex flex-col"
+                className="group text-center lg:text-left bg-white border border-[#DFD8C4] hover:border-[#C69C4B] rounded-xl shadow-[0_8px_24px_-16px_rgba(0,44,32,0.18)] hover:shadow-[0_14px_30px_-14px_rgba(0,44,32,0.28)] overflow-hidden transition-all cursor-pointer flex flex-col"
               >
                 <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-[#002D21] border-b-2 border-[#C69C4B]/75">
                   <img
@@ -353,7 +353,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
         </div>
 
         {/* Royal Quantitative Proof Strip */}
-        <div className="mt-12 pt-8 border-t border-[#DFD8C4] grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8">
+        <div className="mt-12 pt-8 border-t border-[#DFD8C4] grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8 text-center lg:text-left">
           <div className="min-w-0">
             <p className="font-mono text-xl sm:text-3xl font-bold text-[#003B2B] tabular-nums">
               {t('৳৫০০', '৳500')}
@@ -392,7 +392,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
       {/* 5. Featured Specialists Roster */}
       <section className="border-t border-[#D8DFDA] bg-white py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between text-center sm:text-left gap-4 mb-8">
+          <div className="flex flex-col lg:flex-row items-center lg:items-end justify-between text-center lg:text-left gap-4 mb-8">
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight">
                 {t('সেরা দক্ষ ফ্রিল্যান্সারগণ', 'Featured independent specialists')}
@@ -421,16 +421,16 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                 onClick={() => onNavigate('freelancer-profile', fl.id)}
                 className="group bg-[#FCFBF7] hover:bg-[#F3F7F4] border border-[#DFD8C4] hover:border-[#C69C4B] rounded-xl p-6 shadow-[0_6px_22px_-14px_rgba(0,44,32,0.14)] transition-all cursor-pointer"
               >
-                <div className="flex items-start gap-4">
+                <div className="flex flex-col lg:flex-row items-center lg:items-start text-center lg:text-left gap-4">
                   <ImageWithFallback
                     src={fl.avatarUrl}
                     alt={fl.displayName}
                     fallbackLabel={fl.displayName}
                     className="w-16 h-16 rounded-lg object-cover object-top shrink-0 border border-[#DFD8C4]"
                   />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
+                  <div className="min-w-0 flex-1 w-full">
+                    <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center lg:justify-between gap-1.5 lg:gap-3">
+                      <div className="min-w-0 max-w-full">
                         <h3 className="font-display text-base font-bold text-[#0A0C0B] group-hover:text-[#004432] transition-colors truncate">
                           {fl.displayName}
                         </h3>
@@ -441,7 +441,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4A524D] mt-2">
+                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1 text-xs text-[#4A524D] mt-2">
                       <span className="inline-flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-[#D92338]" />
                         {fl.location}
@@ -473,7 +473,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
 
       {/* 6. Active Client Briefs Ledger */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between text-center sm:text-left gap-4 mb-8">
+        <div className="flex flex-col lg:flex-row items-center lg:items-end justify-between text-center lg:text-left gap-4 mb-8">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight">
               {t('চলমান ক্লায়েন্ট প্রজেক্টসমূহ', 'Active client briefs')}
@@ -502,7 +502,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
               onClick={() => onNavigate('job-detail', job.id)}
               className="p-6 hover:bg-[#FCFBF7] transition-colors cursor-pointer"
             >
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+              <div className="flex flex-col lg:flex-row items-center lg:items-start justify-between text-center lg:text-left gap-4">
                 <div className="max-w-3xl">
                   <p className="text-xs text-[#5A5445] mb-1.5">
                     {job.postedLabel || t('লাইভ প্রজেক্ট', 'Live Marketplace Brief')} ·{' '}
@@ -516,7 +516,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                   </p>
                   <p className="font-mono text-xs text-[#5A5445] mt-3">{job.skills.join(' · ')}</p>
                 </div>
-                <div className="md:text-right shrink-0">
+                <div className="text-center lg:text-right shrink-0">
                   <p className="font-mono text-sm font-bold text-[#004432] tabular-nums">
                     {formatBudgetRange(job.budgetMin, job.budgetMax, job.budgetType)}
                   </p>
@@ -540,7 +540,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
       {/* 7. Royal Architectural Footer (Strictly Role-Isolated) */}
       <footer className="relative bg-gradient-to-r from-[#002D21] via-[#003E2E] to-[#00281D] text-[#D6E8E0] py-10">
         <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center sm:items-center justify-between text-center sm:text-left gap-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between text-center lg:text-left gap-6">
           <div>
             <span className="font-display text-lg font-bold text-white">
               DownWorks<span className="text-[#FF5A6B]">Up</span>
@@ -553,7 +553,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
               )}
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-6 text-xs font-medium text-[#D6E8E0]">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-6 text-xs font-medium text-[#D6E8E0]">
             {!isClientAccount && (
               <button
                 type="button"

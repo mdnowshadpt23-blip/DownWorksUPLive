@@ -75,7 +75,7 @@ export function BangladeshPaymentLogosStrip({
   if (variant === 'billing') {
     return (
       <div className="pt-3 border-t border-[#E6DFCE]">
-        <p className="text-xs text-[#4A524D] mb-2.5">
+        <p className="text-xs text-[#4A524D] mb-2.5 text-center lg:text-left">
           {t(
             'সরাসরি সেট আপ করতে নিচের যেকোনো পেমেন্ট মাধ্যমে ক্লিক করুন:',
             'Click any payment method below for instant setup:'
@@ -127,7 +127,7 @@ export function BangladeshPaymentLogosStrip({
   return (
     <section className="bg-white border-t border-[#E3DCC9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between text-center sm:text-left gap-4 mb-6">
+        <div className="flex flex-col lg:flex-row items-center lg:items-end justify-between text-center lg:text-left gap-4 mb-6">
           <div>
             <p className="text-xs text-[#8A6A28] uppercase tracking-wide mb-1">
               {t('নিরাপদ ও দ্রুত পেমেন্ট মাধ্যম', 'Trusted Payment Options')}

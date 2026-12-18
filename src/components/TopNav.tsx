@@ -21,6 +21,7 @@ import {
   LogIn,
   LogOut,
   Mail,
+  MapPin,
   Menu,
   MessageCircle,
   MessageSquare,
@@ -39,6 +40,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { ImageWithFallback } from './ImageWithFallback';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
@@ -166,6 +168,7 @@ export function TopNav({
   const [myJobsOpen, setMyJobsOpen] = useState(false);
   const [presenceOpen, setPresenceOpen] = useState(false);
   const [presenceTab, setPresenceTab] = useState<'freelancers' | 'clients'>('freelancers');
+  const [presenceOnlineOnly, setPresenceOnlineOnly] = useState(false);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -1294,9 +1297,9 @@ export function TopNav({
         ref={presenceRef}
         className="relative w-full bg-[#001D15] border-t border-white/10 border-b border-[#C69C4B]/30 text-[10.5px] sm:text-[11px]"
       >
-        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-1.5 lg:py-1 flex flex-wrap items-center justify-center lg:justify-between gap-x-3 gap-y-1.5 text-center lg:text-left">
           {/* Left: Bangladesh Date + Live AM/PM Clock + Interactive 6-Season Weather */}
-          <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2 sm:gap-x-3 gap-y-1 min-w-0">
             <span className="inline-flex items-center gap-1 text-[#E5C784] font-medium whitespace-nowrap">
               <Calendar className="w-3 h-3 shrink-0" />
               <span className="tabular-nums">{bdClock.dateText}</span>
@@ -1314,7 +1317,7 @@ export function TopNav({
               </span>
             </span>
 
-            <span aria-hidden="true" className="text-white/20 shrink-0">
+            <span aria-hidden="true" className="hidden sm:inline text-white/20 shrink-0">
               |
             </span>
 
@@ -1344,7 +1347,7 @@ export function TopNav({
           </div>
 
           {/* Right: Live Online Freelancers + Online Clients + Account Live + Activity Log Toggle */}
-          <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-2 sm:gap-x-3 gap-y-1 min-w-0">
             <button
               type="button"
               onClick={() => {
@@ -1434,115 +1437,264 @@ export function TopNav({
           </div>
         </div>
 
-        {/* Live Presence Radar Popover */}
+        {/* Pro-Level Live Presence Radar Dropdown Popover */}
         {presenceOpen && (
-          <div className="fixed sm:absolute right-2 sm:right-6 top-24 sm:top-full sm:mt-1.5 w-[min(24.5rem,calc(100vw-1rem))] bg-[#FFFDF9] dark:bg-[#0D211A] text-[#0A0C0B] dark:text-[#F0F6F2] border border-[#D8DFDA] dark:border-[#244337] rounded-xl shadow-2xl z-50 overflow-hidden">
-            <div className="px-4 py-3 bg-[#002D21] text-white flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Users className="w-4 h-4 text-[#E5C784] shrink-0" />
-                <p className="text-xs font-bold truncate">
-                  {t('লাইভ অনলাইন ও সর্বশেষ অ্যাক্টিভিটি', 'Live Online & Last Seen Status')}
-                </p>
+          <div className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 top-full mt-2 w-[min(26.5rem,calc(100vw-1rem))] bg-[#FFFDF9] dark:bg-[#0B1C16] text-[#0A0C0B] dark:text-[#F0F6F2] border border-[#C69C4B]/45 dark:border-[#C69C4B]/35 rounded-2xl shadow-[0_24px_60px_-14px_rgba(0,22,16,0.58)] z-50 overflow-hidden text-left">
+            {/* Signature 3-Color Top Accent Strip */}
+            <div className="h-[3px] w-full bg-gradient-to-r from-[#006A4E] via-[#C69C4B] to-[#D92338]" />
+
+            {/* Executive Emerald Header + 2-Stat Telemetry Row */}
+            <div className="px-4 pt-3.5 pb-3 bg-gradient-to-br from-[#00241B] via-[#003527] to-[#002219] text-white space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#E5C784]">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34D399]" />
+                    </span>
+                    {t('লাইভ অ্যাক্টিভিটি রাডার', 'Live Presence Radar')}
+                  </div>
+                  <p className="font-display text-sm font-bold text-white mt-0.5 truncate">
+                    {t('অনলাইন ও সর্বশেষ সক্রিয়তা', 'Live Online & Last Seen')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPresenceOpen(false)}
+                  aria-label="Close live status"
+                  className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[#D8F3E6] hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setPresenceOpen(false)}
-                aria-label="Close live status"
-                className="p-1 text-[#C5DFD4] hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+              {/* Dual Live Stat Cards */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPresenceTab('freelancers')}
+                  className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+                    presenceTab === 'freelancers'
+                      ? 'bg-[#00523D]/85 border-[#5CE6A0]/60 shadow-[0_6px_18px_-6px_rgba(16,185,129,0.5)]'
+                      : 'bg-white/6 hover:bg-white/12 border-white/12'
+                  }`}
+                >
+                  <div className="text-left min-w-0">
+                    <p className="text-[10px] font-medium text-[#B5DFCE] truncate">
+                      {t('অনলাইন ফ্রিল্যান্সার', 'Freelancers')}
+                    </p>
+                    <p className="font-mono text-base font-bold text-[#6EE7B7] tabular-nums leading-tight mt-0.5">
+                      {toLocalDigits(livePresence.onlineFreelancersCount, lang)}
+                    </p>
+                  </div>
+                  <span className="w-7 h-7 rounded-lg bg-[#34D399]/18 border border-[#34D399]/35 flex items-center justify-center shrink-0">
+                    <Users className="w-3.5 h-3.5 text-[#6EE7B7]" />
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPresenceTab('clients')}
+                  className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+                    presenceTab === 'clients'
+                      ? 'bg-[#5A4315]/60 border-[#E5C784]/65 shadow-[0_6px_18px_-6px_rgba(229,199,132,0.45)]'
+                      : 'bg-white/6 hover:bg-white/12 border-white/12'
+                  }`}
+                >
+                  <div className="text-left min-w-0">
+                    <p className="text-[10px] font-medium text-[#E6D6AE] truncate">
+                      {t('অনলাইন ক্লায়েন্ট', 'Clients')}
+                    </p>
+                    <p className="font-mono text-base font-bold text-[#F4D98C] tabular-nums leading-tight mt-0.5">
+                      {toLocalDigits(livePresence.onlineClientsCount, lang)}
+                    </p>
+                  </div>
+                  <span className="w-7 h-7 rounded-lg bg-[#E5C784]/18 border border-[#E5C784]/35 flex items-center justify-center shrink-0">
+                    <Briefcase className="w-3.5 h-3.5 text-[#F4D98C]" />
+                  </span>
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 border-b border-[#E5E0CE] dark:border-[#1E3B30] bg-[#F7F5EE] dark:bg-[#091812] p-1 gap-1">
-              <button
-                type="button"
-                onClick={() => setPresenceTab('freelancers')}
-                className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  presenceTab === 'freelancers'
-                    ? 'bg-[#004432] text-white shadow-xs'
-                    : 'text-[#262B28] dark:text-[#C5DFD4] hover:bg-[#EAE6D7] dark:hover:bg-[#17352A]'
-                }`}
-              >
-                {t(
-                  `ফ্রিল্যান্সার (${toLocalDigits(livePresence.onlineFreelancersCount, lang)} অনলাইন)`,
-                  `Freelancers (${livePresence.onlineFreelancersCount} Online)`
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setPresenceTab('clients')}
-                className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                  presenceTab === 'clients'
-                    ? 'bg-[#004432] text-white shadow-xs'
-                    : 'text-[#262B28] dark:text-[#C5DFD4] hover:bg-[#EAE6D7] dark:hover:bg-[#17352A]'
-                }`}
-              >
-                {t(
-                  `ক্লায়েন্ট (${toLocalDigits(livePresence.onlineClientsCount, lang)} অনলাইন)`,
-                  `Clients (${livePresence.onlineClientsCount} Online)`
-                )}
-              </button>
+            {/* Filter & Quick-Toggle Strip */}
+            <div className="px-3.5 py-2 border-b border-[#E8E2D0] dark:border-[#1B382D] bg-[#F7F4EA] dark:bg-[#081611] flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1 bg-white/80 dark:bg-[#0F241C] p-0.5 rounded-lg border border-[#E3DCC9] dark:border-[#1F4033]">
+                <button
+                  type="button"
+                  onClick={() => setPresenceOnlineOnly(false)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    !presenceOnlineOnly
+                      ? 'bg-[#004432] text-white shadow-xs'
+                      : 'text-[#3D4742] dark:text-[#A9C7BC] hover:text-[#0A0C0B] dark:hover:text-white'
+                  }`}
+                >
+                  {t('সবাই', 'All')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPresenceOnlineOnly(true)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                    presenceOnlineOnly
+                      ? 'bg-[#006A4E] text-white shadow-xs'
+                      : 'text-[#3D4742] dark:text-[#A9C7BC] hover:text-[#0A0C0B] dark:hover:text-white'
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
+                  {t('শুধু অনলাইন', 'Online Only')}
+                </button>
+              </div>
+              <span className="text-[10px] font-medium text-[#6B726E] dark:text-[#84AA9C] whitespace-nowrap">
+                {t('প্রোফাইল দেখতে ক্লিক করুন', 'Tap to open profile')}
+              </span>
             </div>
 
-            <div className="max-h-72 overflow-y-auto divide-y divide-[#EDE9DA] dark:divide-[#1B352B]">
+            {/* Scrollable Pro Member Cards */}
+            <div className="max-h-[19rem] overflow-y-auto p-2 space-y-1.5 bg-[#FAF8F2] dark:bg-[#0A1914]">
               {(presenceTab === 'freelancers'
                 ? livePresence.freelancerFeed
                 : livePresence.clientFeed
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setPresenceOpen(false);
-                    if (presenceTab === 'freelancers' && item.routeTargetId) {
-                      onNavigate('freelancer-profile', item.routeTargetId);
-                    } else {
-                      onNavigate('find-work');
-                    }
-                  }}
-                  className="w-full px-4 py-2.5 text-left hover:bg-[#F3F8F5] dark:hover:bg-[#17352A] transition-colors flex items-start justify-between gap-3 cursor-pointer"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className={`w-2 h-2 rounded-full shrink-0 ${
-                          item.isOnline
-                            ? 'bg-[#10B981] shadow-[0_0_5px_rgba(16,185,129,0.8)]'
-                            : 'bg-[#94A3B8]'
-                        }`}
-                      />
-                      <span className="text-xs font-bold text-[#0A0C0B] dark:text-white truncate">
-                        {item.name}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#4A524D] dark:text-[#A9C7BC] mt-0.5 truncate">
-                      {item.isOnline
-                        ? t(
-                            `এখন অনলাইন · ${formatOnlineForDuration(item.onlineDurationMinutes, lang)}`,
-                            `Online now · ${formatOnlineForDuration(item.onlineDurationMinutes, lang)}`
-                          )
-                        : t(
-                            `${formatRelativeDuration(item.offlineMinutesAgo, lang)} অফলাইনে গেছেন · সর্বশেষ অনলাইন ${formatRelativeDuration(item.offlineMinutesAgo, lang)}`,
-                            `Went offline ${formatRelativeDuration(item.offlineMinutesAgo, lang)} · Last online ${formatRelativeDuration(item.offlineMinutesAgo, lang)}`
-                          )}
-                    </p>
-                    <p className="text-[10px] text-[#6B726E] dark:text-[#84AA9C] mt-0.5">
-                      {t('অ্যাকাউন্ট লাইভ:', 'Account live:')}{' '}
-                      {formatAccountLiveDate(item.accountLiveIso, lang)} · {item.location}
-                    </p>
-                  </div>
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                      item.isOnline
-                        ? 'bg-[#E3F5ED] dark:bg-[#0D3829] text-[#005A42] dark:text-[#6EE7B7]'
-                        : 'bg-[#F0EEE6] dark:bg-[#162922] text-[#555D58] dark:text-[#9BB5AA]'
-                    }`}
-                  >
-                    {item.isOnline ? t('অনলাইন', 'Online') : t('অফলাইন', 'Offline')}
-                  </span>
-                </button>
-              ))}
+              )
+                .filter((item) => (!presenceOnlineOnly ? true : item.isOnline))
+                .map((item) => {
+                  const initials = item.name
+                    .split(' ')
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map((w) => w[0]?.toUpperCase())
+                    .join('');
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setPresenceOpen(false);
+                        if (presenceTab === 'freelancers' && item.routeTargetId) {
+                          onNavigate('freelancer-profile', item.routeTargetId);
+                        } else {
+                          onNavigate('find-work');
+                        }
+                      }}
+                      className="group w-full px-3 py-2.5 rounded-xl text-left bg-white dark:bg-[#0F241C] hover:bg-[#F1F8F4] dark:hover:bg-[#163328] border border-[#EAE4D4] dark:border-[#1D3E31] hover:border-[#006A4E]/45 dark:hover:border-[#5CE6A0]/45 shadow-[0_2px_8px_-4px_rgba(0,30,22,0.08)] transition-all flex items-center gap-3 cursor-pointer"
+                    >
+                      {/* Avatar with Live Ring */}
+                      <div className="relative shrink-0">
+                        {item.avatarUrl ? (
+                          <ImageWithFallback
+                            src={item.avatarUrl}
+                            alt={item.name}
+                            fallbackLabel={item.name}
+                            className={`w-10 h-10 rounded-full object-cover object-top ring-2 ${
+                              item.isOnline
+                                ? 'ring-[#10B981]/70'
+                                : 'ring-[#D8DFDA] dark:ring-[#27463A]'
+                            }`}
+                          />
+                        ) : (
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center font-display text-xs font-bold ring-2 ${
+                              presenceTab === 'clients'
+                                ? 'bg-gradient-to-br from-[#003E2E] to-[#00241A] text-[#E5C784]'
+                                : 'bg-gradient-to-br from-[#005941] to-[#003426] text-white'
+                            } ${
+                              item.isOnline
+                                ? 'ring-[#10B981]/70'
+                                : 'ring-[#D8DFDA] dark:ring-[#27463A]'
+                            }`}
+                          >
+                            {initials || 'DW'}
+                          </div>
+                        )}
+                        <span
+                          className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white dark:ring-[#0F241C] ${
+                            item.isOnline
+                              ? 'bg-[#10B981] shadow-[0_0_6px_rgba(16,185,129,0.9)]'
+                              : 'bg-[#94A3B8]'
+                          }`}
+                        />
+                      </div>
+
+                      {/* Member Info & Presence Metadata */}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[13px] font-bold text-[#0A0C0B] dark:text-white group-hover:text-[#004432] dark:group-hover:text-[#6EE7B7] transition-colors truncate">
+                            {item.name}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                              item.isOnline
+                                ? 'bg-[#E2F6EC] dark:bg-[#0D3829] text-[#005A42] dark:text-[#6EE7B7] border border-[#006A4E]/20 dark:border-[#34D399]/30'
+                                : 'bg-[#F1EFE8] dark:bg-[#162922] text-[#555D58] dark:text-[#9BB5AA] border border-[#DFDACB] dark:border-[#244337]'
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                item.isOnline ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                              }`}
+                            />
+                            {item.isOnline ? t('অনলাইন', 'Online') : t('অফলাইন', 'Offline')}
+                          </span>
+                        </div>
+
+                        <p
+                          className={`text-[11px] font-medium mt-0.5 truncate ${
+                            item.isOnline
+                              ? 'text-[#006A4E] dark:text-[#6EE7B7]'
+                              : 'text-[#525B56] dark:text-[#A9C7BC]'
+                          }`}
+                        >
+                          {item.isOnline
+                            ? t(
+                                `এখন সক্রিয় · ${formatOnlineForDuration(item.onlineDurationMinutes, lang)}`,
+                                `Active now · ${formatOnlineForDuration(item.onlineDurationMinutes, lang)}`
+                              )
+                            : t(
+                                `${formatRelativeDuration(item.offlineMinutesAgo, lang)} অফলাইনে গেছেন · সর্বশেষ অনলাইন ${formatRelativeDuration(item.offlineMinutesAgo, lang)}`,
+                                `Offline ${formatRelativeDuration(item.offlineMinutesAgo, lang)} · Last seen ${formatRelativeDuration(item.offlineMinutesAgo, lang)}`
+                              )}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-[#6B726E] dark:text-[#84AA9C] mt-1">
+                          <span className="inline-flex items-center gap-0.5 truncate">
+                            <Radio className="w-2.5 h-2.5 text-[#C69C4B] shrink-0" />
+                            <span>
+                              {t('লাইভ:', 'Live:')}{' '}
+                              {formatAccountLiveDate(item.accountLiveIso, lang)}
+                            </span>
+                          </span>
+                          <span className="inline-flex items-center gap-0.5 truncate">
+                            <MapPin className="w-2.5 h-2.5 text-[#D92338] shrink-0" />
+                            <span className="truncate">{item.location}</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      <ChevronRight className="w-4 h-4 text-[#9AA6A0] group-hover:text-[#006A4E] dark:group-hover:text-[#6EE7B7] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </button>
+                  );
+                })}
+            </div>
+
+            {/* Pro Footer CTA Strip */}
+            <div className="px-3.5 py-2.5 border-t border-[#E8E2D0] dark:border-[#1B382D] bg-[#F7F4EA] dark:bg-[#081611] flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] text-[#5B6560] dark:text-[#8FB0A2]">
+                <Clock className="w-3 h-3 text-[#006A4E] dark:text-[#5CE6A0] shrink-0" />
+                {t('রিয়েল-টাইম আপডেট চালু', 'Live auto-sync active')}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setPresenceOpen(false);
+                  onNavigate(presenceTab === 'freelancers' ? 'search-talent' : 'find-work');
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#004432] hover:bg-[#005B43] text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer"
+              >
+                <span>
+                  {presenceTab === 'freelancers'
+                    ? t('সব ফ্রিল্যান্সার দেখুন', 'Browse Freelancers')
+                    : t('সব কাজ দেখুন', 'Browse Jobs')}
+                </span>
+                <ChevronRight className="w-3 h-3" />
+              </button>
             </div>
           </div>
         )}
