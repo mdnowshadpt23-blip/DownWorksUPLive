@@ -541,20 +541,20 @@ export function TimeTrackerWidget({
       )}
 
       {/* AUTHENTIC WINDOWS 11 FLUENT TITLE BAR (Strictly Windows — ZERO macOS dots!) */}
-      <div className="h-10 bg-[#004432] text-white flex items-center justify-between pl-3.5 select-none border-b border-[#D92338]">
+      <div className="h-10 bg-[#14532D] text-white flex items-center justify-between pl-3.5 select-none border-b border-[#EF0000]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-6 h-6 rounded-[5px] bg-[#FFFDF9] p-0.5 flex items-center justify-center shrink-0 shadow-xs">
+          <span className="keep-white w-6 h-6 rounded-[6px] bg-white p-0.5 flex items-center justify-center shrink-0 shadow-xs">
             <img
-              src="./assets/aistudio/favicon_app_logo_cb145237.png"
+              src="./assets/aistudio/favicon_app_icon___app_intro_logo_129c5022.png"
               alt="DownWorksUp"
               className="w-full h-full object-contain"
             />
           </span>
           <span className="font-display text-xs font-semibold tracking-tight truncate">
-            DownWorks<span className="text-[#FF6B7B]">Up</span>{' '}
-            <span className="text-[#C5DFD4] font-normal">Time Tracker</span>
+            DownWorks<span className="text-[#97EA3B]">Up</span>{' '}
+            <span className="text-[#D5EAD8] font-normal">Time Tracker</span>
           </span>
-          <span className="hidden sm:inline-block text-[10px] font-mono text-[#9ED4BF] border-l border-white/20 pl-2">
+          <span className="hidden sm:inline-block text-[10px] font-mono text-[#97EA3B] border-l border-white/20 pl-2">
             Win 11
           </span>
         </div>

@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowUpRight,
+  BarChart3,
   Briefcase,
   Check,
   Copy,
@@ -10,6 +11,7 @@ import {
   EyeOff,
   FileText,
   Globe,
+  Headphones,
   Lock,
   LogOut,
   RefreshCw,
@@ -20,9 +22,15 @@ import {
   Trash2,
   UserCheck,
   Users,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { SUPER_ADMIN_EMAIL, useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useSupport } from '../context/SupportContext';
+import { VerificationBadge } from '../components/VerificationBadge';
+import { AdminSupportManager } from '../components/AdminSupportManager';
+import { toBnDigits } from '../data/supportCatalog';
 import {
   SCHEMA_LIMITS,
   type AdminOverviewData,
@@ -32,6 +40,7 @@ import {
   type InvitationStatus,
   type JobStatus,
   type ProposalStatus,
+  type VerificationStatus,
   type WorkspaceRole,
 } from '../types/marketplace';
 
@@ -39,7 +48,7 @@ interface SuperAdminDashboardPageProps {
   onNavigate: (route: AppRoute, id?: string) => void;
 }
 
-type AdminTab = 'overview' | 'controls' | 'jobs' | 'talent' | 'activity' | 'users';
+type AdminTab = 'overview' | 'support' | 'controls' | 'kyc' | 'jobs' | 'talent' | 'activity' | 'users';
 
 export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageProps) {
   const {
@@ -66,6 +75,7 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
     adminUpdateUserRole,
     adminAddDelegatedAdmin,
     adminRemoveDelegatedAdmin,
+    adminReviewKycVerification,
     pushToast,
   } = useMarketplace();
   const {
@@ -77,6 +87,16 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
     translateCategory,
     translateDuration,
   } = useLanguage();
+  const {
+    tokens: supportTokens,
+    tickets: supportTickets,
+    auditLogs,
+    waitingCount: supportWaitingCount,
+    openTicketsCount: supportOpenTicketsCount,
+    alertSoundEnabled,
+    setAlertSoundEnabled,
+    recordAuditLog,
+  } = useSupport();
 
   // Inline admin login state
   const [loginEmail, setLoginEmail] = useState('');
@@ -113,6 +133,7 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
 
   // Rate edit cache per freelancer id
   const [rateDrafts, setRateDrafts] = useState<Record<string, string>>({});
+  const [kycNoteDrafts, setKycNoteDrafts] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setFeePercent(String(platformSettings.platformFeePercent));
@@ -189,6 +210,11 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
         supportContactNumber: supportNumber,
         supportContactNote: supportNote,
       });
+      await recordAuditLog(
+        'PLATFORM_SETTINGS_UPDATED',
+        `প্ল্যাটফর্ম ফি (${feePercent}% / BYO ${byoPercent}%) ও গ্লোবাল কন্ট্রোল আপডেট করা হয়েছে।`,
+        `Platform fees (${feePercent}% / BYO ${byoPercent}%) and global controls updated.`
+      );
     } finally {
       setSavingSettings(false);
     }
@@ -489,305 +515,368 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
       : true
   );
 
-  const navItems: { id: AdminTab; label: string; icon: typeof Shield; count?: number }[] = [
-    { id: 'overview', label: t('ওভারভিউ', 'Overview'), icon: Shield },
-    { id: 'controls', label: t('প্ল্যাটফর্ম কন্ট্রোল', 'Platform Controls'), icon: Sliders },
+  const pendingKycCount = (data?.kycVerifications ?? []).filter((k) => k.status === 'in_review').length;
+  const verifiedKycCount = (data?.kycVerifications ?? []).filter((k) => k.status === 'verified').length;
+  const totalSupportAlerts = supportWaitingCount + supportOpenTicketsCount;
+  const clientUsersCount = (data?.users ?? []).filter((u) => u.activeRole === 'client').length;
+  const freelancerUsersCount = (data?.users ?? []).filter((u) => u.activeRole === 'freelancer').length;
+  const openJobsCount = (data?.jobs ?? []).filter((j) => j.status === 'open').length;
+  const pendingApprovalsCount =
+    (data?.proposals ?? []).filter((p) => p.status === 'submitted').length +
+    (data?.invitations ?? []).filter((i) => i.status === 'pending').length;
+
+  const estimatedEscrowVolume = (data?.jobs ?? []).reduce(
+    (sum, job) => sum + Math.round(((job.budgetMin || 0) + (job.budgetMax || 0)) / 2),
+    0
+  );
+
+  const distributionRows = [
     {
-      id: 'jobs',
-      label: t('জব মডারেশন', 'Jobs Moderation'),
-      icon: Briefcase,
-      count: data?.jobs.length,
+      label: t('ফ্রিল্যান্সার প্রোফাইল', 'Freelancer Profiles'),
+      count: data?.freelancers.length ?? 0,
     },
     {
+      label: t('ক্লায়েন্ট অ্যাকাউন্ট', 'Client Accounts'),
+      count: clientUsersCount,
+    },
+    {
+      label: t('লাইভ ক্লায়েন্ট জব', 'Live Client Jobs'),
+      count: data?.jobs.length ?? 0,
+    },
+    {
+      label: t('Blue Tick ভেরিফায়েড', 'Blue Tick Verified'),
+      count: verifiedKycCount,
+    },
+    {
+      label: t('সাপোর্ট টোকেন ও টিকিট', 'Support Tokens & Tickets'),
+      count: supportTokens.length + supportTickets.length,
+    },
+  ];
+  const distributionTotal = Math.max(
+    1,
+    distributionRows.reduce((acc, r) => acc + r.count, 0)
+  );
+
+  const navItems: {
+    id: AdminTab;
+    label: string;
+    icon: typeof Shield;
+    count?: number;
+    alertCount?: number;
+  }[] = [
+    { id: 'overview', label: t('অ্যানালিটিক্স ও রিপোর্ট', 'Analytics & Reports'), icon: BarChart3 },
+    {
       id: 'talent',
-      label: t('ট্যালেন্ট ডিরেক্টরি', 'Talent Directory'),
+      label: t('সব ফ্রিল্যান্সার ও কন্ট্রোল', 'All Talent & Control'),
       icon: UserCheck,
-      count: data?.freelancers.length,
+      count: data?.freelancers.length ?? 0,
+    },
+    {
+      id: 'jobs',
+      label: t('জব ও প্রজেক্ট মডারেশন', 'Jobs & Projects'),
+      icon: Briefcase,
+      count: data?.jobs.length ?? 0,
+    },
+    {
+      id: 'controls',
+      label: t('ওয়েবসাইট কন্ট্রোল, ফি ও ব্যানার', 'Platform Controls & Fees'),
+      icon: Sliders,
     },
     {
       id: 'activity',
-      label: t('প্রস্তাবনা ও আমন্ত্রণ', 'Proposals & Invites'),
+      label: t('প্রস্তাবনা ও রিকোয়েস্ট অনুমোদন', 'Proposals & Requests'),
       icon: FileText,
-      count: (data?.proposals.length ?? 0) + (data?.invitations.length ?? 0),
+      alertCount: pendingApprovalsCount,
+    },
+    {
+      id: 'kyc',
+      label: t('এনআইডি ও ফেস KYC যাচাই', 'NID & Face KYC Review'),
+      icon: Shield,
+      alertCount: pendingKycCount,
+      count: data?.kycVerifications?.length ?? 0,
+    },
+    {
+      id: 'support',
+      label: t('সাপোর্ট, লাইভ চ্যাট ও টোকেন মনিটর', 'Support, Live Chat & Token Monitor'),
+      icon: Headphones,
+      alertCount: totalSupportAlerts,
     },
     {
       id: 'users',
-      label: t('ইউজার ও অ্যাডমিন', 'Users & Admins'),
+      label: t('ইউজার ও অ্যাডমিন কন্ট্রোল', 'Users & Admin Roles'),
       icon: Users,
-      count: data?.users.length,
+      count: data?.users.length ?? 0,
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F6F7F5] text-[#0A0C0B] flex flex-col">
-      {/* Super Admin Top Command Bar */}
-      <header className="sticky top-0 z-40 bg-[#004432] text-white border-b-2 border-[#D92338]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Shield className="w-5 h-5 text-[#F42A41] shrink-0" />
-            <div className="min-w-0">
-              <p className="font-display text-base font-bold leading-tight truncate">
-                DownWorks<span className="text-[#FF5A6B]">Up</span> ·{' '}
-                {t('সুপার অ্যাডমিন', 'Super Admin')}
-              </p>
-              <p className="font-mono text-[11px] text-[#B7D6C8] truncate">
-                {user.email} · {t('পূর্ণ প্ল্যাটফর্ম নিয়ন্ত্রণ', 'Full Platform Control')}
-              </p>
-            </div>
+    <div className="min-h-screen bg-[#F7FAFF] text-[#0A0C0B] flex flex-col">
+      <div className="max-w-[1380px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+        {/* Image 4 Style Gradient Super Admin Console Banner */}
+        <header className="rounded-2xl bg-gradient-to-r from-[#A50F4B] via-[#591F7A] to-[#1346A8] text-white p-5 sm:p-7 shadow-[0_14px_34px_-12px_rgba(25,52,140,0.45)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-pink-200 tracking-wide">
+              {t('সিস্টেম অ্যাডমিনিস্ট্রেটর কনসোল · DownWorksUp', 'System Administrator Console · DownWorksUp')}
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1 leading-snug">
+              {t(
+                'ডাউনওয়ার্কসআপ অনুমোদন, লাইভ সাপোর্ট ও অ্যানালিটিক্স',
+                'DownWorksUp Approvals, Live Support & Analytics'
+              )}
+            </h1>
+            <p className="text-xs text-blue-100/90 mt-1 font-mono truncate">
+              {user.email} · {t('সুপার অ্যাডমিন পূর্ণ নিয়ন্ত্রণ', 'Full Super Admin Clearance')}
+            </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleLang}
-              aria-label={t('ইংরেজি ভাষায় পরিবর্তন করুন', 'Switch to Bangla')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 rounded-md cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl cursor-pointer transition-colors"
             >
               <Globe className="w-3.5 h-3.5" />
-              {lang === 'bn' ? 'EN' : 'বাংলা'}
+              {lang === 'bn' ? 'English' : 'বাংলা'}
             </button>
+
             <button
               type="button"
               onClick={() => void loadData()}
               disabled={loadingData}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#D6E8E0] bg-white/10 hover:bg-white/15 rounded-md cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-[#1D7BFF] hover:bg-[#1666DB] disabled:opacity-50 rounded-xl shadow-sm cursor-pointer transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">{t('রিফ্রেশ', 'Refresh')}</span>
+              <span>{t('ডেটা রিফ্রেশ', 'Refresh Data')}</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setAlertSoundEnabled(!alertSoundEnabled)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl cursor-pointer transition-colors"
+            >
+              {alertSoundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              <span>
+                {alertSoundEnabled
+                  ? t('অ্যালার্ট সাউন্ড চালু', 'Alert Sound ON')
+                  : t('অ্যালার্ট সাউন্ড বন্ধ', 'Alert Sound OFF')}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => onNavigate('home')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-white/15 hover:bg-white/25 border border-white/25 rounded-xl cursor-pointer transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              {t('মার্কেটপ্লেস', 'Marketplace')}
+              <span>{t('মার্কেটপ্লেস', 'Marketplace')}</span>
             </button>
+
             <button
               type="button"
               onClick={() => void signOut()}
-              aria-label={t('সাইন আউট', 'Sign out')}
-              className="p-2 text-zinc-300 hover:text-white hover:bg-white/10 rounded-md cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-[#0F2458]/80 hover:bg-[#0B1A40] border border-white/20 rounded-xl cursor-pointer transition-colors"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3.5 h-3.5" />
+              <span>{t('অ্যাডমিন লগআউট', 'Admin Logout')}</span>
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Workspace Body */}
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Dark Architectural Sidebar */}
-          <aside className="lg:col-span-3 space-y-5">
-            <div className="bg-[#004432] text-white rounded-lg p-4 space-y-1">
-              <p className="px-3 py-1.5 font-mono text-[11px] text-[#FF7A89]">
-                {t('মেইন অ্যাডমিন কনসোল', 'Main Admin Console')}
-              </p>
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveTab(item.id);
-                      setSearchTerm('');
-                      setConfirmDeleteKey(null);
-                    }}
-                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-md text-sm font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#D92338] text-white'
-                        : 'text-[#D6E8E0] hover:bg-white/10 hover:text-white'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2.5 truncate">
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {item.count !== undefined && (
-                      <span
-                        className={`font-mono text-xs tabular-nums ${
-                          active ? 'text-white/90' : 'text-zinc-400'
-                        }`}
-                      >
-                        {item.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Image 4 Style Wrapped Multi-Row Pill Navigation */}
+        <nav className="flex flex-wrap items-center gap-2.5 pb-4 border-b border-slate-200/90">
+          {navItems.map((item) => {
+            const active = activeTab === item.id;
+            const hasAlert = Boolean(item.alertCount && item.alertCount > 0);
+            const pillStyle = active
+              ? 'bg-[#1D5BFF] text-white shadow-[0_6px_16px_-4px_rgba(29,91,255,0.45)]'
+              : hasAlert
+                ? 'bg-[#EA1D25] hover:bg-[#D1161E] text-white shadow-[0_6px_14px_-4px_rgba(234,29,37,0.4)]'
+                : 'bg-[#F0F5FF] hover:bg-[#E1ECFF] text-[#1E293B] border border-slate-200/70';
 
-            <div className="bg-white border border-[#D8DFDA] rounded-lg p-5 space-y-3">
-              <h2 className="font-display text-sm font-bold text-[#0A0C0B]">
-                {t('লাইভ প্ল্যাটফর্ম নীতিমালা', 'Live Platform Policy')}
-              </h2>
-              <dl className="space-y-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <dt className="text-[#2E3531]">{t('সার্ভিস ফি', 'Service Fee')}</dt>
-                  <dd className="font-mono font-semibold text-[#0A0C0B] tabular-nums">
-                    {platformSettings.platformFeePercent}%
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-[#2E3531]">{t('বিওয়াইও সোর্সিং ফি', 'BYO Sourcing Fee')}</dt>
-                  <dd className="font-mono font-semibold text-[#0A0C0B] tabular-nums">
-                    {platformSettings.byoFeePercent}%
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-[#2E3531]">{t('নতুন সাইন আপ', 'New Signups')}</dt>
-                  <dd
-                    className={`font-medium ${
-                      platformSettings.allowNewSignups ? 'text-[#00503A]' : 'text-[#D92338]'
-                    }`}
-                  >
-                    {platformSettings.allowNewSignups ? t('চালু', 'Open') : t('স্থগিত', 'Paused')}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between">
-                  <dt className="text-[#2E3531]">{t('জব পোস্ট', 'Job Postings')}</dt>
-                  <dd
-                    className={`font-medium ${
-                      platformSettings.allowJobPostings ? 'text-[#00503A]' : 'text-[#D92338]'
-                    }`}
-                  >
-                    {platformSettings.allowJobPostings ? t('চালু', 'Open') : t('স্থগিত', 'Paused')}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </aside>
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setSearchTerm('');
+                  setConfirmDeleteKey(null);
+                }}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${pillStyle}`}
+              >
+                <span>
+                  {item.label}
+                  {!hasAlert && item.count !== undefined
+                    ? ` (${lang === 'bn' ? toBnDigits(item.count) : item.count})`
+                    : ''}
+                </span>
+                {hasAlert && (
+                  <span className="min-w-5 h-5 px-1.5 rounded-full bg-white text-[#EA1D25] text-[11px] font-black inline-flex items-center justify-center tabular-nums">
+                    {lang === 'bn' ? toBnDigits(item.alertCount!) : item.alertCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-          {/* Main Operational Viewport */}
-          <main className="lg:col-span-9 space-y-6">
-            {loadError && (
-              <div className="bg-[#FDF0F1] border border-[#D92338]/30 rounded-lg p-4 flex items-center justify-between gap-4 text-xs text-[#9B1626]">
-                <div className="flex items-start gap-2.5">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#D92338]" />
-                  <span>{loadError}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void loadData()}
-                  className="px-3 py-1.5 font-semibold text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md shrink-0 cursor-pointer"
-                >
-                  {t('আবার চেষ্টা করুন', 'Retry')}
-                </button>
+        {/* Main Operational Viewport */}
+        <main className="space-y-6">
+          {loadError && (
+            <div className="bg-[#FDF0F1] border border-[#D92338]/30 rounded-xl p-4 flex items-center justify-between gap-4 text-xs text-[#9B1626]">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#D92338]" />
+                <span>{loadError}</span>
               </div>
-            )}
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                className="px-3 py-1.5 font-semibold text-white bg-[#D92338] hover:bg-[#B81B2E] rounded-md shrink-0 cursor-pointer"
+              >
+                {t('আবার চেষ্টা করুন', 'Retry')}
+              </button>
+            </div>
+          )}
 
-            {/* TAB 1: OVERVIEW */}
-            {activeTab === 'overview' && (
-              <>
-                <div>
-                  <p className="text-xs text-[#2E3531]">
-                    {t('সুপার অ্যাডমিন / সিস্টেম লেজার', 'Super Admin / System Ledger')}
+          {/* TAB 1: ANALYTICS & REPORTS (Exact Image 4 Layout) */}
+          {activeTab === 'overview' && (
+            <div className="space-y-6">
+              {/* 4 Clean White KPI Cards Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-white rounded-2xl border border-blue-100 p-5 shadow-2xs">
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t('মোট ক্লায়েন্ট ও ফ্রিল্যান্সার', 'Total Clients & Freelancers')}
                   </p>
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight mt-0.5">
-                    {t('ওয়েবসাইট কমান্ড সেন্টার', 'Website Command Center')}
-                  </h1>
+                  <p className="text-2xl font-extrabold text-[#1D4ED8] mt-2 tabular-nums">
+                    {lang === 'bn'
+                      ? `${toBnDigits(clientUsersCount)} ক্লায়েন্ট / ${toBnDigits(data?.freelancers.length ?? freelancerUsersCount)} ফ্রিল্যান্সার`
+                      : `${clientUsersCount} Clients / ${data?.freelancers.length ?? freelancerUsersCount} Pros`}
+                  </p>
                 </div>
 
-                {/* 6-Metric KPI Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-3 border border-[#D8DFDA] rounded-lg overflow-hidden gap-px bg-[#D8DFDA]">
-                  {[
-                    {
-                      label: t('নিবন্ধিত ইউজার', 'Registered Users'),
-                      value: data?.users.length ?? 0,
-                    },
-                    {
-                      label: t('লাইভ ক্লায়েন্ট জব', 'Live Client Jobs'),
-                      value: data?.jobs.length ?? 0,
-                      sub: `${data?.jobs.filter((j) => j.status === 'open').length ?? 0} ${t('টি খোলা', 'open')}`,
-                    },
-                    {
-                      label: t('বিশেষজ্ঞ প্রোফাইল', 'Specialist Profiles'),
-                      value: data?.freelancers.length ?? 0,
-                      sub: `${data?.freelancers.filter((f) => f.isPublic).length ?? 0} ${t('টি পাবলিক', 'public')}`,
-                    },
-                    {
-                      label: t('জমা দেওয়া প্রস্তাবনা', 'Submitted Proposals'),
-                      value: data?.proposals.length ?? 0,
-                      sub: `${data?.proposals.filter((p) => p.status === 'hired').length ?? 0} ${t('জন নিয়োগপ্রাপ্ত', 'hired')}`,
-                    },
-                    {
-                      label: t('ক্লায়েন্ট আমন্ত্রণ', 'Client Invitations'),
-                      value: data?.invitations.length ?? 0,
-                      sub: `${data?.invitations.filter((i) => i.status === 'pending').length ?? 0} ${t('টি অপেক্ষমাণ', 'pending')}`,
-                    },
-                    {
-                      label: t('সক্রিয় প্ল্যাটফর্ম ফি', 'Active Platform Fee'),
-                      value: `${platformSettings.platformFeePercent}%`,
-                      sub: `${t('বিওয়াইও ফি', 'BYO fee')} ${platformSettings.byoFeePercent}%`,
-                    },
-                  ].map((metric) => (
-                    <div key={metric.label} className="bg-white p-5">
-                      <p className="text-xs text-[#2E3531]">{metric.label}</p>
-                      <p className="font-mono text-2xl font-semibold text-[#0A0C0B] tabular-nums mt-1">
-                        {metric.value}
-                      </p>
-                      {metric.sub && (
-                        <p className="text-xs text-[#4A524D] mt-0.5 tabular-nums">{metric.sub}</p>
-                      )}
-                    </div>
-                  ))}
+                <div className="bg-white rounded-2xl border border-blue-100 p-5 shadow-2xs">
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t('এনআইডি ও ফেস KYC ভেরিফায়েড', 'NID & Face KYC Verified')}
+                  </p>
+                  <p className="text-2xl font-extrabold text-[#1D4ED8] mt-2 tabular-nums">
+                    {lang === 'bn'
+                      ? `${toBnDigits(verifiedKycCount)} / ${toBnDigits(data?.kycVerifications?.length ?? 0)}`
+                      : `${verifiedKycCount} / ${data?.kycVerifications?.length ?? 0}`}
+                  </p>
                 </div>
 
-                {/* Quick Actions */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="bg-white border border-[#D8DFDA] rounded-lg p-6 space-y-3">
-                    <h2 className="font-display text-base font-bold text-[#0A0C0B]">
-                      {t('গ্লোবাল সাইট কন্ট্রোল', 'Global Site Controls')}
+                <div className="bg-white rounded-2xl border border-blue-100 p-5 shadow-2xs">
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t('সক্রিয় জব / লাইভ সাপোর্ট কিউ', 'Open Jobs / Support Queue')}
+                  </p>
+                  <p className="text-2xl font-extrabold text-[#1D4ED8] mt-2 tabular-nums">
+                    {lang === 'bn'
+                      ? `${toBnDigits(openJobsCount)} / ${toBnDigits(supportWaitingCount)}`
+                      : `${openJobsCount} / ${supportWaitingCount}`}
+                  </p>
+                </div>
+
+                <div className="bg-white rounded-2xl border border-blue-100 p-5 shadow-2xs">
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t('মোট প্রজেক্ট এসক্রো ভলিউম', 'Total Project Escrow Volume')}
+                  </p>
+                  <p className="text-2xl font-extrabold text-[#1D4ED8] mt-2 tabular-nums">
+                    {formatTaka(estimatedEscrowVolume)}
+                  </p>
+                </div>
+              </div>
+
+              {/* 2-Column Analytics Distribution + Live System Audit Log (Exact Image 4 Match) */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                {/* Left: Marketplace Distribution Bars */}
+                <div className="lg:col-span-6 bg-white rounded-2xl border border-blue-100 p-6 shadow-2xs space-y-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-display text-base font-bold text-[#0A0C0B] inline-flex items-center gap-2">
+                      <BarChart3 className="w-4 h-4 text-[#1D5BFF]" />
+                      {t('মার্কেটপ্লেস প্ল্যাটফর্ম বণ্টন', 'Marketplace Platform Distribution')}
                     </h2>
-                    <p className="text-sm text-[#2E3531] leading-relaxed">
-                      {t(
-                        'মার্কেটপ্লেস কমিশন হার নির্ধারণ করুন, নতুন সাইন আপ বা জব পোস্ট স্থগিত/চালু করুন অথবা সম্পূর্ণ সাইটে ঘোষণা ব্যানার প্রকাশ করুন।',
-                        'Adjust marketplace commission rates, pause or resume public signups and job postings, or broadcast a sitewide announcement banner.'
-                      )}
-                    </p>
+                    <span className="text-xs font-mono text-slate-500">
+                      {t(`সার্ভিস ফি ${toBnDigits(platformSettings.platformFeePercent)}%`, `Service Fee ${platformSettings.platformFeePercent}%`)}
+                    </span>
+                  </div>
+
+                  <div className="space-y-4">
+                    {distributionRows.map((row) => {
+                      const pct = Math.round((row.count / distributionTotal) * 100);
+                      return (
+                        <div key={row.label} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                            <span>{row.label}</span>
+                            <span className="tabular-nums text-slate-500">
+                              {lang === 'bn'
+                                ? `${toBnDigits(row.count)} টি (${toBnDigits(pct)}%)`
+                                : `${row.count} (${pct}%)`}
+                            </span>
+                          </div>
+                          <div className="h-2.5 w-full rounded-full bg-[#EDF3FF] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#2563EB] via-[#7C3AED] to-[#E11D48] transition-all duration-500"
+                              style={{ width: `${Math.max(6, pct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('support')}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D5BFF] hover:underline cursor-pointer"
+                    >
+                      {t('লাইভ সাপোর্ট ও টোকেন মনিটর খুলুন', 'Open Live Support & Token Monitor')}
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => setActiveTab('controls')}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#006A4E] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803D] hover:underline cursor-pointer"
                     >
-                      {t('প্ল্যাটফর্ম কন্ট্রোল খুলুন', 'Open Platform Controls')}
-                      <ArrowUpRight className="w-4 h-4" />
+                      {t('প্ল্যাটফর্ম ফি ও কন্ট্রোল', 'Platform Fees & Controls')}
+                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
+                </div>
 
-                  <div className="bg-white border border-[#D8DFDA] rounded-lg p-6 space-y-3">
+                {/* Right: Recent System Audit Log */}
+                <div className="lg:col-span-6 bg-white rounded-2xl border border-pink-200/80 p-6 shadow-2xs space-y-4">
+                  <div className="flex items-center justify-between gap-2">
                     <h2 className="font-display text-base font-bold text-[#0A0C0B]">
-                      {t('মার্কেটপ্লেস মডারেশন ও রোল', 'Marketplace Moderation & Roles')}
+                      {t('সাম্প্রতিক সিস্টেম অডিট লগ', 'Recent System Audit Log')}
                     </h2>
-                    <p className="text-sm text-[#2E3531] leading-relaxed">
-                      {t(
-                        'প্রতিটি লাইভ জব পোস্ট, ফ্রিল্যান্সার তালিকা, প্রস্তাবনা, আমন্ত্রণ, ইউজার রোল এবং সহকারী অ্যাডমিন অ্যাকাউন্ট পরিচালনা করুন।',
-                        'Inspect and moderate every live job posting, freelancer listing, proposal, invitation, user workspace role, and delegated admin account.'
-                      )}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('jobs')}
-                        className="text-sm font-semibold text-[#006A4E] hover:underline cursor-pointer"
-                      >
-                        {t('জব মডারেশন', 'Moderate Jobs')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('users')}
-                        className="text-sm font-semibold text-[#006A4E] hover:underline cursor-pointer"
-                      >
-                        {t('ইউজার ও অ্যাডমিন পরিচালনা', 'Manage Users & Admins')}
-                      </button>
-                    </div>
+                    <span className="text-[11px] font-bold text-slate-400">
+                      {lang === 'bn' ? `${toBnDigits(auditLogs.length)} এন্ট্রি` : `${auditLogs.length} entries`}
+                    </span>
+                  </div>
+
+                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 pr-1">
+                    {auditLogs.map((entry) => (
+                      <div key={entry.id} className="py-3 first:pt-0">
+                        <p className="text-xs font-extrabold tracking-wide uppercase text-[#BE123C]">
+                          {entry.action}
+                        </p>
+                        <p className="text-xs sm:text-sm text-slate-700 mt-0.5 leading-snug">
+                          {lang === 'bn' ? entry.detailBn : entry.detailEn}
+                        </p>
+                        <p className="text-[10px] font-mono text-slate-400 mt-0.5">
+                          {entry.actorEmail} · {new Date(entry.createdAt).toLocaleTimeString()}
+                        </p>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </>
-            )}
+              </div>
+            </div>
+          )}
+
+          {/* NEW TAB: LIVE SUPPORT, AI CHAT & TOKEN QUEUE MONITOR */}
+          {activeTab === 'support' && <AdminSupportManager />}
 
             {/* TAB 2: PLATFORM CONTROLS */}
             {activeTab === 'controls' && (
@@ -1728,9 +1817,160 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
                 </section>
               </div>
             )}
+
+            {/* TAB: KYC & BLUE TICK VERIFICATION QUEUE */}
+            {activeTab === 'kyc' && (
+              <div className="space-y-6">
+                <div className="bg-white border border-[#D8DFDA] rounded-xl p-6">
+                  <h2 className="font-display text-xl font-bold text-[#0A0C0B]">
+                    {t('KYC ও Blue Tick ভেরিফিকেশন রিভিউ কিউ', 'KYC & Blue Tick Verification Queue')}
+                  </h2>
+                  <p className="text-xs text-[#4A524D] mt-1">
+                    {t(
+                      'ফ্রিল্যান্সার ও ক্লায়েন্টদের জমা দেওয়া ফেস লাইভনেস, সরকারি আইডি কার্ড ও ঠিকানার ডকুমেন্ট যাচাই করে Blue Tick অনুমোদন করুন।',
+                      'Review submitted Face Liveness, Government ID, and Address proofs to grant or revoke official Blue Tick badges.'
+                    )}
+                  </p>
+                </div>
+
+                {(data?.kycVerifications ?? []).length === 0 ? (
+                  <div className="bg-white border border-[#D8DFDA] rounded-xl p-10 text-center text-sm text-[#4A524D]">
+                    {t('এখনো কোনো KYC ভেরিফিকেশন আবেদন জমা পড়েনি।', 'No KYC verification submissions yet.')}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {(data?.kycVerifications ?? []).map((item) => (
+                      <div
+                        key={item.ownerId}
+                        className="bg-white border border-[#D8DFDA] rounded-xl p-6 space-y-5"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                          <div>
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              <h3 className="font-display text-lg font-bold text-[#0A0C0B]">
+                                {item.displayName}
+                              </h3>
+                              <span className="px-2 py-0.5 rounded-md bg-[#E8F4EF] text-[#00503A] text-xs font-semibold uppercase">
+                                {item.role}
+                              </span>
+                              <VerificationBadge
+                                status={item.status}
+                                progress={item.progress}
+                                showProgress
+                              />
+                            </div>
+                            <p className="text-xs text-[#4A524D] mt-1">
+                              Submission ID: {item.submissionId || item.ownerId} · Legal Name:{' '}
+                              {item.idLegalName || '—'} · Doc: {item.idDocumentType} (
+                              {item.idDocumentNumberMasked || '—'})
+                            </p>
+                            <p className="text-xs text-[#4A524D] mt-0.5">
+                              Address: {item.addressLine || '—'}, {item.addressCity || '—'}{' '}
+                              {item.addressPostalCode || ''} · GPS:{' '}
+                              {item.addressGpsVerified ? item.addressCoordinates || 'Yes' : 'No'}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Proof Thumbnails */}
+                        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                          {[
+                            {
+                              label: `${t('ফেস লাইভনেস', 'Face Liveness')} (${item.faceLivenessScore}%)`,
+                              src: item.faceSnapshotUrl,
+                            },
+                            {
+                              label: `${t('আইডি ফ্রন্ট', 'ID Front')} (OCR ${item.idOcrConfidence}%)`,
+                              src: item.idFrontImageUrl,
+                            },
+                            { label: t('আইডি ব্যাক', 'ID Back'), src: item.idBackImageUrl },
+                            { label: t('ঠিকানার প্রমাণ', 'Address Proof'), src: item.addressProofImageUrl },
+                          ].map((thumb) => (
+                            <div
+                              key={thumb.label}
+                              className="rounded-lg border border-[#E2E8E4] p-2 bg-[#FAF9F4]"
+                            >
+                              <p className="text-[11px] font-semibold text-[#262B28] mb-1.5 truncate">
+                                {thumb.label}
+                              </p>
+                              {thumb.src ? (
+                                <img
+                                  src={thumb.src}
+                                  alt={thumb.label}
+                                  className="w-full h-24 object-cover rounded"
+                                />
+                              ) : (
+                                <div className="w-full h-24 rounded bg-slate-100 flex items-center justify-center text-[11px] text-slate-400">
+                                  {t('ছবি নেই', 'Not uploaded')}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Admin Decision Bar */}
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3 border-t border-[#ECEFE9]">
+                          <input
+                            type="text"
+                            value={kycNoteDrafts[item.ownerId] ?? item.reviewNote ?? ''}
+                            onChange={(e) =>
+                              setKycNoteDrafts((prev) => ({
+                                ...prev,
+                                [item.ownerId]: e.target.value,
+                              }))
+                            }
+                            placeholder={t(
+                              'রিভিউ নোট লিখুন (ঐচ্ছিক বা বাতিলের কারণ)...',
+                              'Review note (optional or rejection reason)...'
+                            )}
+                            className="flex-1 px-3 py-2 text-xs border border-[#D8DFDA] rounded-lg focus:outline-none focus:border-[#006A4E]"
+                          />
+                          <div className="flex flex-wrap items-center gap-2">
+                            {(
+                              [
+                                {
+                                  status: 'verified' as VerificationStatus,
+                                  label: t('Blue Tick অনুমোদন', 'Approve Blue Tick'),
+                                  cls: 'bg-[#1D9BF0] hover:bg-[#1684D1] text-white',
+                                },
+                                {
+                                  status: 'in_review' as VerificationStatus,
+                                  label: t('রিভিউতে রাখুন', 'Mark In Review'),
+                                  cls: 'bg-amber-100 hover:bg-amber-200 text-amber-900',
+                                },
+                                {
+                                  status: 'rejected' as VerificationStatus,
+                                  label: t('বাতিল করুন', 'Reject'),
+                                  cls: 'bg-[#FDF0F1] hover:bg-[#FCE2E5] text-[#D92338]',
+                                },
+                              ] as const
+                            ).map((act) => (
+                              <button
+                                key={act.status}
+                                type="button"
+                                onClick={async () => {
+                                  const ok = await adminReviewKycVerification(
+                                    item.ownerId,
+                                    act.status,
+                                    kycNoteDrafts[item.ownerId] ?? item.reviewNote ?? ''
+                                  );
+                                  if (ok) await loadData();
+                                }}
+                                className={`px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${act.cls}`}
+                              >
+                                {act.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </main>
         </div>
       </div>
-    </div>
-  );
-}
+    );
+  }

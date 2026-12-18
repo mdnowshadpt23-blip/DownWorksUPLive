@@ -104,41 +104,39 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
   };
 
   return (
-    <div className="w-full min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)] flex flex-col bg-[#FFFDF9] dark:bg-[#0B1B15]">
-      {/* Signature Royal Emerald · Antique Gold · Crimson Full-Width Top Ribbon */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338] shrink-0" />
+    <div className="w-full min-h-[calc(100vh-3.5rem)] sm:min-h-[calc(100vh-4rem)] flex flex-col bg-white dark:bg-[#070E09]">
+      {/* Signature Brand Red · Dark Forest Green · Lime Green Top Ribbon */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#EF0000] via-[#14532D] to-[#84CC16] shrink-0" />
 
       {/* Full-Wide Edge-to-Edge Split Architectural Layout */}
       <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-12">
-        {/* LEFT ROYAL EMERALD SANCTUARY */}
-        <aside className="lg:col-span-5 xl:col-span-5 relative bg-gradient-to-b from-[#002D21] via-[#003E2E] to-[#001F17] text-white px-6 py-10 sm:px-10 sm:py-12 lg:px-12 xl:px-16 lg:py-14 flex flex-col justify-between overflow-hidden">
-          {/* Subtle Architectural Gold Glow & Fine Frame */}
+        {/* LEFT DARK FOREST GREEN SANCTUARY */}
+        <aside className="lg:col-span-5 xl:col-span-5 relative bg-gradient-to-b from-[#09140E] via-[#0F2618] to-[#07100B] text-white px-6 py-10 sm:px-10 sm:py-12 lg:px-12 xl:px-16 lg:py-14 flex flex-col justify-between overflow-hidden">
+          {/* Subtle Lime Green & Red Architectural Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#C69C4B]/14 blur-3xl"
+            className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#84CC16]/16 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-[#D92338]/14 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-[#EF0000]/14 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-4 sm:inset-6 rounded-xl border border-[#E5C784]/20"
+            className="pointer-events-none absolute inset-4 sm:inset-6 rounded-xl border border-[#84CC16]/25"
           />
 
           <div className="relative z-10 max-w-xl mx-auto lg:mx-0 w-full space-y-7 my-auto py-2">
             {/* Official Brand Logo Header */}
             <div className="flex flex-wrap items-center gap-3.5">
-              <div className="inline-flex items-center bg-[#FFFDF9] px-3.5 py-2 rounded-xl border border-[#E5C784]/55 shadow-md">
-                <img
-                  src="./assets/aistudio/DownWorksUp_transparent_logo_fd6f751e.png"
-                  alt="DownWorksUp — Work · Talent · Growth"
-                  className="h-9 sm:h-10 w-auto object-contain"
-                />
-              </div>
-              <div className="leading-tight">
-                <p className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#E5C784]">
-                  {t('রয়েল প্রিমিয়াম অ্যাকাউন্ট', 'Royal Member Access')}
+              <img
+                src="./assets/aistudio/Night_Mode_Logo_Down_Works_UP_105a0cd6.png"
+                alt="DownWorksUp — Work · Talent · Growth"
+                className="h-10 sm:h-12 w-auto object-contain"
+              />
+              <div className="leading-tight border-l border-[#84CC16]/35 pl-3.5">
+                <p className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#97EA3B]">
+                  {t('রয়েল প্রিমিয়াম অ্যাকাউন্ট', 'Premium Member Access')}
                 </p>
                 <p className="text-xs text-[#C7DFD4]">
                   {t('ডাউনওয়ার্কসআপ বাংলাদেশ', 'DownWorksUp Bangladesh')}
@@ -150,10 +148,10 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
             <div className="space-y-3.5">
               <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-snug text-white">
                 {mode === 'signup'
-                  ? t('আপনার প্রিমিয়াম ওয়ার্কস্পেস শুরু করুন', 'Begin Your Royal Workspace')
+                  ? t('আপনার প্রিমিয়াম ওয়ার্কস্পেস শুরু করুন', 'Begin Your Workspace')
                   : t('ডাউনওয়ার্কসআপ-এ স্বাগতম', 'Welcome Back to DownWorksUp')}
               </h1>
-              <div className="w-16 h-[2px] bg-gradient-to-r from-[#E5C784] to-[#D92338]" />
+              <div className="w-16 h-[2px] bg-gradient-to-r from-[#EF0000] via-[#84CC16] to-[#97EA3B]" />
               <p className="text-sm sm:text-base text-[#DCEBE4] leading-relaxed">
                 {t(
                   'বাংলাদেশের অভিজাত ও বিশ্বস্ত ফ্রিল্যান্সিং প্ল্যাটফর্মে যুক্ত হোন — নিরাপদ টাকা (৳) এসক্রো, যাচাইকৃত দক্ষ ট্যালেন্ট এবং তাৎক্ষণিক বিকাশ, নগদ, রকেট, উপায় ও ব্যাংক পেমেন্ট।',
@@ -162,10 +160,10 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
               </p>
             </div>
 
-            {/* Royal Executive Guarantees */}
-            <ul className="space-y-4 text-sm text-[#F0F7F4] pt-5 border-t border-[#E5C784]/20">
+            {/* Executive Guarantees */}
+            <ul className="space-y-4 text-sm text-[#F0F7F4] pt-5 border-t border-[#84CC16]/25">
               <li className="flex items-start gap-3">
-                <ShieldCheck className="w-4 h-4 text-[#E5C784] mt-1 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#97EA3B] mt-1 shrink-0" />
                 <span>
                   {t(
                     'ব্যাংক-গ্রেড ব্যক্তিগত তথ্য, বিলিং ও কোম্পানির সুরক্ষা',

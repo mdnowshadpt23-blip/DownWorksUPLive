@@ -2,8 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { MarketplaceProvider, useMarketplace } from './context/MarketplaceContext';
+import { SupportProvider } from './context/SupportContext';
 import { TopNav } from './components/TopNav';
 import { ToastHost } from './components/ToastHost';
+import { AppIntroSplash } from './components/AppIntroSplash';
+import { FloatingSupportWidget } from './components/FloatingSupportWidget';
+import { LiveSupportModal } from './components/LiveSupportModal';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import { FindWorkPage } from './pages/FindWorkPage';
@@ -18,6 +22,7 @@ import { OnboardingGlidepathPage } from './pages/OnboardingGlidepathPage';
 import { BillingPage } from './pages/BillingPage';
 import { ClientInfoPage } from './pages/ClientInfoPage';
 import { SuperAdminDashboardPage } from './pages/SuperAdminDashboardPage';
+import { ContactPage } from './pages/ContactPage';
 import type { AppRoute } from './types/marketplace';
 
 const SUPER_ADMIN_SLUG = 'nowshad01661';
@@ -81,6 +86,8 @@ function parseRoute(): RouteState {
       return { route: 'billing' };
     case 'client-info':
       return { route: 'client-info' };
+    case 'contact':
+      return { route: 'contact' };
     default:
       return { route: 'home' };
   }
@@ -191,7 +198,8 @@ function MarketplaceShell() {
   const bannerText = platformSettings.maintenanceBanner.trim();
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#F8F6EF] text-[#0A0C0B]">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-white dark:bg-[#070E09] text-[#0A0C0B] dark:text-[#F1F7F3]">
+      <AppIntroSplash />
       <TopNav
         currentRoute={routeState.route}
         currentSubId={routeState.id}
@@ -203,8 +211,8 @@ function MarketplaceShell() {
         <div
           className={`border-b px-4 py-2.5 ${
             platformSettings.announcementTone === 'warning'
-              ? 'bg-[#FDF0F1] border-[#D92338]/25 text-[#9B1626]'
-              : 'bg-[#E8F4EF] border-[#006A4E]/25 text-[#004432]'
+              ? 'bg-[#FDF0F1] border-[#EF0000]/25 text-[#9B1626]'
+              : 'bg-[#F4FCE8] border-[#84CC16]/35 text-[#14532D]'
           }`}
         >
           <div className="max-w-7xl mx-auto text-xs font-medium text-center">{bannerText}</div>
@@ -279,8 +287,11 @@ function MarketplaceShell() {
         )}
         {routeState.route === 'billing' && <BillingPage onNavigate={navigate} />}
         {routeState.route === 'client-info' && <ClientInfoPage />}
+        {routeState.route === 'contact' && <ContactPage onNavigate={navigate} />}
       </div>
 
+      <FloatingSupportWidget onNavigate={navigate} />
+      <LiveSupportModal onNavigate={navigate} />
       <ToastHost />
     </div>
   );
@@ -291,7 +302,9 @@ export default function App() {
     <ErrorBoundary>
       <LanguageProvider>
         <MarketplaceProvider>
-          <MarketplaceShell />
+          <SupportProvider>
+            <MarketplaceShell />
+          </SupportProvider>
         </MarketplaceProvider>
       </LanguageProvider>
     </ErrorBoundary>

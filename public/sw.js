@@ -1,4 +1,4 @@
-const CACHE_NAME = 'downworksup-shell-v2';
+const CACHE_NAME = 'downworksup-shell-v4';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

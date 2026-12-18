@@ -22,6 +22,7 @@ import {
   getFreelancerPresence,
   usePresenceMinuteTick,
 } from '../data/presenceTracker';
+import { VerificationBadge } from '../components/VerificationBadge';
 import type { AppRoute } from '../types/marketplace';
 
 interface FreelancerProfilePageProps {
@@ -41,6 +42,7 @@ export function FreelancerProfilePage({
     allFreelancers,
     myFreelancerProfile,
     myClientJobs,
+    getVerificationBadge,
     signInWithGoogle,
     sendInvitation,
     startOrOpenConversation,
@@ -119,11 +121,8 @@ export function FreelancerProfilePage({
   const isFreelancerViewer = Boolean(user && activeRole === 'freelancer');
   const jobSuccessScore = profile.jobSuccess ?? 99;
   const historyCount = sortedWorkHistory.length;
-  const localTimeStr = new Date().toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
   const presence = getFreelancerPresence(rawProfile ?? profile, user?.uid, presenceTick);
+  const verificationBadge = getVerificationBadge(profile.ownerId || profile.id, 'freelancer');
 
   const handleCopyProfileLink = async () => {
     const shareUrl = `${window.location.origin}/#/freelancer/${profile.id}`;
@@ -261,71 +260,70 @@ export function FreelancerProfilePage({
                 )}
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h1 className="font-display text-2xl sm:text-[28px] font-bold text-[#0A0C0B] dark:text-white tracking-tight leading-tight">
                     {profile.displayName}
                   </h1>
-                  <CheckCircle2
-                    className="w-5 h-5 text-[#006A4E] shrink-0"
-                    aria-label={t('পরিচয় যাচাইকৃত', 'Identity verified')}
-                  />
+                  <VerificationBadge badge={verificationBadge} variant="icon" />
+                  <VerificationBadge badge={verificationBadge} showProgress />
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#4A524D] inline-flex items-center gap-1.5 flex-wrap">
-                  <MapPin className="w-3.5 h-3.5 text-[#D92338] shrink-0" />
-                  <span>{profile.location}</span>
-                  <span aria-hidden="true">–</span>
-                  <span className="font-mono text-xs tabular-nums">
-                    {localTimeStr} {t('স্থানীয় সময়', 'local time')}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-[13px] text-[#4A524D] dark:text-[#A9C2B6]">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-[#262B28] dark:text-[#D9EAE2]">
+                    <MapPin className="w-3.5 h-3.5 text-[#D92338] shrink-0" />
+                    {profile.location}
                   </span>
-                </p>
-
-                {/* Live Online / Offline / Account-Live Status */}
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  {presence.isOnline ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/60 text-[#00503A] dark:text-emerald-300 font-semibold">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      {t('এখন অনলাইন', 'Online now')} ·{' '}
-                      {formatOnlineForDuration(presence.onlineDurationMinutes, lang)}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F5F4] dark:bg-[#132920] border border-[#D8DFDA] dark:border-[#1E4435] text-[#4A524D] dark:text-[#A9C2B6] font-medium">
-                      <span className="w-2 h-2 rounded-full bg-slate-400" />
-                      {t(
-                        `${formatRelativeDuration(presence.offlineMinutesAgo, 'bn')} অফলাইনে গেছেন · সর্বশেষ অনলাইন ${formatRelativeDuration(presence.offlineMinutesAgo, 'bn')}`,
-                        `Went offline ${formatRelativeDuration(presence.offlineMinutesAgo, 'en')} · Last online ${formatRelativeDuration(presence.offlineMinutesAgo, 'en')}`
-                      )}
-                    </span>
-                  )}
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF6EC] dark:bg-[#10261E] border border-[#E5D7B2] dark:border-[#244D3D] text-[#6B5016] dark:text-[#E5C784] font-medium">
-                    {t('অ্যাকাউন্ট লাইভ:', 'Account live:')}{' '}
-                    <span className="font-mono tabular-nums">
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        presence.isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                      }`}
+                    />
+                    {presence.isOnline ? (
+                      <span className="text-[#00503A] dark:text-emerald-300 font-semibold">
+                        {t('এখন অনলাইন', 'Online now')} ·{' '}
+                        {formatOnlineForDuration(presence.onlineDurationMinutes, lang)}
+                      </span>
+                    ) : (
+                      <span>
+                        {t(
+                          `সর্বশেষ অনলাইন ${formatRelativeDuration(presence.offlineMinutesAgo, 'bn')}`,
+                          `Last online ${formatRelativeDuration(presence.offlineMinutesAgo, 'en')}`
+                        )}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-[#5C6660] dark:text-[#98B4A7]">
+                    {t('সদস্য:', 'Member since:')}{' '}
+                    <span className="font-semibold text-[#1E2421] dark:text-[#E5C784] tabular-nums">
                       {formatAccountLiveDate(presence.accountLiveIso, lang)}
                     </span>
                   </span>
                 </div>
 
-                {/* 99% Job Success Progress Bar + TOP RATED PLUS Badge (Image 2) */}
-                <div className="flex flex-wrap items-center gap-5 pt-1">
-                  <div className="w-32">
-                    <p className="font-mono text-xs font-bold text-[#0A0C0B] tabular-nums">
-                      {formatNumber(jobSuccessScore)}%
-                    </p>
-                    <div className="w-full h-1.5 bg-[#DCE3DE] rounded-full overflow-hidden mt-0.5">
+                {/* Job Success Progress Bar + TOP RATED PLUS Badge */}
+                <div className="flex flex-wrap items-center gap-6 pt-1">
+                  <div className="w-36">
+                    <div className="flex items-center justify-between text-xs mb-1">
+                      <span className="font-bold text-[#0A0C0B] dark:text-white tabular-nums">
+                        {formatNumber(jobSuccessScore)}%
+                      </span>
+                      <span className="text-[11px] font-medium text-[#525E58] dark:text-[#98B4A7]">
+                        {t('কাজের সফলতা', 'Job Success')}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[#E2E8E4] dark:bg-[#19382C] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[#006A4E] rounded-full"
+                        className="h-full bg-gradient-to-r from-[#006A4E] to-[#10B981] rounded-full"
                         style={{ width: `${jobSuccessScore}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-[#4A524D] mt-0.5">
-                      {t('কাজের সফলতা', 'Job Success')}
-                    </p>
                   </div>
 
                   {jobSuccessScore >= 90 && (
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A0C0B] tracking-wide">
-                      <Award className="w-4 h-4 text-[#D92338] shrink-0" />
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FDF2F3] dark:bg-[#2A1419] text-xs font-bold text-[#B81B2E] dark:text-[#FF7A89] tracking-wide">
+                      <Award className="w-3.5 h-3.5 shrink-0" />
                       <span>{t('টপ রেটেড প্লাস', 'TOP RATED PLUS')}</span>
                     </div>
                   )}

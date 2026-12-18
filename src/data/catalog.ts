@@ -1,10 +1,11 @@
 import type { FreelancerProfile, JobPosting } from '../types/marketplace';
-import catWebDevImg from '../assets/images/cat_web_dev_1797612979976.jpg';
-import catDesignCreativeImg from '../assets/images/cat_design_creative_1797612981789.jpg';
-import catDataAnalyticsImg from '../assets/images/cat_data_analytics_1797612981899.jpg';
-import catProductOpsImg from '../assets/images/cat_product_ops_1797612983592.jpg';
 import catMarketingStrategyImg from '../assets/images/cat_marketing_strategy_1797612986121.jpg';
-import catWritingDocsImg from '../assets/images/cat_writing_docs_1797612984660.jpg';
+
+const catWebDevImg = './assets/aistudio/image_6c293a9f.png';
+const catDesignCreativeImg = './assets/aistudio/image_7f2e56de.png';
+const catDataAnalyticsImg = './assets/aistudio/image_c9508202.png';
+const catProductOpsImg = './assets/aistudio/image_5c141adb.png';
+const catWritingDocsImg = './assets/aistudio/image_204ff044.png';
 
 export const MARKETPLACE_IMAGES = {
   heroStudio: '/src/assets/images/hero_talent_studio_1797471150214.jpg',

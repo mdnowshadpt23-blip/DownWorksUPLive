@@ -3,21 +3,24 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-bn: "Lato", Arial, "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", sans-serif;
-  --font-display: "Lato", Arial, "Bricolage Grotesque", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", sans-serif;
-  --font-sans: "Lato", Arial, "Public Sans", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", sans-serif;
-  --font-mono: "IBM Plex Mono", "Lato", Arial, "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-bn: "Lato", "Noto Serif Bengali", "SolaimanLipi", "Kalpurush", serif;
+  --font-display: "Lato", "Noto Serif Bengali", "SolaimanLipi", "Kalpurush", serif;
+  --font-sans: "Lato", "Noto Serif Bengali", "SolaimanLipi", "Kalpurush", sans-serif;
+  --font-mono: "Lato", "Noto Serif Bengali", "SolaimanLipi", "Kalpurush", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #F8F6EF;
+    background-color: #FFFFFF;
     color: #0A0C0B;
     width: 100%;
     max-width: 100%;
     overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body,
@@ -29,53 +32,52 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
 }
 
-/* Bengali serif fonts (SutonnyOMJ / SolaimanLipi / Noto Serif Bengali) naturally render
-   ~20% visually smaller than Latin sans-serif at the same px size. Use a clean responsive
-   scale: balanced & compact on phones (<640px) so headers/pills never overflow, and
-   generously scaled on tablet & desktop (>=640px). */
+/* Single classic SutonnyMJ-style Bangla font (Noto Serif Bengali) paired with
+   Lato for English & digits — normal readable stroke weight and slightly larger Bangla scale. */
 html[lang="bn"] {
-  --text-xs: 0.8125rem;      /* ~13px on mobile */
-  --text-xs--line-height: 1.45;
-  --text-sm: 0.9375rem;      /* ~15px on mobile */
-  --text-sm--line-height: 1.5;
-  --text-base: 1.03125rem;   /* ~16.5px on mobile */
-  --text-base--line-height: 1.6;
-  --text-lg: 1.15rem;
-  --text-lg--line-height: 1.5;
-  --text-xl: 1.28rem;
-  --text-xl--line-height: 1.4;
-  --text-2xl: 1.5rem;
-  --text-2xl--line-height: 1.32;
-  --text-3xl: 1.8rem;
-  --text-3xl--line-height: 1.25;
-  --text-4xl: 2.15rem;
-  --text-4xl--line-height: 1.2;
-  --text-5xl: 2.6rem;
+  --text-xs: 0.875rem;       /* 14px */
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.96875rem;     /* 15.5px */
+  --text-sm--line-height: 1.6;
+  --text-base: 1.0625rem;    /* 17px */
+  --text-base--line-height: 1.7;
+  --text-lg: 1.21875rem;     /* 19.5px */
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.375rem;       /* 22px */
+  --text-xl--line-height: 1.45;
+  --text-2xl: 1.625rem;      /* 26px */
+  --text-2xl--line-height: 1.35;
+  --text-3xl: 2rem;          /* 32px */
+  --text-3xl--line-height: 1.28;
+  --text-4xl: 2.375rem;      /* 38px */
+  --text-4xl--line-height: 1.22;
+  --text-5xl: 3rem;          /* 48px */
   --text-5xl--line-height: 1.15;
 }
 
 @media (min-width: 640px) {
   html[lang="bn"] {
-    --text-xs: 0.9375rem;      /* ~15px on tablet/desktop */
+    --text-xs: 0.90625rem;   /* 14.5px */
     --text-xs--line-height: 1.5;
-    --text-sm: 1.0625rem;      /* ~17px on tablet/desktop */
-    --text-sm--line-height: 1.55;
-    --text-base: 1.1875rem;    /* ~19px on tablet/desktop */
-    --text-base--line-height: 1.65;
-    --text-lg: 1.3125rem;      /* ~21px */
+    --text-sm: 1rem;         /* 16px */
+    --text-sm--line-height: 1.6;
+    --text-base: 1.125rem;   /* 18px */
+    --text-base--line-height: 1.7;
+    --text-lg: 1.28125rem;   /* 20.5px */
     --text-lg--line-height: 1.55;
-    --text-xl: 1.45rem;        /* ~23px */
+    --text-xl: 1.4375rem;    /* 23px */
     --text-xl--line-height: 1.45;
-    --text-2xl: 1.75rem;       /* ~28px */
+    --text-2xl: 1.6875rem;   /* 27px */
     --text-2xl--line-height: 1.35;
-    --text-3xl: 2.125rem;      /* ~34px */
+    --text-3xl: 2.125rem;    /* 34px */
     --text-3xl--line-height: 1.28;
-    --text-4xl: 2.55rem;       /* ~41px */
-    --text-4xl--line-height: 1.2;
-    --text-5xl: 3.25rem;       /* ~52px */
+    --text-4xl: 2.5625rem;   /* 41px */
+    --text-4xl--line-height: 1.22;
+    --text-5xl: 3.25rem;     /* 52px */
     --text-5xl--line-height: 1.15;
   }
 }
@@ -83,55 +85,63 @@ html[lang="bn"] {
 html[lang="bn"],
 html[lang="bn"] body {
   font-family: var(--font-bn);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   font-weight: 400;
-  font-synthesis-weight: none;
   letter-spacing: 0;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 @media (min-width: 640px) {
   html[lang="bn"],
   html[lang="bn"] body {
     font-size: 1.125rem;
-    line-height: 1.65;
+    line-height: 1.7;
   }
 }
 
-/* Keep Bangla menus, links, labels, buttons, and body copy crisp Regular (400)
-   like classic SutonnyMJ Regular, reserving Bold (700) only for primary headings. */
-html[lang="bn"] .font-normal,
-html[lang="bn"] .font-medium,
-html[lang="bn"] .font-semibold {
+/* Enforce strictly ONE Bangla font across all elements (headings, buttons, inputs, tags, mono) */
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] h4,
+html[lang="bn"] button,
+html[lang="bn"] input,
+html[lang="bn"] select,
+html[lang="bn"] textarea,
+html[lang="bn"] .font-display,
+html[lang="bn"] .font-sans,
+html[lang="bn"] .font-mono,
+html[lang="bn"] .font-\[\'Lato\'\,Arial\,sans-serif\] {
+  font-family: var(--font-bn) !important;
+  letter-spacing: 0;
+}
+
+/* Normal, crisp SutonnyMJ-like weight hierarchy — never overly thick/heavy */
+html[lang="bn"] .font-medium {
   font-weight: 400;
+}
+
+html[lang="bn"] .font-semibold {
+  font-weight: 500;
 }
 
 html[lang="bn"] h1,
 html[lang="bn"] h2,
 html[lang="bn"] h3,
 html[lang="bn"] h4,
-html[lang="bn"] .font-display,
-html[lang="bn"] .font-sans,
-html[lang="bn"] .font-mono {
-  font-family: var(--font-bn);
-  letter-spacing: 0;
-}
-
-html[lang="bn"] h1,
-html[lang="bn"] h2,
-html[lang="bn"] h3,
 html[lang="bn"] .font-bold,
-html[lang="bn"] .font-extrabold {
-  font-weight: 700;
+html[lang="bn"] .font-extrabold,
+html[lang="bn"] .font-black {
+  font-weight: 600;
 }
 
 html[lang="bn"] .text-\[11px\] {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
 html[lang="bn"] .text-\[10px\] {
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -153,37 +163,77 @@ html[lang="bn"] .text-\[10px\] {
 }
 
 /* =========================================================================
-   Royal Obsidian-Emerald Night Mode (রাত) — Harmonized with DownWorksUp Palette
+   Clean White Day Mode + Lime Green & Dark Forest Green Brand Harmonization
+   ========================================================================= */
+html:not([data-theme="dark"]) .bg-\[\#F8F6EF\],
+html:not([data-theme="dark"]) .bg-\[\#FAF8F2\],
+html:not([data-theme="dark"]) .bg-\[\#FCFBF7\],
+html:not([data-theme="dark"]) .bg-\[\#FAF9F4\],
+html:not([data-theme="dark"]) .bg-\[\#F6F7F5\] {
+  background-color: #FFFFFF;
+}
+
+html:not([data-theme="dark"]) .bg-\[\#004432\],
+html:not([data-theme="dark"]) .bg-\[\#00503A\] {
+  background-color: #14532D;
+}
+
+html:not([data-theme="dark"]) .bg-\[\#006A4E\] {
+  background-color: #15803D;
+}
+
+html:not([data-theme="dark"]) .hover\:bg-\[\#00503A\]:hover,
+html:not([data-theme="dark"]) .hover\:bg-\[\#003225\]:hover {
+  background-color: #0F3F22;
+}
+
+html:not([data-theme="dark"]) .text-\[\#004432\],
+html:not([data-theme="dark"]) .text-\[\#00503A\] {
+  color: #14532D;
+}
+
+html:not([data-theme="dark"]) .text-\[\#006A4E\] {
+  color: #15803D;
+}
+
+html:not([data-theme="dark"]) .bg-\[\#E8F4EF\] {
+  background-color: #ECFCCB;
+}
+
+/* =========================================================================
+   Night Mode (রাত) — Deep Obsidian-Forest with Crisp Lime Green & Red Accents
    ========================================================================= */
 html[data-theme="dark"],
 html[data-theme="dark"] body {
-  background-color: #07130F !important;
-  color: #EEF5F1 !important;
+  background-color: #070E09 !important;
+  color: #F2F7F3 !important;
+}
+
+html[data-theme="dark"] .bg-white:not(.keep-white),
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-\[\#FCFBF7\],
+html[data-theme="dark"] .bg-\[\#FAF9F4\] {
+  background-color: #0D1912 !important;
 }
 
 html[data-theme="dark"] .bg-\[\#F8F6EF\],
 html[data-theme="dark"] .bg-\[\#F6F7F5\],
 html[data-theme="dark"] .bg-\[\#F2F6F3\] {
-  background-color: #091712 !important;
-}
-
-html[data-theme="dark"] .bg-white,
-html[data-theme="dark"] .bg-white\/95,
-html[data-theme="dark"] .bg-\[\#FCFBF7\],
-html[data-theme="dark"] .bg-\[\#FAF9F4\] {
-  background-color: #0F231C !important;
+  background-color: #08110C !important;
 }
 
 html[data-theme="dark"] .bg-\[\#F3F7F4\],
 html[data-theme="dark"] .bg-\[\#F3F8F5\],
-html[data-theme="dark"] .bg-\[\#EDF1EE\] {
-  background-color: #152F26 !important;
+html[data-theme="dark"] .bg-\[\#EDF1EE\],
+html[data-theme="dark"] .bg-\[\#E8F4EF\] {
+  background-color: #13271B !important;
 }
 
 /* Prevent any light hover background from flashing white in Night Mode */
 html[data-theme="dark"] .hover\:bg-white:hover,
 html[data-theme="dark"] .hover\:bg-slate-50:hover,
 html[data-theme="dark"] .hover\:bg-slate-50\/50:hover,
+html[data-theme="dark"] .hover\:bg-slate-100:hover,
 html[data-theme="dark"] .hover\:bg-zinc-100:hover,
 html[data-theme="dark"] .hover\:bg-\[\#FCFBF7\]:hover,
 html[data-theme="dark"] .hover\:bg-\[\#FCFBF7\]\/70:hover,
@@ -199,7 +249,7 @@ html[data-theme="dark"] .hover\:bg-\[\#DDE7E2\]:hover,
 html[data-theme="dark"] .hover\:bg-\[\#D9EFE6\]:hover,
 html[data-theme="dark"] .hover\:bg-\[\#D7ECE3\]:hover,
 html[data-theme="dark"] .hover\:bg-black\/5:hover {
-  background-color: #17352A !important;
+  background-color: #163020 !important;
 }
 
 html[data-theme="dark"] .hover\:bg-\[\#FDF0F1\]:hover,
@@ -211,18 +261,21 @@ html[data-theme="dark"] .text-\[\#0A0C0B\],
 html[data-theme="dark"] .text-\[\#141816\],
 html[data-theme="dark"] .text-\[\#1E2421\],
 html[data-theme="dark"] .text-\[\#262B28\] {
-  color: #F0F6F2 !important;
+  color: #F2F7F3 !important;
 }
 
 html[data-theme="dark"] .text-\[\#4A524D\],
 html[data-theme="dark"] .text-\[\#5A5445\],
 html[data-theme="dark"] .text-\[\#5B6560\] {
-  color: #AFC7BC !important;
+  color: #AEBFB4 !important;
 }
 
 html[data-theme="dark"] .text-\[\#004432\],
-html[data-theme="dark"] .text-\[\#006A4E\] {
-  color: #6BE7B0 !important;
+html[data-theme="dark"] .text-\[\#00503A\],
+html[data-theme="dark"] .text-\[\#006A4E\],
+html[data-theme="dark"] .text-\[\#14532D\],
+html[data-theme="dark"] .text-\[\#15803D\] {
+  color: #97EA3B !important;
 }
 
 html[data-theme="dark"] .border-\[\#D8DFDA\],
@@ -230,14 +283,15 @@ html[data-theme="dark"] .border-\[\#DFD8C4\],
 html[data-theme="dark"] .border-\[\#E3DCC9\],
 html[data-theme="dark"] .border-\[\#E5DEC9\],
 html[data-theme="dark"] .border-\[\#E8EEEA\],
-html[data-theme="dark"] .border-\[\#EAE4D4\] {
-  border-color: rgba(198, 156, 75, 0.24) !important;
+html[data-theme="dark"] .border-\[\#EAE4D4\],
+html[data-theme="dark"] .border-slate-200 {
+  border-color: rgba(151, 234, 59, 0.2) !important;
 }
 
 html[data-theme="dark"] .divide-\[\#EAE4D4\] > :not([hidden]) ~ :not([hidden]),
 html[data-theme="dark"] .divide-\[\#E8EEEA\] > :not([hidden]) ~ :not([hidden]),
 html[data-theme="dark"] .divide-\[\#D8DFDA\] > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(198, 156, 75, 0.2) !important;
+  border-color: rgba(151, 234, 59, 0.16) !important;
 }
 
 html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),

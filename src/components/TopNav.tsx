@@ -59,6 +59,7 @@ import {
   toLocalDigits,
   usePresenceMinuteTick,
 } from '../data/presenceTracker';
+import { VerificationBadge, VerifiedBlueTick } from './VerificationBadge';
 import type { AppRoute } from '../types/marketplace';
 
 const BN_SHORT_MONTHS = [
@@ -142,6 +143,7 @@ export function TopNav({
     allFreelancers,
     allJobs,
     myFreelancerProfile,
+    myKycVerification,
     savedJobIds,
     mySubmittedProposals,
     receivedInvitations,
@@ -293,7 +295,7 @@ export function TopNav({
     (isFreelancerAccount && currentRoute === 'billing');
 
   return (
-    <header className="sticky top-0 z-40 w-full max-w-full bg-gradient-to-r from-[#002D21] via-[#003F2E] to-[#002A1F] text-white shadow-[0_8px_24px_-12px_rgba(0,30,22,0.55)]">
+    <header className="sticky top-0 z-40 w-full max-w-full bg-white dark:bg-[#09140E] text-[#0A0C0B] dark:text-white border-b border-slate-200 dark:border-[#1B3A26] shadow-[0_6px_22px_-14px_rgba(10,12,11,0.18)]">
       <div className="max-w-[1440px] w-full mx-auto px-2.5 sm:px-5 lg:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-3 lg:gap-4">
         {/* Left Cluster: Brand Wordmark + Generous Responsive Header Search */}
         <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-4 flex-1 md:flex-initial xl:flex-1 min-w-0 max-w-[600px] sm:mr-1 lg:mr-2">
@@ -305,24 +307,28 @@ export function TopNav({
               setFindWorkOpen(false);
             }}
             aria-label="DownWorksUp Home"
-            className="inline-flex items-center bg-[#FFFDF9] hover:bg-white px-2 sm:px-2.5 py-1 rounded-lg border border-[#E5C784]/55 shadow-sm transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F42A41]"
+            className="inline-flex items-center py-0.5 hover:opacity-95 transition-opacity shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EF0000]"
           >
             <img
-              src="./assets/aistudio/DownWorksUp_transparent_logo_fd6f751e.png"
+              src={
+                isDark
+                  ? './assets/aistudio/Night_Mode_Logo_Down_Works_UP_105a0cd6.png'
+                  : './assets/aistudio/Day_Mode_Logo_Down_Works_UP_e2a21a98.png'
+              }
               alt="DownWorksUp — Work · Talent · Growth"
-              className="h-7 sm:h-8 w-auto object-contain select-none"
+              className="h-8 sm:h-10 w-auto object-contain select-none"
             />
           </button>
 
           {/* Generous Responsive Header Search Bar */}
           <form
             onSubmit={handleHeaderSearchSubmit}
-            className="hidden md:flex lg:hidden xl:flex items-center flex-1 md:w-72 xl:min-w-[260px] xl:max-w-[380px] 2xl:max-w-[440px] h-10 rounded-full bg-white/12 hover:bg-white/16 focus-within:bg-white/20 border border-white/25 focus-within:border-[#E5C784]/70 px-3.5 gap-2.5 transition-colors overflow-hidden"
+            className="hidden md:flex lg:hidden xl:flex items-center flex-1 md:w-72 xl:min-w-[260px] xl:max-w-[380px] 2xl:max-w-[440px] h-10 rounded-full bg-slate-50 hover:bg-slate-100 focus-within:bg-white dark:bg-white/10 dark:hover:bg-white/15 dark:focus-within:bg-white/18 border border-slate-200 focus-within:border-[#84CC16] dark:border-white/20 dark:focus-within:border-[#97EA3B]/70 px-3.5 gap-2.5 transition-colors overflow-hidden"
           >
             <button
               type="submit"
               aria-label={t('খুঁজুন', 'Search')}
-              className="text-[#D6E8E0] hover:text-white shrink-0 cursor-pointer"
+              className="text-[#14532D] hover:text-[#0A0C0B] dark:text-[#97EA3B] dark:hover:text-white shrink-0 cursor-pointer"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -331,7 +337,7 @@ export function TopNav({
                 value={guestSearchMode}
                 onChange={(e) => setGuestSearchMode(e.target.value as 'jobs' | 'talent')}
                 aria-label={t('সার্চ ধরন', 'Search type')}
-                className="bg-transparent text-xs font-semibold text-[#D6E8E0] focus:outline-none cursor-pointer pr-1.5 border-r border-white/25 shrink-0"
+                className="bg-transparent text-xs font-semibold text-[#14532D] dark:text-[#97EA3B] focus:outline-none cursor-pointer pr-1.5 border-r border-slate-300 dark:border-white/20 shrink-0"
               >
                 <option value="jobs" className="text-[#0A0C0B]">
                   {t('কাজ', 'Jobs')}
@@ -350,14 +356,14 @@ export function TopNav({
                   ? t('ট্যালেন্ট খুঁজুন...', 'Search talent...')
                   : t('কাজ খুঁজুন...', 'Search jobs...')
               }
-              className="flex-1 min-w-0 w-full bg-transparent text-[13px] text-white placeholder:text-[#C5DFD4] focus:outline-none truncate"
+              className="flex-1 min-w-0 w-full bg-transparent text-[13px] text-[#0A0C0B] placeholder:text-slate-500 dark:text-white dark:placeholder:text-[#B9CFC2] focus:outline-none truncate"
             />
             {headerQuery && (
               <button
                 type="button"
                 onClick={() => setHeaderQuery('')}
                 aria-label="Clear search"
-                className="text-[#C5DFD4] hover:text-white shrink-0 cursor-pointer"
+                className="text-slate-400 hover:text-[#0A0C0B] dark:text-[#B9CFC2] dark:hover:text-white shrink-0 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -385,8 +391,8 @@ export function TopNav({
                 aria-expanded={findWorkOpen}
                 className={`inline-flex items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
                   isFindWorkActive
-                    ? 'text-white border-[#F42A41]'
-                    : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+                    ? 'text-[#14532D] dark:text-[#97EA3B] font-bold border-[#EF0000]'
+                    : 'text-[#0A0C0B] dark:text-[#D8EAD9] border-transparent hover:text-[#14532D] dark:hover:text-[#97EA3B] hover:border-[#84CC16]'
                 }`}
               >
                 <span>{t('কাজ খুঁজুন', 'Find Work')}</span>
@@ -522,8 +528,8 @@ export function TopNav({
             }}
             className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
               currentRoute === 'search-talent' || currentRoute === 'freelancer-profile'
-                ? 'text-white border-[#F42A41]'
-                : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+                ? 'text-[#14532D] dark:text-[#97EA3B] font-bold border-[#EF0000]'
+                : 'text-[#0A0C0B] dark:text-[#D8EAD9] border-transparent hover:text-[#14532D] dark:hover:text-[#97EA3B] hover:border-[#84CC16]'
             }`}
           >
             {t('ফ্রিল্যান্সার', 'Freelancers')}
@@ -545,8 +551,8 @@ export function TopNav({
                   aria-expanded={myJobsOpen}
                   className={`inline-flex items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
                     isMyJobsActive
-                      ? 'text-white border-[#F42A41]'
-                      : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+                      ? 'text-[#14532D] dark:text-[#97EA3B] font-bold border-[#EF0000]'
+                      : 'text-[#0A0C0B] dark:text-[#D8EAD9] border-transparent hover:text-[#14532D] dark:hover:text-[#97EA3B] hover:border-[#84CC16]'
                   }`}
                 >
                   <span>{t('আমার কাজ', 'My Jobs')}</span>
@@ -635,8 +641,8 @@ export function TopNav({
                   aria-expanded={reportsOpen}
                   className={`inline-flex items-center gap-1 py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
                     isReportsActive
-                      ? 'text-white border-[#F42A41]'
-                      : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+                      ? 'text-[#14532D] dark:text-[#97EA3B] font-bold border-[#EF0000]'
+                      : 'text-[#0A0C0B] dark:text-[#D8EAD9] border-transparent hover:text-[#14532D] dark:hover:text-[#97EA3B] hover:border-[#84CC16]'
                   }`}
                 >
                   <span>{t('রিপোর্ট', 'Reports')}</span>
@@ -718,8 +724,8 @@ export function TopNav({
               onClick={() => onNavigate('client-dashboard')}
               className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
                 currentRoute === 'client-dashboard'
-                  ? 'text-white border-[#F42A41]'
-                  : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+                  ? 'text-[#14532D] dark:text-[#97EA3B] font-bold border-[#EF0000]'
+                  : 'text-[#0A0C0B] dark:text-[#D8EAD9] border-transparent hover:text-[#14532D] dark:hover:text-[#97EA3B] hover:border-[#84CC16]'
               }`}
             >
               {t('ক্লায়েন্ট হাব', 'Client Hub')}
@@ -733,8 +739,8 @@ export function TopNav({
               onClick={() => onNavigate('billing')}
               className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
                 currentRoute === 'billing'
-                  ? 'text-white border-[#F42A41]'
-                  : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+                  ? 'text-[#14532D] dark:text-[#97EA3B] font-bold border-[#EF0000]'
+                  : 'text-[#0A0C0B] dark:text-[#D8EAD9] border-transparent hover:text-[#14532D] dark:hover:text-[#97EA3B] hover:border-[#84CC16]'
               }`}
             >
               {t('বিলিং', 'Billing')}
@@ -753,20 +759,20 @@ export function TopNav({
               }}
               className={`inline-flex items-center gap-2 py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
                 currentRoute === 'messages'
-                  ? 'text-white border-[#F42A41]'
-                  : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+                  ? 'text-[#14532D] dark:text-[#97EA3B] font-bold border-[#EF0000]'
+                  : 'text-[#0A0C0B] dark:text-[#D8EAD9] border-transparent hover:text-[#14532D] dark:hover:text-[#97EA3B] hover:border-[#84CC16]'
               }`}
             >
               <span>{t('মেসেজ', 'Messages')}</span>
               {unreadMessagesCount > 0 ? (
                 <span
                   aria-label={`${unreadMessagesCount} unread messages`}
-                  className="relative inline-flex items-center justify-center min-w-[22px] h-[20px] px-1.5 rounded-[3px] bg-[#D92338] text-white font-mono text-[11px] font-bold leading-none tabular-nums after:content-[''] after:absolute after:-bottom-[4px] after:left-[5px] after:w-0 after:h-0 after:border-t-[5px] after:border-t-[#D92338] after:border-r-[5px] after:border-r-transparent"
+                  className="relative inline-flex items-center justify-center min-w-[22px] h-[20px] px-1.5 rounded-[3px] bg-[#EF0000] text-white font-mono text-[11px] font-bold leading-none tabular-nums after:content-[''] after:absolute after:-bottom-[4px] after:left-[5px] after:w-0 after:h-0 after:border-t-[5px] after:border-t-[#EF0000] after:border-r-[5px] after:border-r-transparent"
                 >
                   {unreadMessagesCount}
                 </span>
               ) : (
-                <MessageSquare className="w-4 h-4 text-[#8BC9B2] shrink-0" />
+                <MessageSquare className="w-4 h-4 text-[#14532D] dark:text-[#97EA3B] shrink-0" />
               )}
             </button>
           )}
@@ -786,11 +792,11 @@ export function TopNav({
                 }}
                 aria-label={t('মেসেজ খুলুন', 'Open Messages')}
                 title={t('মেসেজ', 'Messages')}
-                className="hidden sm:inline-flex lg:hidden items-center gap-1.5 px-2 py-1.5 rounded-md bg-white/10 hover:bg-white/15 border border-white/20 text-[#E8F4EF] cursor-pointer"
+                className="hidden sm:inline-flex lg:hidden items-center gap-1.5 px-2 py-1.5 rounded-md bg-slate-100 hover:bg-[#ECFCCB] border border-slate-200 text-[#0A0C0B] dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/20 dark:text-[#E8F4EF] cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4 shrink-0" />
                 {unreadMessagesCount > 0 && (
-                  <span className="relative inline-flex items-center justify-center min-w-[20px] h-[18px] px-1 rounded-[3px] bg-[#D92338] text-white font-mono text-[11px] font-bold leading-none tabular-nums after:content-[''] after:absolute after:-bottom-[4px] after:left-[4px] after:w-0 after:h-0 after:border-t-[4px] after:border-t-[#D92338] after:border-r-[4px] after:border-r-transparent">
+                  <span className="relative inline-flex items-center justify-center min-w-[20px] h-[18px] px-1 rounded-[3px] bg-[#EF0000] text-white font-mono text-[11px] font-bold leading-none tabular-nums after:content-[''] after:absolute after:-bottom-[4px] after:left-[4px] after:w-0 after:h-0 after:border-t-[4px] after:border-t-[#EF0000] after:border-r-[4px] after:border-r-transparent">
                     {unreadMessagesCount}
                   </span>
                 )}
@@ -808,7 +814,7 @@ export function TopNav({
                   aria-label={t('নোটিফিকেশন', 'Notifications')}
                   title={t('নোটিফিকেশন', 'Notifications')}
                   aria-expanded={notifOpen}
-                  className="relative inline-flex items-center justify-center p-1.5 sm:p-2 rounded-md text-[#E8F4EF] hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+                  className="relative inline-flex items-center justify-center p-1.5 sm:p-2 rounded-md text-[#0A0C0B] hover:text-[#14532D] hover:bg-[#ECFCCB] dark:text-[#E8F4EF] dark:hover:text-[#97EA3B] dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
                 >
                   <Bell className="w-4 h-4 shrink-0" />
                   {unreadNotificationsCount > 0 && (
@@ -889,8 +895,8 @@ export function TopNav({
                 title={t('ইনভাইটেশন ও BYO', 'Invitations & BYO')}
                 className={`hidden xl:inline-flex items-center justify-center p-2 rounded-md transition-colors shrink-0 cursor-pointer ${
                   currentRoute === 'invitations'
-                    ? 'bg-white/15 text-white'
-                    : 'text-[#E8F4EF] hover:text-white hover:bg-white/10'
+                    ? 'bg-[#ECFCCB] text-[#14532D] dark:bg-white/15 dark:text-[#97EA3B]'
+                    : 'text-[#0A0C0B] hover:text-[#14532D] hover:bg-[#ECFCCB] dark:text-[#E8F4EF] dark:hover:text-[#97EA3B] dark:hover:bg-white/10'
                 }`}
               >
                 <Send className="w-4 h-4 shrink-0" />
@@ -898,32 +904,32 @@ export function TopNav({
             </>
           )}
 
-          {/* Install App Glossy Royal Emerald-Gold Pill */}
+          {/* Install App Dark Green + Lime Green Pill */}
           {!isInstalled && (
             <button
               type="button"
               onClick={() => void handleInstallClick()}
               title={t('অ্যাপ ইনস্টল করুন', 'Install App')}
-              className="hidden xl:inline-flex items-center gap-1.5 px-2 2xl:pl-1.5 2xl:pr-3 py-1 rounded-full bg-gradient-to-r from-[#006A4E] via-[#007B5B] to-[#004D39] hover:from-[#007B5B] hover:to-[#005B42] border border-[#E5C784]/55 text-white text-xs font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden xl:inline-flex items-center gap-1.5 px-2 2xl:pl-1.5 2xl:pr-3 py-1 rounded-full bg-[#14532D] hover:bg-[#0F3F22] border border-[#84CC16]/60 text-white text-xs font-semibold shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span className="w-6 h-6 rounded-full bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-                <Smartphone className="w-3.5 h-3.5 text-[#E5C784]" />
+              <span className="w-6 h-6 rounded-full bg-white/12 border border-[#97EA3B]/40 flex items-center justify-center shrink-0">
+                <Smartphone className="w-3.5 h-3.5 text-[#97EA3B]" />
               </span>
-              <Download className="w-3.5 h-3.5 text-[#E5C784] shrink-0" />
+              <Download className="w-3.5 h-3.5 text-[#97EA3B] shrink-0" />
               <span className="hidden 2xl:inline">{t('Install App', 'Install App')}</span>
             </button>
           )}
 
-          {/* Client-Only Glossy Contact Us Pill (Strictly Hidden from Freelancers & Guests) */}
+          {/* Client-Only Contact Us Pill (Strictly Hidden from Freelancers & Guests) */}
           {isClientAccount && (
             <button
               type="button"
               onClick={() => setShowContactModal(true)}
               title={t('যেকোনো সমস্যায় আমাদের সাথে যোগাযোগ করুন', 'Contact us for any support')}
-              className="inline-flex items-center gap-1.5 pl-1 pr-2.5 sm:pr-3 py-1 rounded-full bg-gradient-to-r from-[#005A42] via-[#006A4E] to-[#003E2E] hover:from-[#006A4E] hover:to-[#004D39] border border-[#E5C784]/65 text-white text-xs font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 pl-1 pr-2.5 sm:pr-3 py-1 rounded-full bg-[#14532D] hover:bg-[#0F3F22] border border-[#84CC16]/65 text-white text-xs font-semibold shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span className="w-6 h-6 rounded-full bg-white/15 border border-[#E5C784]/40 flex items-center justify-center shrink-0">
-                <Phone className="w-3.5 h-3.5 text-[#E5C784]" />
+              <span className="w-6 h-6 rounded-full bg-white/12 border border-[#97EA3B]/45 flex items-center justify-center shrink-0">
+                <Phone className="w-3.5 h-3.5 text-[#97EA3B]" />
               </span>
               <span className="hidden sm:inline">{t('কন্টাক্ট আস', 'Contact Us')}</span>
             </button>
@@ -931,26 +937,26 @@ export function TopNav({
 
           {!user ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
-              {/* Royal Glossy Login Capsule */}
+              {/* Crisp Black & Lime Green Login Capsule */}
               <button
                 type="button"
                 onClick={() => onNavigate('login')}
-                className="hidden sm:inline-flex items-center gap-2 pl-1 pr-3.5 py-1 rounded-full bg-gradient-to-r from-[#003E2E] via-[#005B42] to-[#003124] hover:from-[#004D39] hover:to-[#006A4E] border-[1.5px] border-[#C69C4B] text-white text-xs font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.48),inset_0_1px_1px_rgba(255,255,255,0.25)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-2 pl-1 pr-3.5 py-1 rounded-full bg-[#0A0C0B] hover:bg-[#14532D] dark:bg-[#14532D] dark:hover:bg-[#166534] border border-[#14532D] dark:border-[#84CC16]/60 text-white text-xs font-semibold shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span className="w-6 h-6 rounded-full bg-gradient-to-br from-[#006A4E] to-[#002D21] border border-[#E5C784]/60 flex items-center justify-center shadow-inner shrink-0">
-                  <LogIn className="w-3.5 h-3.5 text-[#E5C784]" />
+                <span className="w-6 h-6 rounded-full bg-[#14532D] dark:bg-black/30 border border-[#97EA3B]/50 flex items-center justify-center shrink-0">
+                  <LogIn className="w-3.5 h-3.5 text-[#97EA3B]" />
                 </span>
                 <span>{t('লগইন', 'Log In')}</span>
               </button>
 
-              {/* Royal Crimson Registration Capsule */}
+              {/* Crisp Brand Red Registration Capsule */}
               <button
                 type="button"
                 onClick={() => onNavigate('signup')}
-                className="inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:pl-3.5 sm:pr-1 py-1 rounded-full bg-gradient-to-r from-[#D92338] via-[#E53246] to-[#B5182B] hover:from-[#E53246] hover:to-[#9F1424] border border-[#FF9CA6]/55 text-white text-xs font-semibold shadow-[0_8px_18px_-6px_rgba(217,35,56,0.55),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 sm:gap-2 px-2.5 sm:pl-3.5 sm:pr-1 py-1 rounded-full bg-[#EF0000] hover:bg-[#CC0000] border border-[#FF6B6B]/40 text-white text-xs font-semibold shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>{t('রেজিস্ট্রেশন', 'Sign Up')}</span>
-                <span className="hidden sm:flex w-6 h-6 rounded-full bg-white text-[#B5182B] items-center justify-center shadow-sm shrink-0">
+                <span className="hidden sm:flex w-6 h-6 rounded-full bg-white text-[#EF0000] items-center justify-center shadow-sm shrink-0">
                   <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 </span>
               </button>
@@ -1087,7 +1093,7 @@ export function TopNav({
                     setNotifOpen(false);
                     setFindWorkOpen(false);
                   }}
-                  className="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 text-sm font-medium text-white bg-white/10 hover:bg-white/15 border border-white/20 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 pl-1 pr-2 py-1 text-sm font-medium text-[#0A0C0B] bg-slate-100 hover:bg-[#ECFCCB] border border-slate-200 dark:text-white dark:bg-white/10 dark:hover:bg-white/15 dark:border-white/20 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   aria-expanded={menuOpen}
                 >
                   {avatarSrc ? (
@@ -1095,29 +1101,40 @@ export function TopNav({
                       src={avatarSrc}
                       alt={displayName}
                       referrerPolicy="no-referrer"
-                      className="w-7 h-7 rounded-full object-cover object-top border border-white/30 shrink-0"
+                      className="w-7 h-7 rounded-full object-cover object-top border border-slate-300 dark:border-white/30 shrink-0"
                     />
                   ) : (
-                    <span className="w-7 h-7 rounded-full bg-[#006A4E] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="w-7 h-7 rounded-full bg-[#14532D] text-[#97EA3B] text-xs font-bold flex items-center justify-center shrink-0">
                       {displayName.slice(0, 2).toUpperCase()}
                     </span>
                   )}
                   <span className="hidden 2xl:inline max-w-[90px] truncate text-xs">
                     {displayName}
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#D6E8E0] shrink-0" />
+                  {myKycVerification?.status === 'verified' && <VerifiedBlueTick size="xs" />}
+                  <ChevronDown className="w-3.5 h-3.5 text-[#14532D] dark:text-[#97EA3B] shrink-0" />
                 </button>
 
                 {menuOpen && (
                   <div className="absolute right-0 mt-2 w-64 bg-white text-[#0A0C0B] border border-[#D8DFDA] rounded-lg shadow-xl py-1.5 z-50">
                     <div className="px-4 py-2.5 border-b border-[#E8EEEA]">
-                      <p className="text-sm font-semibold text-[#0A0C0B] truncate">{displayName}</p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-sm font-semibold text-[#0A0C0B] truncate">{displayName}</p>
+                        {myKycVerification?.status === 'verified' && <VerifiedBlueTick size="xs" />}
+                      </div>
                       <p className="text-xs text-[#4A524D] truncate">{user.email}</p>
-                      <p className="text-[11px] font-semibold text-[#006A4E] mt-0.5">
-                        {isFreelancerAccount
-                          ? t('ফ্রিল্যান্সার অ্যাকাউন্ট', 'Freelancer Account')
-                          : t('ক্লায়েন্ট অ্যাকাউন্ট', 'Client Account')}
-                      </p>
+                      <div className="flex items-center justify-between gap-2 mt-1.5">
+                        <p className="text-[11px] font-semibold text-[#006A4E]">
+                          {isFreelancerAccount
+                            ? t('ফ্রিল্যান্সার অ্যাকাউন্ট', 'Freelancer Account')
+                            : t('ক্লায়েন্ট অ্যাকাউন্ট', 'Client Account')}
+                        </p>
+                        <VerificationBadge
+                          status={myKycVerification?.status || 'unverified'}
+                          progress={myKycVerification?.progress || 0}
+                          showProgress
+                        />
+                      </div>
                     </div>
 
                     {isAdmin && (
@@ -1290,39 +1307,39 @@ export function TopNav({
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="lg:hidden p-1.5 sm:p-2 text-white hover:bg-white/10 rounded-md shrink-0 cursor-pointer"
+            className="lg:hidden p-1.5 sm:p-2 text-[#0A0C0B] hover:bg-[#ECFCCB] dark:text-white dark:hover:bg-white/10 rounded-md shrink-0 cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Unified Under-Header Live Bar: Bangladesh Date, AM/PM Clock, Six-Season Weather & Online Freelancers/Clients */}
+      {/* Unified Under-Header Live Bar: Clean White/Lime Whisper in Day Mode, Obsidian-Forest in Night Mode */}
       <div
         ref={presenceRef}
-        className="relative w-full bg-[#001D15] border-t border-white/10 border-b border-[#C69C4B]/30 text-[10.5px] sm:text-[11px]"
+        className="relative w-full bg-[#F8FBF4] dark:bg-[#060E09] border-t border-slate-100 dark:border-white/10 border-b border-slate-200 dark:border-[#1B3A26] text-[10.5px] sm:text-[11px]"
       >
         <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-1.5 lg:py-1 flex flex-wrap items-center justify-center lg:justify-between gap-x-3 gap-y-1.5 text-center lg:text-left">
           {/* Left: Bangladesh Date + Live AM/PM Clock + Interactive 6-Season Weather */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-2 sm:gap-x-3 gap-y-1 min-w-0">
-            <span className="inline-flex items-center gap-1 text-[#E5C784] font-medium whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 text-[#14532D] dark:text-[#97EA3B] font-semibold whitespace-nowrap">
               <Calendar className="w-3 h-3 shrink-0" />
               <span className="tabular-nums">{bdClock.dateText}</span>
             </span>
 
-            <span aria-hidden="true" className="text-white/20 shrink-0">
+            <span aria-hidden="true" className="text-slate-300 dark:text-white/20 shrink-0">
               |
             </span>
 
-            <span className="inline-flex items-center gap-1 font-mono font-semibold text-white whitespace-nowrap tabular-nums">
-              <Clock className="w-3 h-3 text-[#5CE6A0] shrink-0" />
+            <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#0A0C0B] dark:text-white whitespace-nowrap tabular-nums">
+              <Clock className="w-3 h-3 text-[#65A30D] dark:text-[#97EA3B] shrink-0" />
               <span>{bdClock.timeText}</span>
-              <span className="text-[10px] font-sans font-medium text-[#9FC7B8]">
+              <span className="text-[10px] font-sans font-semibold text-[#15803D] dark:text-[#9FC7B8]">
                 {t('বাংলাদেশ', 'BD')}
               </span>
             </span>
 
-            <span aria-hidden="true" className="hidden sm:inline text-white/20 shrink-0">
+            <span aria-hidden="true" className="hidden sm:inline text-slate-300 dark:text-white/20 shrink-0">
               |
             </span>
 
@@ -1340,9 +1357,9 @@ export function TopNav({
                       `Bangladesh Six Seasons (Live: ${BANGLADESH_SEASONS[liveWeather.season].en}) · click to preview all 6 seasons`
                     )
               }
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/8 hover:bg-white/15 border border-[#E5C784]/35 text-[10.5px] font-medium text-[#F4E6C1] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white hover:bg-[#ECFCCB] dark:bg-white/8 dark:hover:bg-white/15 border border-slate-200 dark:border-[#97EA3B]/35 text-[10.5px] font-semibold text-[#14532D] dark:text-[#E7F9CE] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
-              <SeasonIcon className="w-3 h-3 text-[#5CE6A0] shrink-0" />
+              <SeasonIcon className="w-3 h-3 text-[#65A30D] dark:text-[#97EA3B] shrink-0" />
               <span>
                 {overrideSeason
                   ? t(BANGLADESH_SEASONS[overrideSeason].bn, BANGLADESH_SEASONS[overrideSeason].en)
@@ -1359,18 +1376,18 @@ export function TopNav({
                 setPresenceTab('freelancers');
                 setPresenceOpen((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1.5 text-[#D8F3E6] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[#0A0C0B] hover:text-[#14532D] dark:text-[#D8F3E6] dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-[#34D399] shadow-[0_0_6px_rgba(52,211,153,0.9)] shrink-0" />
-              <span className="text-[#9FC7B8]">
+              <span className="w-2 h-2 rounded-full bg-[#84CC16] shadow-[0_0_6px_rgba(132,204,22,0.85)] shrink-0" />
+              <span className="text-[#4A524D] dark:text-[#A5C2AE]">
                 {t('অনলাইন ফ্রিল্যান্সার:', 'Freelancers Online:')}
               </span>
-              <span className="font-mono font-bold text-[#6EE7B7] tabular-nums">
+              <span className="font-mono font-bold text-[#15803D] dark:text-[#97EA3B] tabular-nums">
                 {toLocalDigits(livePresence.onlineFreelancersCount, lang)}
               </span>
             </button>
 
-            <span aria-hidden="true" className="text-white/20 shrink-0">
+            <span aria-hidden="true" className="text-slate-300 dark:text-white/20 shrink-0">
               |
             </span>
 
@@ -1380,24 +1397,24 @@ export function TopNav({
                 setPresenceTab('clients');
                 setPresenceOpen((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1.5 text-[#F4E6C1] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[#0A0C0B] hover:text-[#14532D] dark:text-[#E7F9CE] dark:hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-[#E5C784] shadow-[0_0_6px_rgba(229,199,132,0.85)] shrink-0" />
-              <span className="text-[#D4C39A]">
+              <span className="w-2 h-2 rounded-full bg-[#EF0000] shrink-0" />
+              <span className="text-[#4A524D] dark:text-[#B9CFC2]">
                 {t('অনলাইন ক্লায়েন্ট:', 'Clients Online:')}
               </span>
-              <span className="font-mono font-bold text-[#E5C784] tabular-nums">
+              <span className="font-mono font-bold text-[#0A0C0B] dark:text-white tabular-nums">
                 {toLocalDigits(livePresence.onlineClientsCount, lang)}
               </span>
             </button>
 
             {myFreelancerProfile && (
               <>
-                <span aria-hidden="true" className="hidden xl:inline text-white/20 shrink-0">
+                <span aria-hidden="true" className="hidden xl:inline text-slate-300 dark:text-white/20 shrink-0">
                   |
                 </span>
-                <span className="hidden xl:inline-flex items-center gap-1 text-[#B9DACB] whitespace-nowrap">
-                  <Radio className="w-3 h-3 text-[#34D399] shrink-0" />
+                <span className="hidden xl:inline-flex items-center gap-1 text-[#14532D] dark:text-[#B9DACB] whitespace-nowrap">
+                  <Radio className="w-3 h-3 text-[#65A30D] dark:text-[#97EA3B] shrink-0" />
                   <span>
                     {t(
                       `লাইভ: ${formatAccountLiveDate(
@@ -1429,7 +1446,7 @@ export function TopNav({
                 setFindWorkOpen(false);
               }}
               aria-expanded={presenceOpen}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/8 hover:bg-white/15 border border-[#C69C4B]/35 text-[#F4E6C1] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#14532D] hover:bg-[#0F3F22] dark:bg-white/10 dark:hover:bg-white/15 border border-[#14532D] dark:border-[#97EA3B]/40 text-white dark:text-[#97EA3B] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               <span className="hidden md:inline">
                 {t('লাইভ অ্যাক্টিভিটি', 'Live Status')}
@@ -1691,7 +1708,7 @@ export function TopNav({
                   setPresenceOpen(false);
                   onNavigate(presenceTab === 'freelancers' ? 'search-talent' : 'find-work');
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#004432] hover:bg-[#005B43] text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#14532D] hover:bg-[#15803D] text-white text-[11px] font-semibold shadow-xs transition-colors cursor-pointer"
               >
                 <span>
                   {presenceTab === 'freelancers'
@@ -1707,20 +1724,20 @@ export function TopNav({
 
       {/* Mobile & Tablet Nav Drawer (Strictly Role-Isolated + Mobile Search + Theme/Lang Quick Bar) */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-white/10 bg-[#003628] px-4 py-3 space-y-1.5 max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+        <div className="lg:hidden border-t border-[#1D4D2F] bg-[#0D2115] dark:bg-[#09140E] px-4 py-3 space-y-1.5 max-h-[calc(100vh-3.5rem)] overflow-y-auto">
           <div className="flex items-center justify-between gap-2 pb-2 mb-1 border-b border-white/10">
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-[#C69C4B]/40 text-xs font-semibold text-white cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-[#84CC16]/45 text-xs font-semibold text-white cursor-pointer"
             >
-              {isDark ? <Sun className="w-4 h-4 text-[#E5C784]" /> : <Moon className="w-4 h-4 text-[#E5C784]" />}
+              {isDark ? <Sun className="w-4 h-4 text-[#97EA3B]" /> : <Moon className="w-4 h-4 text-[#97EA3B]" />}
               <span>{isDark ? t('দিন মোড (Light)', 'Day Mode (Light)') : t('রাত মোড (Dark)', 'Night Mode (Dark)')}</span>
             </button>
             <button
               type="button"
               onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#F7F5EE] dark:bg-[#0D261D] border border-[#C69C4B]/70 dark:border-[#E5C784]/65 text-xs font-bold text-[#003124] dark:text-[#F5EFE0] shrink-0 cursor-pointer"
+              className="keep-white inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-[#0F2618] border border-[#84CC16]/70 text-xs font-bold text-[#0A0C0B] dark:text-white shrink-0 cursor-pointer"
             >
               <span>{lang === 'bn' ? 'English' : 'বাংলা'}</span>
             </button>
@@ -2007,7 +2024,7 @@ export function TopNav({
           )}
         </div>
       )}
-      <div className="h-[3px] w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#EF0000] via-[#14532D] to-[#84CC16]" />
 
       {/* PWA Install Guide Modal (for iOS Safari & browsers without native beforeinstallprompt) */}
       {showInstallModal && (
@@ -2016,14 +2033,14 @@ export function TopNav({
           aria-modal="true"
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
         >
-          <div className="bg-white text-[#0A0C0B] border border-[#DFD8C4] rounded-xl max-w-md w-full overflow-hidden shadow-2xl">
-            <div className="h-[3px] w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+          <div className="bg-white text-[#0A0C0B] border border-slate-200 rounded-xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div className="h-[3px] w-full bg-gradient-to-r from-[#EF0000] via-[#14532D] to-[#84CC16]" />
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-[#FFFDF9] border border-[#DFD8C4] p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+                  <div className="w-11 h-11 rounded-xl keep-white bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0 shadow-sm">
                     <img
-                      src="./assets/aistudio/favicon_app_logo_cb145237.png"
+                      src="./assets/aistudio/favicon_app_icon___app_intro_logo_129c5022.png"
                       alt="DownWorksUp App Icon"
                       className="w-full h-full object-contain"
                     />

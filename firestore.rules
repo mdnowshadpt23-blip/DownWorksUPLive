@@ -256,6 +256,85 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidKycStepStatus(val) {
+      return val in ['not_started', 'completed', 'verified', 'rejected'];
+    }
+
+    function isValidVerificationStatus(val) {
+      return val in ['unverified', 'in_review', 'verified', 'rejected'];
+    }
+
+    function isValidKycVerification(data) {
+      return data.keys().hasAll([
+          'ownerId', 'role', 'displayName', 'status', 'progress',
+          'faceStepStatus', 'faceLivenessScore', 'faceMethod', 'faceSnapshotUrl', 'faceCapturedAt',
+          'idStepStatus', 'idDocumentType', 'idLegalName', 'idDocumentNumberMasked', 'idDateOfBirth',
+          'idFrontImageUrl', 'idBackImageUrl', 'idOcrConfidence',
+          'addressStepStatus', 'addressDocumentType', 'addressLine', 'addressCity',
+          'addressPostalCode', 'addressCountry', 'addressGpsVerified', 'addressCoordinates',
+          'addressProofImageUrl', 'submissionId', 'reviewNote', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'role', 'displayName', 'status', 'progress',
+          'faceStepStatus', 'faceLivenessScore', 'faceMethod', 'faceSnapshotUrl', 'faceCapturedAt',
+          'idStepStatus', 'idDocumentType', 'idLegalName', 'idDocumentNumberMasked', 'idDateOfBirth',
+          'idFrontImageUrl', 'idBackImageUrl', 'idOcrConfidence',
+          'addressStepStatus', 'addressDocumentType', 'addressLine', 'addressCity',
+          'addressPostalCode', 'addressCountry', 'addressGpsVerified', 'addressCoordinates',
+          'addressProofImageUrl', 'submissionId', 'reviewNote',
+          'submittedAt', 'verifiedAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.role in ['client', 'freelancer']
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidVerificationStatus(data.status)
+        && data.progress is number && data.progress >= 0 && data.progress <= 100
+        && isValidKycStepStatus(data.faceStepStatus)
+        && data.faceLivenessScore is number && data.faceLivenessScore >= 0 && data.faceLivenessScore <= 100
+        && data.faceMethod in ['webcam_liveness', 'selfie_upload', '']
+        && data.faceSnapshotUrl is string && data.faceSnapshotUrl.size() <= 200000
+        && data.faceCapturedAt is string && data.faceCapturedAt.size() <= 60
+        && isValidKycStepStatus(data.idStepStatus)
+        && data.idDocumentType in ['smart_nid', 'nid', 'passport', 'driving_license', 'trade_license']
+        && data.idLegalName is string && data.idLegalName.size() <= 120
+        && data.idDocumentNumberMasked is string && data.idDocumentNumberMasked.size() <= 60
+        && data.idDateOfBirth is string && data.idDateOfBirth.size() <= 30
+        && data.idFrontImageUrl is string && data.idFrontImageUrl.size() <= 200000
+        && data.idBackImageUrl is string && data.idBackImageUrl.size() <= 200000
+        && data.idOcrConfidence is number && data.idOcrConfidence >= 0 && data.idOcrConfidence <= 100
+        && isValidKycStepStatus(data.addressStepStatus)
+        && data.addressDocumentType in ['utility_bill', 'bank_statement', 'rental_deed', 'trade_license']
+        && data.addressLine is string && data.addressLine.size() <= 240
+        && data.addressCity is string && data.addressCity.size() <= 100
+        && data.addressPostalCode is string && data.addressPostalCode.size() <= 30
+        && data.addressCountry is string && data.addressCountry.size() <= 80
+        && data.addressGpsVerified is bool
+        && data.addressCoordinates is string && data.addressCoordinates.size() <= 80
+        && data.addressProofImageUrl is string && data.addressProofImageUrl.size() <= 200000
+        && data.submissionId is string && data.submissionId.size() <= 80
+        && data.reviewNote is string && data.reviewNote.size() <= 500
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVerificationBadge(data) {
+      return data.keys().hasAll([
+          'userId', 'role', 'status', 'progress',
+          'faceVerified', 'idVerified', 'addressVerified', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'role', 'status', 'progress',
+          'faceVerified', 'idVerified', 'addressVerified', 'updatedAt'
+        ])
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.role in ['client', 'freelancer']
+        && isValidVerificationStatus(data.status)
+        && data.progress is number && data.progress >= 0 && data.progress <= 100
+        && data.faceVerified is bool
+        && data.idVerified is bool
+        && data.addressVerified is bool
+        && data.updatedAt is timestamp;
+    }
+
     // 4. Collection Security Rules
 
     // Super Admin Registry (strictly Admin-only)
@@ -626,6 +705,129 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isAdmin() && isValidId(conversationId) && isValidId(messageId);
       }
+    }
+
+    // Private KYC Identity Verification Records (Strictly Owner + Super Admin only)
+    match /kycVerifications/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidKycVerification(incoming())
+        && incoming().ownerId == userId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().status in ['unverified', 'in_review'] && incoming().reviewNote == '')
+        );
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidKycVerification(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().status in ['unverified', 'in_review'])
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Public Zero-PII Blue Tick Verification Badges (Readable by marketplace visitors)
+    match /verificationBadges/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidVerificationBadge(incoming())
+        && incoming().userId == userId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().status in ['unverified', 'in_review'])
+        );
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidVerificationBadge(incoming())
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().status in ['unverified', 'in_review'])
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Live Support System Configuration (Public read for schedule/TV display, strictly Admin write)
+    match /supportConfig/{docId} {
+      allow get: if isValidId(docId) && docId == 'global';
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && isValidId(docId)
+        && docId == 'global'
+        && incoming().weeklySchedule is list
+        && incoming().weeklySchedule.size() <= 7
+        && incoming().supportAudioCallEnabled is bool
+        && incoming().supportVideoCallEnabled is bool;
+      allow delete: if false;
+    }
+
+    // Support Multi-Counter Desks (Public read for live display, strictly Admin write)
+    match /supportCounters/{counterId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin()
+        && isValidId(counterId)
+        && incoming().counterNumber is string && incoming().counterNumber.size() >= 1 && incoming().counterNumber.size() <= 10
+        && incoming().label is string && incoming().label.size() >= 1 && incoming().label.size() <= 120
+        && incoming().active is bool;
+      allow delete: if isAdmin() && isValidId(counterId);
+    }
+
+    // Live Support Queue Tokens (Public queue board read; verified users & admins can create/update; admin delete)
+    match /supportTokens/{tokenId} {
+      allow get, list: if true;
+      allow create: if isValidId(tokenId)
+        && incoming().tokenNumber is string && incoming().tokenNumber.size() >= 1 && incoming().tokenNumber.size() <= 12
+        && incoming().category in ['visitor', 'member_kyc', 'billing_escrow']
+        && incoming().status in ['waiting', 'serving', 'completed', 'skipped', 'cancelled']
+        && incoming().requesterName is string && incoming().requesterName.size() >= 1 && incoming().requesterName.size() <= 120
+        && incoming().messages is list && incoming().messages.size() <= 200
+        && (isAdmin() || (isSignedIn() && incoming().userId == request.auth.uid));
+      allow update: if isValidId(tokenId)
+        && incoming().tokenNumber == existing().tokenNumber
+        && incoming().status in ['waiting', 'serving', 'completed', 'skipped', 'cancelled']
+        && incoming().messages is list && incoming().messages.size() <= 200
+        && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow delete: if isAdmin() && isValidId(tokenId);
+    }
+
+    // Structured Email / Offline Support Tickets (Owner or Admin read; signed-in create; Admin reply/status update)
+    match /supportTickets/{ticketId} {
+      allow get: if isValidId(ticketId)
+        && (isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(ticketId)
+        && incoming().ticketCode is string && incoming().ticketCode.size() >= 3 && incoming().ticketCode.size() <= 30
+        && incoming().category in ['visitor', 'member_kyc', 'billing_escrow']
+        && incoming().name is string && incoming().name.size() >= 1 && incoming().name.size() <= 120
+        && incoming().contact is string && incoming().contact.size() >= 1 && incoming().contact.size() <= 160
+        && incoming().message is string && incoming().message.size() >= 5 && incoming().message.size() <= 3000
+        && incoming().status == 'open'
+        && (isAdmin() || (isSignedIn() && incoming().userId == request.auth.uid));
+      allow update: if isAdmin()
+        && isValidId(ticketId)
+        && incoming().status in ['open', 'in_progress', 'resolved'];
+      allow delete: if isAdmin() && isValidId(ticketId);
+    }
+
+    // Super Admin System Audit Logs (Strictly Admin-only read/write)
+    match /adminAuditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && incoming().action is string && incoming().action.size() >= 2 && incoming().action.size() <= 80
+        && incoming().detailBn is string && incoming().detailBn.size() <= 400
+        && incoming().detailEn is string && incoming().detailEn.size() <= 400;
+      allow update, delete: if false;
     }
   }
 }

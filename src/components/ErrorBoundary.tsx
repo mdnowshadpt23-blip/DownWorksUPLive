@@ -36,17 +36,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F8F6EF] text-[#0A0C0B] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-white border border-[#DFD8C4] rounded-xl shadow-xl overflow-hidden">
-            <div className="h-[3px] w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+        <div className="min-h-screen bg-white text-[#0A0C0B] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
+            <div className="h-[3px] w-full bg-gradient-to-r from-[#EF0000] via-[#14532D] to-[#84CC16]" />
             <div className="p-7 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <img
-                  src="./assets/aistudio/DownWorksUp_transparent_logo_fd6f751e.png"
+                  src="./assets/aistudio/Day_Mode_Logo_Down_Works_UP_e2a21a98.png"
                   alt="DownWorksUp"
                   className="h-8 w-auto object-contain"
                 />
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D92338]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EF0000]">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   Runtime Recovery
                 </span>
@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               </p>
 
               {this.state.message && (
-                <pre className="p-3 bg-[#F8F6EF] border border-[#E3DCC9] rounded-md text-xs font-mono text-[#9B1626] overflow-x-auto whitespace-pre-wrap break-words">
+                <pre className="p-3 bg-slate-50 border border-slate-200 rounded-md text-xs font-mono text-[#9B1626] overflow-x-auto whitespace-pre-wrap break-words">
                   {this.state.message}
                 </pre>
               )}
@@ -70,7 +70,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#006A4E] hover:bg-[#004432] rounded-md transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#14532D] rounded-md transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   পুনরায় লোড করুন / Reload Page
@@ -81,7 +81,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                     window.location.hash = '#/';
                     window.location.reload();
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#004432] border border-[#C6D1CA] hover:bg-[#E8F4EF] rounded-md transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#14532D] border border-slate-300 hover:bg-[#F4FCE8] rounded-md transition-colors cursor-pointer"
                 >
                   <Home className="w-4 h-4" />
                   হোমপেজে ফিরে যান / Go Home

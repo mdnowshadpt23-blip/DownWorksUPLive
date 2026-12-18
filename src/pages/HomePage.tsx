@@ -81,9 +81,9 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
   }, []);
 
   return (
-    <div className="bg-[#F8F6EF] text-[#0A0C0B] pb-36">
-      {/* 1. Royal Ivory Category Strip */}
-      <div className="bg-white/95 border-b border-[#E3DCC9]">
+    <div className="bg-white dark:bg-[#070E09] text-[#0A0C0B] dark:text-[#F1F7F3] pb-36">
+      {/* 1. Clean White Category Strip */}
+      <div className="bg-white border-b border-slate-200 dark:border-[#1B3A26]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-start md:justify-center lg:justify-between gap-5 overflow-x-auto no-scrollbar">
           {CATEGORY_STRIP_LINKS.map((item) => (
             <button
@@ -94,7 +94,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                   ? onSearchRedirect(isFreelancerAccount ? 'jobs' : 'talent', item.query)
                   : onNavigate(isFreelancerAccount ? 'find-work' : 'search-talent')
               }
-              className="text-sm font-normal text-[#141816] hover:text-[#006A4E] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="text-sm font-medium text-[#141816] hover:text-[#15803D] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
             >
               {t(item.bn, item.en)}
             </button>
@@ -313,9 +313,9 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                 onClick={() =>
                   onSearchRedirect(isFreelancerAccount ? 'jobs' : 'talent', category)
                 }
-                className="group text-center lg:text-left bg-white border border-[#DFD8C4] hover:border-[#C69C4B] rounded-xl shadow-[0_8px_24px_-16px_rgba(0,44,32,0.18)] hover:shadow-[0_14px_30px_-14px_rgba(0,44,32,0.28)] overflow-hidden transition-all cursor-pointer flex flex-col"
+                className="group text-center lg:text-left bg-white border border-slate-200 hover:border-[#84CC16] rounded-xl shadow-[0_8px_24px_-16px_rgba(10,12,11,0.16)] hover:shadow-[0_14px_30px_-14px_rgba(20,83,45,0.24)] overflow-hidden transition-all cursor-pointer flex flex-col"
               >
-                <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-[#002D21] border-b-2 border-[#C69C4B]/75">
+                <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-[#0F2618] border-b-2 border-[#84CC16]/80">
                   <img
                     src={artworkUrl}
                     alt={translateCategory(category)}
@@ -325,19 +325,19 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#002017]/80 via-[#002017]/15 to-black/15"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#09140E]/65 via-transparent to-black/5"
                   />
                   <div className="absolute inset-x-4 bottom-3 flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-lg bg-[#002D21]/80 backdrop-blur-sm border border-[#E5C784]/55 flex items-center justify-center text-[#E5C784] shadow-md">
+                    <div className="w-9 h-9 rounded-lg bg-[#09140E]/80 backdrop-blur-sm border border-[#84CC16]/55 flex items-center justify-center text-[#97EA3B] shadow-md">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <div className="w-8 h-8 rounded-full bg-[#002D21]/75 backdrop-blur-sm border border-[#E5C784]/45 flex items-center justify-center text-[#E5C784] group-hover:bg-[#004432] group-hover:scale-105 transition-all shadow-md">
+                    <div className="w-8 h-8 rounded-full bg-[#09140E]/75 backdrop-blur-sm border border-[#84CC16]/45 flex items-center justify-center text-[#97EA3B] group-hover:bg-[#14532D] group-hover:scale-105 transition-all shadow-md">
                       <ArrowUpRight className="w-4 h-4" />
                     </div>
                   </div>
                 </div>
                 <div className="p-5 flex-1">
-                  <h3 className="font-display text-base font-bold text-[#0A0C0B] group-hover:text-[#004432] dark:group-hover:text-[#6BE7B0] transition-colors">
+                  <h3 className="font-display text-base font-bold text-[#0A0C0B] group-hover:text-[#15803D] dark:group-hover:text-[#97EA3B] transition-colors">
                     {translateCategory(category)}
                   </h3>
                   <p className="text-xs text-[#3C4440] dark:text-[#BED4C8] mt-1.5 leading-relaxed">
@@ -544,19 +544,17 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
         onViewAllClick={() => onNavigate('billing')}
       />
 
-      {/* 7. Royal Architectural Footer (Strictly Role-Isolated) */}
-      <footer className="relative bg-gradient-to-r from-[#002D21] via-[#003E2E] to-[#00281D] text-[#D6E8E0] py-10">
-        <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+      {/* 7. Dark Forest Green & Lime Architectural Footer (Strictly Role-Isolated) */}
+      <footer className="relative bg-gradient-to-r from-[#09140E] via-[#0F2618] to-[#08120C] text-[#D8EADF] py-10">
+        <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#EF0000] via-[#14532D] to-[#84CC16]" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between text-center lg:text-left gap-6">
           <div className="flex flex-col items-center lg:items-start">
-            <span className="inline-flex items-center bg-[#FFFDF9] px-3 py-1.5 rounded-lg border border-[#E5C784]/50 shadow-sm">
-              <img
-                src="./assets/aistudio/DownWorksUp_transparent_logo_fd6f751e.png"
-                alt="DownWorksUp"
-                className="h-8 w-auto object-contain"
-              />
-            </span>
-            <p className="text-xs text-[#C2DACE] mt-2">
+            <img
+              src="./assets/aistudio/Night_Mode_Logo_Down_Works_UP_105a0cd6.png"
+              alt="DownWorksUp — Work · Talent · Growth"
+              className="h-9 sm:h-10 w-auto object-contain"
+            />
+            <p className="text-xs text-[#B7D4C2] mt-2">
               © {formatNumber(new Date().getFullYear())}{' '}
               {t(
                 'ডাউনওয়ার্কসআপ — প্রিমিয়াম স্বাধীন ফ্রিল্যান্সিং মার্কেটপ্লেস।',
@@ -626,6 +624,13 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                 {t('অ্যাকাউন্ট তথ্য', 'Account Info')}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => onNavigate('contact')}
+              className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[#E5C784] hover:text-white font-semibold transition-colors cursor-pointer"
+            >
+              {t('Contact DownWorksUp', 'Contact DownWorksUp')}
+            </button>
           </div>
         </div>
       </footer>

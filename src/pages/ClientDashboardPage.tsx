@@ -15,6 +15,8 @@ import {
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { CATEGORIES, SUGGESTED_SKILLS } from '../data/catalog';
+import { IdentityVerificationCenter } from '../components/IdentityVerificationCenter';
+import { VerificationBadge, VerifiedBlueTick } from '../components/VerificationBadge';
 import {
   SCHEMA_LIMITS,
   type AppRoute,
@@ -32,6 +34,7 @@ export function ClientDashboardPage({ onNavigate }: ClientDashboardPageProps) {
     user,
     account,
     privateInfo,
+    myKycVerification,
     isAdmin,
     platformSettings,
     myClientJobs,
@@ -55,6 +58,7 @@ export function ClientDashboardPage({ onNavigate }: ClientDashboardPageProps) {
   } = useLanguage();
   const canPostJobs = platformSettings.allowJobPostings || isAdmin;
 
+  const [workspaceView, setWorkspaceView] = useState<'overview' | 'verification'>('overview');
   const [showPostModal, setShowPostModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [jobTab, setJobTab] = useState<'all' | 'open' | 'in_progress' | 'closed'>('all');
@@ -132,10 +136,20 @@ export function ClientDashboardPage({ onNavigate }: ClientDashboardPageProps) {
           <aside className="lg:col-span-3 space-y-6">
             <div className="bg-white border border-[#D8DFDA] rounded-lg p-5">
               <p className="text-xs text-slate-500">{t('ক্লায়েন্ট ওয়ার্কস্পেস', 'Client Workspace')}</p>
-              <h2 className="font-display text-lg font-bold text-[#0A0C0B] mt-0.5 truncate">
-                {privateInfo?.companyName || account?.displayName || t('হায়ারিং টিম', 'Hiring Team')}
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <h2 className="font-display text-lg font-bold text-[#0A0C0B] truncate">
+                  {privateInfo?.companyName || account?.displayName || t('হায়ারিং টিম', 'Hiring Team')}
+                </h2>
+                {myKycVerification?.status === 'verified' && <VerifiedBlueTick size="sm" />}
+              </div>
+              <div className="mt-2">
+                <VerificationBadge
+                  status={myKycVerification?.status || 'unverified'}
+                  progress={myKycVerification?.progress || 0}
+                  showProgress
+                />
+              </div>
+              <p className="text-xs text-slate-500 mt-2">
                 {paymentMethods.some((m) => m.purpose === 'billing')
                   ? t('বিলিং মাধ্যম ভেরিফাইড', 'Billing method verified')
                   : t('ভেরিফাই করতে বিলিং মাধ্যম যোগ করুন', 'Add a billing method to verify')}
@@ -144,11 +158,36 @@ export function ClientDashboardPage({ onNavigate }: ClientDashboardPageProps) {
               <nav className="mt-5 pt-4 border-t border-slate-100 space-y-1 text-sm">
                 <button
                   type="button"
-                  onClick={() => onNavigate('client-dashboard')}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-[#E8F4EF] text-[#00503A] font-medium cursor-pointer"
+                  onClick={() => setWorkspaceView('overview')}
+                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium cursor-pointer ${
+                    workspaceView === 'overview'
+                      ? 'bg-[#E8F4EF] text-[#00503A] font-semibold'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
                 >
                   <Briefcase className="w-4 h-4 shrink-0" />
                   {t('ড্যাশবোর্ড ও জবসমূহ', 'Dashboard & Jobs')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWorkspaceView('verification')}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg font-medium cursor-pointer ${
+                    workspaceView === 'verification'
+                      ? 'bg-[#E8F5FE] text-[#0369A1] font-semibold'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 truncate">
+                    <Shield className="w-4 h-4 shrink-0 text-[#1D9BF0]" />
+                    <span className="truncate">
+                      {t('ভেরিফিকেশন (Blue Tick)', 'Verification (Blue Tick)')}
+                    </span>
+                  </span>
+                  <span className="text-[11px] font-bold text-[#0369A1] tabular-nums shrink-0">
+                    {myKycVerification?.status === 'verified'
+                      ? '✓'
+                      : `${myKycVerification?.progress ?? 0}%`}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -257,6 +296,20 @@ export function ClientDashboardPage({ onNavigate }: ClientDashboardPageProps) {
 
           {/* Main Dashboard Viewport */}
           <main className="lg:col-span-9 space-y-6">
+            {workspaceView === 'verification' ? (
+              <div className="space-y-4">
+                <div>
+                  <p className="text-xs text-slate-500">
+                    {t('ক্লায়েন্ট হাব / পরিচয় ভেরিফিকেশন', 'Client Hub / Identity Verification')}
+                  </p>
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0A0C0B] tracking-tight mt-0.5">
+                    {t('ক্লায়েন্ট ভেরিফিকেশন ও Blue Tick সেন্টার', 'Client Verification & Blue Tick Center')}
+                  </h1>
+                </div>
+                <IdentityVerificationCenter role="client" />
+              </div>
+            ) : (
+              <>
             {/* Header Row */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -591,6 +644,8 @@ export function ClientDashboardPage({ onNavigate }: ClientDashboardPageProps) {
                 </div>
               )}
             </section>
+              </>
+            )}
           </main>
         </div>
       </div>

@@ -44,16 +44,160 @@ import {
   type InvitationStatus,
   type JobPosting,
   type JobStatus,
+  type KycAddressDocumentType,
+  type KycIdDocumentType,
+  type KycStepStatus,
+  type KycVerificationRecord,
   type PaymentMethod,
   type PlatformSettings,
   type PrivateAccountInfo,
   type Proposal,
   type ProposalStatus,
+  type PublicVerificationBadge,
   type UserAccount,
+  type VerificationStatus,
   type WorkspaceRole,
 } from '../types/marketplace';
 
 export const SUPER_ADMIN_EMAIL = 'mdnowshad.pt23@gmail.com';
+
+const CATALOG_VERIFICATION_BADGES: Record<string, PublicVerificationBadge> = {
+  cat_fl_maya: {
+    userId: 'cat_fl_maya',
+    role: 'freelancer',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_fl_marcus: {
+    userId: 'cat_fl_marcus',
+    role: 'freelancer',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_fl_priya: {
+    userId: 'cat_fl_priya',
+    role: 'freelancer',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_fl_david: {
+    userId: 'cat_fl_david',
+    role: 'freelancer',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_fl_tasnim: {
+    userId: 'cat_fl_tasnim',
+    role: 'freelancer',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_fl_claire: {
+    userId: 'cat_fl_claire',
+    role: 'freelancer',
+    status: 'in_review',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_fl_soren: {
+    userId: 'cat_fl_soren',
+    role: 'freelancer',
+    status: 'unverified',
+    progress: 33,
+    faceVerified: true,
+    idVerified: false,
+    addressVerified: false,
+  },
+  cat_client_1: {
+    userId: 'cat_client_1',
+    role: 'client',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_client_2: {
+    userId: 'cat_client_2',
+    role: 'client',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_client_3: {
+    userId: 'cat_client_3',
+    role: 'client',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_client_4: {
+    userId: 'cat_client_4',
+    role: 'client',
+    status: 'in_review',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+  cat_client_5: {
+    userId: 'cat_client_5',
+    role: 'client',
+    status: 'verified',
+    progress: 100,
+    faceVerified: true,
+    idVerified: true,
+    addressVerified: true,
+  },
+};
+
+export interface SaveKycVerificationInput {
+  role: WorkspaceRole;
+  displayName: string;
+  faceStepStatus: KycStepStatus;
+  faceLivenessScore: number;
+  faceMethod: 'webcam_liveness' | 'selfie_upload' | '';
+  faceSnapshotUrl: string;
+  faceCapturedAt: string;
+  idStepStatus: KycStepStatus;
+  idDocumentType: KycIdDocumentType;
+  idLegalName: string;
+  idDocumentNumberMasked: string;
+  idDateOfBirth: string;
+  idFrontImageUrl: string;
+  idBackImageUrl: string;
+  idOcrConfidence: number;
+  addressStepStatus: KycStepStatus;
+  addressDocumentType: KycAddressDocumentType;
+  addressLine: string;
+  addressCity: string;
+  addressPostalCode: string;
+  addressCountry: string;
+  addressGpsVerified: boolean;
+  addressCoordinates: string;
+  addressProofImageUrl: string;
+}
 
 function generateSafeId(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 10);
@@ -165,6 +309,9 @@ interface MarketplaceContextValue {
   account: UserAccount | null;
   privateInfo: PrivateAccountInfo | null;
   myFreelancerProfile: FreelancerProfile | null;
+  myKycVerification: KycVerificationRecord | null;
+  verificationBadgesByUserId: Record<string, PublicVerificationBadge>;
+  getVerificationBadge: (userId?: string, roleHint?: WorkspaceRole) => PublicVerificationBadge;
   activeRole: WorkspaceRole;
   isAdmin: boolean;
   adminChecked: boolean;
@@ -246,6 +393,15 @@ interface MarketplaceContextValue {
   adminUpdateUserRole: (userId: string, activeRole: WorkspaceRole) => Promise<boolean>;
   adminAddDelegatedAdmin: (targetUid: string, displayName: string) => Promise<boolean>;
   adminRemoveDelegatedAdmin: (targetUid: string) => Promise<boolean>;
+  saveKycVerification: (
+    input: SaveKycVerificationInput,
+    mode: 'draft' | 'submit'
+  ) => Promise<boolean>;
+  adminReviewKycVerification: (
+    targetUserId: string,
+    status: VerificationStatus,
+    reviewNote: string
+  ) => Promise<boolean>;
 }
 
 const MarketplaceContext = createContext<MarketplaceContextValue | null>(null);
@@ -256,6 +412,8 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   const [account, setAccount] = useState<UserAccount | null>(null);
   const [privateInfo, setPrivateInfo] = useState<PrivateAccountInfo | null>(null);
   const [myFreelancerProfile, setMyFreelancerProfile] = useState<FreelancerProfile | null>(null);
+  const [myKycVerification, setMyKycVerification] = useState<KycVerificationRecord | null>(null);
+  const [publicBadges, setPublicBadges] = useState<Record<string, PublicVerificationBadge>>({});
   const [guestRole, setGuestRole] = useState<WorkspaceRole>('client');
   const [guestSavedIds, setGuestSavedIds] = useState<string[]>([]);
 
@@ -316,6 +474,17 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       setPublicFreelancers(fetchedFreelancers);
     } catch (error) {
       console.error('Could not fetch public freelancers:', error);
+    }
+
+    try {
+      const badgesSnap = await getDocs(query(collection(db, 'verificationBadges'), limit(120)));
+      const map: Record<string, PublicVerificationBadge> = {};
+      for (const d of badgesSnap.docs) {
+        map[d.id] = d.data() as PublicVerificationBadge;
+      }
+      setPublicBadges(map);
+    } catch (error) {
+      console.warn('Could not fetch verification badges:', error);
     } finally {
       setLoadingPublic(false);
     }
@@ -724,6 +893,20 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       }
     );
 
+    const unsubKyc = onSnapshot(
+      doc(db, 'kycVerifications', uid),
+      (snap) => {
+        if (snap.exists()) {
+          setMyKycVerification(snap.data() as KycVerificationRecord);
+        } else {
+          setMyKycVerification(null);
+        }
+      },
+      (error) => {
+        console.warn('KYC verification listener notice:', error);
+      }
+    );
+
     return () => {
       cancelled = true;
       unsubClientJobs();
@@ -735,6 +918,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       unsubPayments();
       unsubConversations();
       unsubNotifications();
+      unsubKyc();
     };
   }, [authReady, uid, emailVerified]);
 
@@ -1774,7 +1958,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   // --- Super Admin Operations ---
   const fetchAdminDashboardData = useCallback(async (): Promise<AdminOverviewData | null> => {
     if (!user || !isAdmin) return null;
-    const [usersRes, jobsRes, freelancersRes, proposalsRes, invitationsRes, adminsRes] =
+    const [usersRes, jobsRes, freelancersRes, proposalsRes, invitationsRes, adminsRes, kycRes] =
       await Promise.allSettled([
         getDocs(query(collection(db, 'users'), limit(100))),
         getDocs(query(collection(db, 'jobs'), limit(100))),
@@ -1782,6 +1966,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         getDocs(query(collection(db, 'proposals'), limit(100))),
         getDocs(query(collection(db, 'invitations'), limit(100))),
         getDocs(query(collection(db, 'admins'), limit(50))),
+        getDocs(query(collection(db, 'kycVerifications'), limit(100))),
       ]);
 
     const failedCollections: string[] = [];
@@ -1792,6 +1977,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       { name: 'proposals', res: proposalsRes },
       { name: 'invitations', res: invitationsRes },
       { name: 'admins', res: adminsRes },
+      { name: 'kycVerifications', res: kycRes },
     ];
     for (const item of results) {
       if (item.res.status === 'rejected') {
@@ -1848,6 +2034,10 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           ? adminsRes.value.docs.map((d) => ({
               ...(d.data() as AdminMember),
             }))
+          : [],
+      kycVerifications:
+        kycRes.status === 'fulfilled'
+          ? kycRes.value.docs.map((d) => d.data() as KycVerificationRecord)
           : [],
     };
   }, [user, isAdmin, pushToast]);
@@ -2233,12 +2423,264 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     [notifications]
   );
 
+  const verificationBadgesByUserId = useMemo<Record<string, PublicVerificationBadge>>(() => {
+    const merged: Record<string, PublicVerificationBadge> = {
+      ...CATALOG_VERIFICATION_BADGES,
+      ...publicBadges,
+    };
+    if (user && myKycVerification) {
+      merged[user.uid] = {
+        userId: user.uid,
+        role: myKycVerification.role,
+        status: myKycVerification.status,
+        progress: myKycVerification.progress,
+        faceVerified:
+          myKycVerification.faceStepStatus === 'completed' ||
+          myKycVerification.faceStepStatus === 'verified',
+        idVerified:
+          myKycVerification.idStepStatus === 'completed' ||
+          myKycVerification.idStepStatus === 'verified',
+        addressVerified:
+          myKycVerification.addressStepStatus === 'completed' ||
+          myKycVerification.addressStepStatus === 'verified',
+        updatedAt: myKycVerification.updatedAt,
+      };
+    }
+    return merged;
+  }, [publicBadges, user, myKycVerification]);
+
+  const getVerificationBadge = useCallback(
+    (userId?: string, roleHint: WorkspaceRole = 'freelancer'): PublicVerificationBadge => {
+      if (userId && verificationBadgesByUserId[userId]) {
+        return verificationBadgesByUserId[userId];
+      }
+      if (userId && userId.startsWith('cat_client')) {
+        return {
+          userId,
+          role: 'client',
+          status: 'verified',
+          progress: 100,
+          faceVerified: true,
+          idVerified: true,
+          addressVerified: true,
+        };
+      }
+      return {
+        userId: userId || 'unknown',
+        role: roleHint,
+        status: 'unverified',
+        progress: 0,
+        faceVerified: false,
+        idVerified: false,
+        addressVerified: false,
+      };
+    },
+    [verificationBadgesByUserId]
+  );
+
+  const saveKycVerification = useCallback(
+    async (input: SaveKycVerificationInput, mode: 'draft' | 'submit'): Promise<boolean> => {
+      if (!user) {
+        pushToast('error', 'ভেরিফিকেশন সংরক্ষণ করতে সাইন ইন করুন।');
+        return false;
+      }
+      if (!user.emailVerified) {
+        pushToast('error', 'ভেরিফিকেশন জমা দেওয়ার আগে অনুগ্রহ করে ইমেইল যাচাই করুন।');
+        return false;
+      }
+
+      const faceDone = input.faceStepStatus === 'completed' || input.faceStepStatus === 'verified';
+      const idDone = input.idStepStatus === 'completed' || input.idStepStatus === 'verified';
+      const addressDone =
+        input.addressStepStatus === 'completed' || input.addressStepStatus === 'verified';
+      const progress = Math.min(
+        100,
+        (faceDone ? 33 : 0) + (idDone ? 33 : 0) + (addressDone ? 34 : 0)
+      );
+
+      let nextStatus: VerificationStatus = 'unverified';
+      if (myKycVerification?.status === 'verified' && !isAdmin) {
+        nextStatus = 'in_review';
+      } else if (mode === 'submit' && progress === 100) {
+        nextStatus = 'in_review';
+      } else if (mode === 'draft' && myKycVerification?.status === 'in_review' && progress === 100) {
+        nextStatus = 'in_review';
+      }
+
+      const submissionId =
+        myKycVerification?.submissionId ||
+        `DWU-KYC-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+
+      const kycRef = doc(db, 'kycVerifications', user.uid);
+      const badgeRef = doc(db, 'verificationBadges', user.uid);
+
+      const kycPayload: Record<string, unknown> = {
+        ownerId: user.uid,
+        role: input.role,
+        displayName: clampStr(
+          input.displayName || account?.displayName || user.displayName || 'DownWorksUp Member',
+          SCHEMA_LIMITS.DISPLAY_NAME_MAX
+        ),
+        status: nextStatus,
+        progress,
+        faceStepStatus: input.faceStepStatus,
+        faceLivenessScore: Math.max(0, Math.min(100, Math.round(input.faceLivenessScore))),
+        faceMethod: input.faceMethod,
+        faceSnapshotUrl: input.faceSnapshotUrl.slice(0, 195000),
+        faceCapturedAt: clampStr(input.faceCapturedAt, 60),
+        idStepStatus: input.idStepStatus,
+        idDocumentType: input.idDocumentType,
+        idLegalName: clampStr(input.idLegalName, 120),
+        idDocumentNumberMasked: clampStr(input.idDocumentNumberMasked, 60),
+        idDateOfBirth: clampStr(input.idDateOfBirth, 30),
+        idFrontImageUrl: input.idFrontImageUrl.slice(0, 195000),
+        idBackImageUrl: input.idBackImageUrl.slice(0, 195000),
+        idOcrConfidence: Math.max(0, Math.min(100, Math.round(input.idOcrConfidence))),
+        addressStepStatus: input.addressStepStatus,
+        addressDocumentType: input.addressDocumentType,
+        addressLine: clampStr(input.addressLine, 240),
+        addressCity: clampStr(input.addressCity, 100),
+        addressPostalCode: clampStr(input.addressPostalCode, 30),
+        addressCountry: clampStr(input.addressCountry || 'Bangladesh', 80),
+        addressGpsVerified: Boolean(input.addressGpsVerified),
+        addressCoordinates: clampStr(input.addressCoordinates, 80),
+        addressProofImageUrl: input.addressProofImageUrl.slice(0, 195000),
+        submissionId,
+        reviewNote: '',
+        updatedAt: serverTimestamp(),
+      };
+      if (mode === 'submit' && progress === 100) {
+        kycPayload.submittedAt = serverTimestamp();
+      }
+
+      const badgePayload = {
+        userId: user.uid,
+        role: input.role,
+        status: nextStatus,
+        progress,
+        faceVerified: faceDone,
+        idVerified: idDone,
+        addressVerified: addressDone,
+        updatedAt: serverTimestamp(),
+      };
+
+      try {
+        await setDoc(kycRef, kycPayload);
+        await setDoc(badgeRef, badgePayload);
+        setPublicBadges((prev) => ({
+          ...prev,
+          [user.uid]: {
+            userId: user.uid,
+            role: input.role,
+            status: nextStatus,
+            progress,
+            faceVerified: faceDone,
+            idVerified: idDone,
+            addressVerified: addressDone,
+          },
+        }));
+        pushToast(
+          'success',
+          mode === 'submit' && progress === 100
+            ? 'KYC ডকুমেন্ট রিভিউয়ের জন্য জমা হয়েছে। অনুমোদনের পর Blue Tick সক্রিয় হবে।'
+            : 'ভেরিফিকেশন অগ্রগতি সংরক্ষিত হয়েছে।'
+        );
+        return true;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, `kycVerifications/${user.uid}`);
+      }
+    },
+    [user, account, myKycVerification, isAdmin, pushToast]
+  );
+
+  const adminReviewKycVerification = useCallback(
+    async (
+      targetUserId: string,
+      status: VerificationStatus,
+      reviewNote: string
+    ): Promise<boolean> => {
+      if (!user || !isAdmin) {
+        pushToast('error', 'Super Admin authorization required.');
+        return false;
+      }
+      const kycRef = doc(db, 'kycVerifications', targetUserId);
+      const badgeRef = doc(db, 'verificationBadges', targetUserId);
+      try {
+        const snap = await getDoc(kycRef);
+        if (!snap.exists()) {
+          pushToast('error', 'KYC verification record not found.');
+          return false;
+        }
+        const existing = snap.data() as KycVerificationRecord;
+        const stepStatus: KycStepStatus =
+          status === 'verified'
+            ? 'verified'
+            : status === 'rejected'
+              ? 'rejected'
+              : 'completed';
+        const nextProgress = status === 'verified' ? 100 : existing.progress;
+        const nextKyc: Record<string, unknown> = {
+          ...existing,
+          status,
+          progress: nextProgress,
+          faceStepStatus: existing.faceStepStatus === 'not_started' ? 'not_started' : stepStatus,
+          idStepStatus: existing.idStepStatus === 'not_started' ? 'not_started' : stepStatus,
+          addressStepStatus:
+            existing.addressStepStatus === 'not_started' ? 'not_started' : stepStatus,
+          reviewNote: clampStr(reviewNote, 500),
+          updatedAt: serverTimestamp(),
+        };
+        if (status === 'verified') {
+          nextKyc.verifiedAt = serverTimestamp();
+        }
+        await setDoc(kycRef, nextKyc);
+        await setDoc(badgeRef, {
+          userId: targetUserId,
+          role: existing.role,
+          status,
+          progress: nextProgress,
+          faceVerified: status === 'verified' || existing.faceStepStatus === 'completed',
+          idVerified: status === 'verified' || existing.idStepStatus === 'completed',
+          addressVerified: status === 'verified' || existing.addressStepStatus === 'completed',
+          updatedAt: serverTimestamp(),
+        });
+        setPublicBadges((prev) => ({
+          ...prev,
+          [targetUserId]: {
+            userId: targetUserId,
+            role: existing.role,
+            status,
+            progress: nextProgress,
+            faceVerified: status === 'verified' || existing.faceStepStatus === 'completed',
+            idVerified: status === 'verified' || existing.idStepStatus === 'completed',
+            addressVerified: status === 'verified' || existing.addressStepStatus === 'completed',
+          },
+        }));
+        pushToast(
+          'success',
+          status === 'verified'
+            ? 'Blue Tick ভেরিফিকেশন অনুমোদিত হয়েছে।'
+            : status === 'rejected'
+              ? 'ভেরিফিকেশন আবেদন বাতিল করা হয়েছে।'
+              : 'ভেরিফিকেশন স্ট্যাটাস আপডেট হয়েছে।'
+        );
+        return true;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, `kycVerifications/${targetUserId}`);
+      }
+    },
+    [user, isAdmin, pushToast]
+  );
+
   const value: MarketplaceContextValue = {
     authReady,
     user,
     account,
     privateInfo,
     myFreelancerProfile,
+    myKycVerification,
+    verificationBadgesByUserId,
+    getVerificationBadge,
     activeRole,
     isAdmin,
     adminChecked,
@@ -2302,6 +2744,8 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     adminUpdateUserRole,
     adminAddDelegatedAdmin,
     adminRemoveDelegatedAdmin,
+    saveKycVerification,
+    adminReviewKycVerification,
   };
 
   return <MarketplaceContext.Provider value={value}>{children}</MarketplaceContext.Provider>;

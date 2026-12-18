@@ -34,6 +34,7 @@ import {
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ImageWithFallback } from '../components/ImageWithFallback';
+import { VerificationBadge } from '../components/VerificationBadge';
 import {
   COLOR_SWATCH_GRID,
   DISCOVERY_CATEGORIES,
@@ -209,6 +210,7 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
     myClientJobs,
     user,
     activeRole,
+    getVerificationBadge,
     sendInvitation,
     pushToast,
   } = useMarketplace();
@@ -1891,6 +1893,10 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
                                   >
                                     {fl.displayName}
                                   </button>
+                                  <VerificationBadge
+                                    badge={getVerificationBadge(raw.ownerId || raw.id, 'freelancer')}
+                                    variant="icon"
+                                  />
                                   {meta.isPro && (
                                     <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gradient-to-r from-[#004432] to-[#006A4E] border border-[#C69C4B]/70 text-[#F4E6C1] text-[10px] font-extrabold tracking-wider">
                                       PRO

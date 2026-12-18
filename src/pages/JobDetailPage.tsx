@@ -9,6 +9,7 @@ import {
   getClientPresence,
   usePresenceMinuteTick,
 } from '../data/presenceTracker';
+import { VerificationBadge } from '../components/VerificationBadge';
 import { SCHEMA_LIMITS, type AppRoute } from '../types/marketplace';
 
 interface JobDetailPageProps {
@@ -24,6 +25,7 @@ export function JobDetailPage({ jobId, onNavigate }: JobDetailPageProps) {
     myClientJobs,
     savedJobIds,
     mySubmittedProposals,
+    getVerificationBadge,
     signInWithGoogle,
     toggleSaveJob,
     submitProposal,
@@ -374,7 +376,14 @@ export function JobDetailPage({ jobId, onNavigate }: JobDetailPageProps) {
                 <h3 className="font-display text-sm font-semibold text-[#0A0C0B]">
                   {t('ক্লায়েন্ট সম্পর্কে', 'About the client')}
                 </h3>
-                <p className="text-sm font-medium text-[#0A0C0B]">{job.clientName}</p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-sm font-bold text-[#0A0C0B]">{job.clientName}</p>
+                  <VerificationBadge
+                    badge={getVerificationBadge(job.clientId, 'client')}
+                    variant="icon"
+                  />
+                  <VerificationBadge badge={getVerificationBadge(job.clientId, 'client')} />
+                </div>
                 {(() => {
                   const clientPresence = getClientPresence(
                     job.clientId,

@@ -23,7 +23,72 @@ export type AppRoute =
   | 'onboarding'
   | 'billing'
   | 'client-info'
-  | 'super-admin';
+  | 'super-admin'
+  | 'contact';
+
+export type VerificationStatus = 'unverified' | 'in_review' | 'verified' | 'rejected';
+export type KycStepStatus = 'not_started' | 'completed' | 'verified' | 'rejected';
+export type KycIdDocumentType =
+  | 'smart_nid'
+  | 'nid'
+  | 'passport'
+  | 'driving_license'
+  | 'trade_license';
+export type KycAddressDocumentType =
+  | 'utility_bill'
+  | 'bank_statement'
+  | 'rental_deed'
+  | 'trade_license';
+
+export interface KycVerificationRecord {
+  ownerId: string;
+  role: WorkspaceRole;
+  displayName: string;
+  status: VerificationStatus;
+  progress: number; // 0 to 100
+  // Step 1: 2026–2027 Biometric Face Detection & Liveness
+  faceStepStatus: KycStepStatus;
+  faceLivenessScore: number; // 0 to 100
+  faceMethod: 'webcam_liveness' | 'selfie_upload' | '';
+  faceSnapshotUrl: string;
+  faceCapturedAt: string;
+  // Step 2: Government ID Card Verification
+  idStepStatus: KycStepStatus;
+  idDocumentType: KycIdDocumentType;
+  idLegalName: string;
+  idDocumentNumberMasked: string;
+  idDateOfBirth: string;
+  idFrontImageUrl: string;
+  idBackImageUrl: string;
+  idOcrConfidence: number; // 0 to 100
+  // Step 3: Address Verification
+  addressStepStatus: KycStepStatus;
+  addressDocumentType: KycAddressDocumentType;
+  addressLine: string;
+  addressCity: string;
+  addressPostalCode: string;
+  addressCountry: string;
+  addressGpsVerified: boolean;
+  addressCoordinates: string;
+  addressProofImageUrl: string;
+  // Audit / Review
+  submissionId: string;
+  reviewNote: string;
+  submittedAt?: Timestamp;
+  verifiedAt?: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface PublicVerificationBadge {
+  userId: string;
+  role: WorkspaceRole;
+  status: VerificationStatus;
+  progress: number;
+  faceVerified: boolean;
+  idVerified: boolean;
+  addressVerified: boolean;
+  updatedAt?: Timestamp;
+}
 
 export const SCHEMA_LIMITS = {
   DISPLAY_NAME_MAX: 120,
@@ -281,4 +346,5 @@ export interface AdminOverviewData {
   proposals: Proposal[];
   invitations: Invitation[];
   admins: AdminMember[];
+  kycVerifications: KycVerificationRecord[];
 }

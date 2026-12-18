@@ -1,12 +1,13 @@
 import type { ExperienceLevel } from '../types/marketplace';
-import catWebDevImg from '../assets/images/cat_web_dev_1797612979976.jpg';
-import catDesignCreativeImg from '../assets/images/cat_design_creative_1797612981789.jpg';
-import catDataAnalyticsImg from '../assets/images/cat_data_analytics_1797612981899.jpg';
-import catProductOpsImg from '../assets/images/cat_product_ops_1797612983592.jpg';
 import catMarketingStrategyImg from '../assets/images/cat_marketing_strategy_1797612986121.jpg';
-import catWritingDocsImg from '../assets/images/cat_writing_docs_1797612984660.jpg';
 import portfolioFintechImg from '../assets/images/portfolio_fintech_preview_1797471152187.jpg';
 import heroStudioImg from '../assets/images/hero_talent_studio_1797471150214.jpg';
+
+const catWebDevImg = './assets/aistudio/image_6c293a9f.png';
+const catDesignCreativeImg = './assets/aistudio/image_7f2e56de.png';
+const catDataAnalyticsImg = './assets/aistudio/image_c9508202.png';
+const catProductOpsImg = './assets/aistudio/image_5c141adb.png';
+const catWritingDocsImg = './assets/aistudio/image_204ff044.png';
 import avatarMayaImg from '../assets/images/avatar_freelancer_maya_1797471149305.jpg';
 import avatarMarcusImg from '../assets/images/avatar_freelancer_marcus_1797471149737.jpg';
 import avatarPriyaImg from '../assets/images/avatar_freelancer_priya_1797471149654.jpg';

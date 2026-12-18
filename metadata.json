@@ -1,7 +1,7 @@
 {
   "name": "Workbridge",
   "description": "Freelance talent marketplace for hiring independent specialists, managing jobs and proposals, and building freelancer profiles.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["camera", "geolocation"],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]

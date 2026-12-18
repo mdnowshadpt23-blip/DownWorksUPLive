@@ -36,6 +36,8 @@ import {
   WindowsTimeTrackerStudio,
   WorkDiaryPanel,
 } from '../components/WorkDiaryAndSummary';
+import { IdentityVerificationCenter } from '../components/IdentityVerificationCenter';
+import { VerificationBadge, VerifiedBlueTick } from '../components/VerificationBadge';
 import type { AppRoute, ProposalStatus } from '../types/marketplace';
 
 interface FreelancerDashboardPageProps {
@@ -50,7 +52,8 @@ type DashboardSection =
   | 'reports'
   | 'work-diary'
   | 'time-tracker'
-  | 'weekly-summary';
+  | 'weekly-summary'
+  | 'verification';
 type ContractTab = 'all' | 'active-milestones' | 'awaiting' | 'payment-requests';
 type ReportTab = 'in-progress' | 'in-review' | 'pending' | 'available';
 
@@ -62,6 +65,7 @@ function normalizeSection(raw?: string): DashboardSection {
     raw === 'work-diary' ||
     raw === 'time-tracker' ||
     raw === 'weekly-summary' ||
+    raw === 'verification' ||
     raw === 'jobs'
   ) {
     return raw;
@@ -78,6 +82,7 @@ export function FreelancerDashboardPage({
     account,
     isAdmin,
     myFreelancerProfile,
+    myKycVerification,
     allJobs,
     savedJobIds,
     mySubmittedProposals,
@@ -308,12 +313,22 @@ export function FreelancerDashboardPage({
               <p className="text-xs text-[#2E3531]">
                 {t('ফ্রিল্যান্সার ওয়ার্কস্পেস', 'Freelancer Workspace')}
               </p>
-              <h2 className="font-display text-lg font-bold text-[#0A0C0B] mt-0.5 truncate">
-                {myFreelancerProfile?.displayName ||
-                  account?.displayName ||
-                  t('স্বাধীন বিশেষজ্ঞ', 'Independent Specialist')}
-              </h2>
-              <p className="text-xs text-[#4A524D] mt-1 line-clamp-2">
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <h2 className="font-display text-lg font-bold text-[#0A0C0B] truncate">
+                  {myFreelancerProfile?.displayName ||
+                    account?.displayName ||
+                    t('স্বাধীন বিশেষজ্ঞ', 'Independent Specialist')}
+                </h2>
+                {myKycVerification?.status === 'verified' && <VerifiedBlueTick size="sm" />}
+              </div>
+              <div className="mt-2">
+                <VerificationBadge
+                  status={myKycVerification?.status || 'unverified'}
+                  progress={myKycVerification?.progress || 0}
+                  showProgress
+                />
+              </div>
+              <p className="text-xs text-[#4A524D] mt-2 line-clamp-2">
                 {myFreelancerProfile
                   ? myFreelancerProfile.title
                   : t(
@@ -323,6 +338,27 @@ export function FreelancerDashboardPage({
               </p>
 
               <nav className="mt-5 pt-4 border-t border-[#E8EEEA] space-y-1 text-sm">
+                <button
+                  type="button"
+                  onClick={() => switchSection('verification')}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md font-medium cursor-pointer ${
+                    section === 'verification'
+                      ? 'bg-[#E8F5FE] text-[#0369A1] font-semibold'
+                      : 'text-[#141816] hover:bg-[#F6F7F5]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2.5 truncate">
+                    <Shield className="w-4 h-4 shrink-0 text-[#1D9BF0]" />
+                    <span className="truncate">
+                      {t('ভেরিফিকেশন (Blue Tick)', 'Verification (Blue Tick)')}
+                    </span>
+                  </span>
+                  <span className="text-[11px] font-bold text-[#0369A1] tabular-nums shrink-0">
+                    {myKycVerification?.status === 'verified'
+                      ? '✓'
+                      : `${myKycVerification?.progress ?? 0}%`}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => switchSection('jobs')}
@@ -514,6 +550,20 @@ export function FreelancerDashboardPage({
 
           {/* MAIN WORKSPACE CONTENT */}
           <main className="lg:col-span-9 space-y-6">
+            {section === 'verification' && (
+              <div className="space-y-4">
+                <div>
+                  <p className="text-xs text-[#4A524D]">
+                    {t('ফ্রিল্যান্সার প্রোফাইল / পরিচয় ভেরিফিকেশন', 'Freelancer Profile / Identity Verification')}
+                  </p>
+                  <h1 className="font-display text-2xl font-bold text-[#0A0C0B] mt-0.5">
+                    {t('প্রোফাইল ভেরিফিকেশন ও Blue Tick সেন্টার', 'Profile Verification & Blue Tick Center')}
+                  </h1>
+                </div>
+                <IdentityVerificationCenter role="freelancer" />
+              </div>
+            )}
+
             {/* ================================================================= */}
             {/* TAB A: MY STATS (Reference Images 3, 4, 5)                         */}
             {/* ================================================================= */}
