@@ -16,6 +16,14 @@ import {
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ImageWithFallback } from '../components/ImageWithFallback';
+import {
+  formatAccountLiveDate,
+  formatOnlineForDuration,
+  formatRelativeDuration,
+  getClientPresence,
+  getFreelancerPresence,
+  usePresenceMinuteTick,
+} from '../data/presenceTracker';
 import type { AppRoute, ChatMessage } from '../types/marketplace';
 
 interface MessagesPageProps {
@@ -53,6 +61,7 @@ export function MessagesPage({ initialConversationId, onNavigate }: MessagesPage
   const {
     user,
     activeRole,
+    allFreelancers,
     conversations,
     unreadMessagesCount,
     signInWithGoogle,
@@ -61,7 +70,8 @@ export function MessagesPage({ initialConversationId, onNavigate }: MessagesPage
     saveConversationNote,
     subscribeConversationMessages,
   } = useMarketplace();
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const presenceTick = usePresenceMinuteTick();
 
   const [selectedId, setSelectedId] = useState<string>(initialConversationId || '');
   const [listSearch, setListSearch] = useState('');
@@ -169,6 +179,24 @@ export function MessagesPage({ initialConversationId, onNavigate }: MessagesPage
       avatar: activeConversation.participantAvatars[otherId] || '',
     };
   }, [user, activeConversation]);
+
+  const otherPresence = useMemo(() => {
+    if (!otherParticipant) return null;
+    const normalizedId = otherParticipant.id.replace(/^catalog_/, '');
+    const matchedFl = allFreelancers.find(
+      (f) => f.id === normalizedId || f.ownerId === otherParticipant.id
+    );
+    if (matchedFl) {
+      return getFreelancerPresence(matchedFl, user?.uid, presenceTick);
+    }
+    return getClientPresence(
+      otherParticipant.id,
+      otherParticipant.name,
+      'Bangladesh',
+      user?.uid,
+      presenceTick
+    );
+  }, [otherParticipant, allFreelancers, user?.uid, presenceTick]);
 
   const threadSearchMatches = useMemo(() => {
     const q = threadSearch.trim().toLowerCase();
@@ -412,19 +440,57 @@ export function MessagesPage({ initialConversationId, onNavigate }: MessagesPage
                 {/* Thread Header */}
                 <div className="px-5 py-4 border-b border-[#D8DFDA] flex items-center justify-between gap-3">
                   <div className="min-w-0 flex items-center gap-3">
-                    <ImageWithFallback
-                      src={otherParticipant.avatar}
-                      alt={otherParticipant.name}
-                      fallbackLabel={otherParticipant.name}
-                      className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D8DFDA]"
-                    />
+                    <div className="relative shrink-0">
+                      <ImageWithFallback
+                        src={otherParticipant.avatar}
+                        alt={otherParticipant.name}
+                        fallbackLabel={otherParticipant.name}
+                        className="w-10 h-10 rounded-full object-cover shrink-0 border border-[#D8DFDA]"
+                      />
+                      {otherPresence && (
+                        <span
+                          className={`absolute bottom-0 right-0 w-3 h-3 rounded-full ring-2 ring-white dark:ring-[#0D211A] ${
+                            otherPresence.isOnline ? 'bg-emerald-500' : 'bg-slate-400'
+                          }`}
+                        />
+                      )}
+                    </div>
                     <div className="min-w-0">
-                      <h2 className="font-display text-base font-bold text-[#0A0C0B] truncate">
-                        {otherParticipant.name}
-                      </h2>
-                      <p className="text-xs text-[#4A524D] truncate flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-display text-base font-bold text-[#0A0C0B] truncate">
+                          {otherParticipant.name}
+                        </h2>
+                        {otherPresence && (
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                              otherPresence.isOnline
+                                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-[#00503A] dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/60'
+                                : 'bg-[#F3F5F4] dark:bg-[#132920] text-[#4A524D] dark:text-[#A9C2B6] border border-[#D8DFDA] dark:border-[#1E4435]'
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                otherPresence.isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                              }`}
+                            />
+                            {otherPresence.isOnline
+                              ? `${t('এখন অনলাইন', 'Online now')} · ${formatOnlineForDuration(otherPresence.onlineDurationMinutes, lang)}`
+                              : t(
+                                  `${formatRelativeDuration(otherPresence.offlineMinutesAgo, 'bn')} অফলাইনে গেছেন · সর্বশেষ অনলাইন ${formatRelativeDuration(otherPresence.offlineMinutesAgo, 'bn')}`,
+                                  `Offline ${formatRelativeDuration(otherPresence.offlineMinutesAgo, 'en')} · Last online ${formatRelativeDuration(otherPresence.offlineMinutesAgo, 'en')}`
+                                )}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#4A524D] truncate flex items-center gap-1.5 mt-0.5">
                         <Briefcase className="w-3.5 h-3.5 text-[#006A4E] shrink-0" />
                         <span className="truncate">{activeConversation.jobTitle}</span>
+                        {otherPresence && (
+                          <span className="hidden sm:inline text-[11px] text-[#6B5016] dark:text-[#E5C784] shrink-0">
+                            · {t('লাইভ:', 'Live:')}{' '}
+                            {formatAccountLiveDate(otherPresence.accountLiveIso, lang)}
+                          </span>
+                        )}
                       </p>
                     </div>
                   </div>

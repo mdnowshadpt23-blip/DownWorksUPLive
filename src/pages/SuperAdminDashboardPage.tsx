@@ -101,6 +101,9 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
   const [allowJobPostings, setAllowJobPostings] = useState(platformSettings.allowJobPostings);
   const [bannerText, setBannerText] = useState(platformSettings.maintenanceBanner);
   const [bannerTone, setBannerTone] = useState<AnnouncementTone>(platformSettings.announcementTone);
+  const [supportLabel, setSupportLabel] = useState(platformSettings.supportContactLabel);
+  const [supportNumber, setSupportNumber] = useState(platformSettings.supportContactNumber);
+  const [supportNote, setSupportNote] = useState(platformSettings.supportContactNote);
   const [savingSettings, setSavingSettings] = useState(false);
 
   // Delegated admin form
@@ -118,6 +121,9 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
     setAllowJobPostings(platformSettings.allowJobPostings);
     setBannerText(platformSettings.maintenanceBanner);
     setBannerTone(platformSettings.announcementTone);
+    setSupportLabel(platformSettings.supportContactLabel);
+    setSupportNumber(platformSettings.supportContactNumber);
+    setSupportNote(platformSettings.supportContactNote);
   }, [platformSettings]);
 
   const loadData = useCallback(async () => {
@@ -179,6 +185,9 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
         allowJobPostings,
         maintenanceBanner: bannerText,
         announcementTone: bannerTone,
+        supportContactLabel: supportLabel,
+        supportContactNumber: supportNumber,
+        supportContactNote: supportNote,
       });
     } finally {
       setSavingSettings(false);
@@ -934,6 +943,68 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
                           {t('ব্যানার টেক্সট মুছুন', 'Clear banner text')}
                         </button>
                       )}
+                    </div>
+                  </div>
+
+                  {/* Client-Only Contact Us / Support Number Configuration */}
+                  <div className="space-y-4 pt-4 border-t border-[#E8EEEA]">
+                    <div>
+                      <h2 className="font-display text-base font-bold text-[#0A0C0B]">
+                        {t(
+                          'ক্লায়েন্ট কন্টাক্ট আস / হোয়াটসঅ্যাপ সাপোর্ট নম্বর',
+                          'Client Contact Us / WhatsApp Support Number'
+                        )}
+                      </h2>
+                      <p className="text-xs text-[#2E3531] mt-0.5">
+                        {t(
+                          'উপরের হেডারে থাকা "কন্টাক্ট আস" বাটনটি শুধুমাত্র ক্লায়েন্ট প্রোফাইলে দৃশ্যমান (ফ্রিল্যান্সাররা দেখতে পারবে না)। এখান থেকে নম্বর ও লেখা পরিবর্তন করুন।',
+                          'The header "Contact Us" button is visible exclusively to Client profiles (hidden from Freelancers). Set the label, WhatsApp/phone number, and helper note here.'
+                        )}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-[#0A0C0B] mb-1.5">
+                          {t('লেবেল (যেমন: হোয়াটসঅ্যাপ নম্বর)', 'Contact Label (e.g. WhatsApp Number)')}
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={80}
+                          value={supportLabel}
+                          onChange={(e) => setSupportLabel(e.target.value)}
+                          placeholder={t('হোয়াটসঅ্যাপ / সাপোর্ট নম্বর', 'WhatsApp / Support Number')}
+                          className="w-full px-3.5 py-2.5 text-sm border border-[#D8DFDA] rounded-lg focus:outline-none focus:border-[#006A4E]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-[#0A0C0B] mb-1.5">
+                          {t('যোগাযোগের নম্বর (হোয়াটসঅ্যাপ / ফোন)', 'Contact Number (WhatsApp / Phone)')}
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={60}
+                          value={supportNumber}
+                          onChange={(e) => setSupportNumber(e.target.value)}
+                          placeholder="+880 17XX-XXXXXX"
+                          className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums border border-[#D8DFDA] rounded-lg focus:outline-none focus:border-[#006A4E]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-[#0A0C0B] mb-1.5">
+                        {t('কন্টাক্ট আস বার্তা (ঐচ্ছিক)', 'Support Message (optional)')}
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={240}
+                        value={supportNote}
+                        onChange={(e) => setSupportNote(e.target.value)}
+                        placeholder={t(
+                          'যেকোনো সমস্যা বা প্রজেক্ট সহায়তার জন্য আমাদের সাথে সরাসরি যোগাযোগ করুন।',
+                          'Contact us directly if you experience any issue or need assistance.'
+                        )}
+                        className="w-full px-3.5 py-2.5 text-sm border border-[#D8DFDA] rounded-lg focus:outline-none focus:border-[#006A4E]"
+                      />
                     </div>
                   </div>
 

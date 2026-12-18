@@ -15,6 +15,13 @@ import {
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ImageWithFallback } from '../components/ImageWithFallback';
+import {
+  formatAccountLiveDate,
+  formatOnlineForDuration,
+  formatRelativeDuration,
+  getFreelancerPresence,
+  usePresenceMinuteTick,
+} from '../data/presenceTracker';
 import type { AppRoute } from '../types/marketplace';
 
 interface FreelancerProfilePageProps {
@@ -68,6 +75,7 @@ export function FreelancerProfilePage({
   const [publicPreview, setPublicPreview] = useState(false);
   const [overviewExpanded, setOverviewExpanded] = useState(false);
   const [selectedViewMode, setSelectedViewMode] = useState<'all' | 'specialty'>('all');
+  const presenceTick = usePresenceMinuteTick();
 
   const sortedWorkHistory = useMemo(() => {
     const items = [...(profile?.workHistory || [])];
@@ -115,6 +123,7 @@ export function FreelancerProfilePage({
     hour: 'numeric',
     minute: '2-digit',
   });
+  const presence = getFreelancerPresence(rawProfile ?? profile, user?.uid, presenceTick);
 
   const handleCopyProfileLink = async () => {
     const shareUrl = `${window.location.origin}/#/freelancer/${profile.id}`;
@@ -230,6 +239,16 @@ export function FreelancerProfilePage({
                   fallbackLabel={profile.displayName}
                   className="w-20 h-20 rounded-full object-cover object-top border border-[#D8DFDA]"
                 />
+                <span
+                  title={
+                    presence.isOnline
+                      ? t('এখন অনলাইন', 'Online now')
+                      : t('অফলাইন', 'Offline')
+                  }
+                  className={`absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full ring-2 ring-white dark:ring-[#0D211A] ${
+                    presence.isOnline ? 'bg-emerald-500' : 'bg-slate-400'
+                  }`}
+                />
                 {showOwnerControls && (
                   <button
                     type="button"
@@ -261,6 +280,31 @@ export function FreelancerProfilePage({
                     {localTimeStr} {t('স্থানীয় সময়', 'local time')}
                   </span>
                 </p>
+
+                {/* Live Online / Offline / Account-Live Status */}
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {presence.isOnline ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/60 text-[#00503A] dark:text-emerald-300 font-semibold">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      {t('এখন অনলাইন', 'Online now')} ·{' '}
+                      {formatOnlineForDuration(presence.onlineDurationMinutes, lang)}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F5F4] dark:bg-[#132920] border border-[#D8DFDA] dark:border-[#1E4435] text-[#4A524D] dark:text-[#A9C2B6] font-medium">
+                      <span className="w-2 h-2 rounded-full bg-slate-400" />
+                      {t(
+                        `${formatRelativeDuration(presence.offlineMinutesAgo, 'bn')} অফলাইনে গেছেন · সর্বশেষ অনলাইন ${formatRelativeDuration(presence.offlineMinutesAgo, 'bn')}`,
+                        `Went offline ${formatRelativeDuration(presence.offlineMinutesAgo, 'en')} · Last online ${formatRelativeDuration(presence.offlineMinutesAgo, 'en')}`
+                      )}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF6EC] dark:bg-[#10261E] border border-[#E5D7B2] dark:border-[#244D3D] text-[#6B5016] dark:text-[#E5C784] font-medium">
+                    {t('অ্যাকাউন্ট লাইভ:', 'Account live:')}{' '}
+                    <span className="font-mono tabular-nums">
+                      {formatAccountLiveDate(presence.accountLiveIso, lang)}
+                    </span>
+                  </span>
+                </div>
 
                 {/* 99% Job Success Progress Bar + TOP RATED PLUS Badge (Image 2) */}
                 <div className="flex flex-wrap items-center gap-5 pt-1">

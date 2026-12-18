@@ -186,13 +186,16 @@ service cloud.firestore {
 
     function isValidPlatformSettings(data) {
       return data.keys().hasAll(['platformFeePercent', 'byoFeePercent', 'allowNewSignups', 'allowJobPostings', 'maintenanceBanner', 'announcementTone', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['platformFeePercent', 'byoFeePercent', 'allowNewSignups', 'allowJobPostings', 'maintenanceBanner', 'announcementTone', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['platformFeePercent', 'byoFeePercent', 'allowNewSignups', 'allowJobPostings', 'maintenanceBanner', 'announcementTone', 'supportContactLabel', 'supportContactNumber', 'supportContactNote', 'updatedBy', 'updatedAt'])
         && data.platformFeePercent is number && data.platformFeePercent >= 0 && data.platformFeePercent <= 50
         && data.byoFeePercent is number && data.byoFeePercent >= 0 && data.byoFeePercent <= 25
         && data.allowNewSignups is bool
         && data.allowJobPostings is bool
         && data.maintenanceBanner is string && data.maintenanceBanner.size() <= 240
         && data.announcementTone in ['info', 'warning']
+        && (!('supportContactLabel' in data) || (data.supportContactLabel is string && data.supportContactLabel.size() <= 80))
+        && (!('supportContactNumber' in data) || (data.supportContactNumber is string && data.supportContactNumber.size() <= 60))
+        && (!('supportContactNote' in data) || (data.supportContactNote is string && data.supportContactNote.size() <= 240))
         && isValidId(data.updatedBy)
         && data.updatedBy == request.auth.uid
         && data.updatedAt is timestamp;
@@ -282,6 +285,7 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'platformFeePercent', 'byoFeePercent', 'allowNewSignups',
           'allowJobPostings', 'maintenanceBanner', 'announcementTone',
+          'supportContactLabel', 'supportContactNumber', 'supportContactNote',
           'updatedBy', 'updatedAt'
         ]);
       allow delete: if false;

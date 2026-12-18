@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { ArrowLeft, Bookmark, CheckCircle2, MapPin, Send } from 'lucide-react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  formatAccountLiveDate,
+  formatOnlineForDuration,
+  formatRelativeDuration,
+  getClientPresence,
+  usePresenceMinuteTick,
+} from '../data/presenceTracker';
 import { SCHEMA_LIMITS, type AppRoute } from '../types/marketplace';
 
 interface JobDetailPageProps {
@@ -22,6 +29,7 @@ export function JobDetailPage({ jobId, onNavigate }: JobDetailPageProps) {
     submitProposal,
   } = useMarketplace();
   const {
+    lang,
     t,
     formatTaka,
     formatBudgetRange,
@@ -31,6 +39,7 @@ export function JobDetailPage({ jobId, onNavigate }: JobDetailPageProps) {
     translateDuration,
     localizeJob,
   } = useLanguage();
+  const presenceTick = usePresenceMinuteTick();
 
   const rawJob = allJobs.find((j) => j.id === jobId) || myClientJobs.find((j) => j.id === jobId);
   const job = rawJob ? localizeJob(rawJob) : undefined;
@@ -362,6 +371,42 @@ export function JobDetailPage({ jobId, onNavigate }: JobDetailPageProps) {
                   {t('ক্লায়েন্ট সম্পর্কে', 'About the client')}
                 </h3>
                 <p className="text-sm font-medium text-[#0A0C0B]">{job.clientName}</p>
+                {(() => {
+                  const clientPresence = getClientPresence(
+                    job.clientId,
+                    job.clientName,
+                    job.clientLocation,
+                    user?.uid,
+                    presenceTick
+                  );
+                  return (
+                    <div className="space-y-1.5 text-xs">
+                      {clientPresence.isOnline ? (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/60 text-[#00503A] dark:text-emerald-300 font-semibold">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                          {t('ক্লায়েন্ট এখন অনলাইন', 'Client online now')} ·{' '}
+                          {formatOnlineForDuration(clientPresence.onlineDurationMinutes, lang)}
+                        </div>
+                      ) : (
+                        <div className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F3F5F4] dark:bg-[#132920] border border-[#D8DFDA] dark:border-[#1E4435] text-[#4A524D] dark:text-[#A9C2B6]">
+                          <span className="w-2 h-2 rounded-full bg-slate-400 shrink-0" />
+                          <span>
+                            {t(
+                              `${formatRelativeDuration(clientPresence.offlineMinutesAgo, 'bn')} অফলাইনে গেছেন · সর্বশেষ অনলাইন ${formatRelativeDuration(clientPresence.offlineMinutesAgo, 'bn')}`,
+                              `Went offline ${formatRelativeDuration(clientPresence.offlineMinutesAgo, 'en')} · Last online ${formatRelativeDuration(clientPresence.offlineMinutesAgo, 'en')}`
+                            )}
+                          </span>
+                        </div>
+                      )}
+                      <p className="text-[11px] text-[#6B5016] dark:text-[#E5C784] font-medium">
+                        {t('অ্যাকাউন্ট লাইভ:', 'Account live:')}{' '}
+                        <span className="font-mono tabular-nums">
+                          {formatAccountLiveDate(clientPresence.accountLiveIso, lang)}
+                        </span>
+                      </p>
+                    </div>
+                  );
+                })()}
                 <div className="space-y-2 text-xs text-[#262B28]">
                   <p className="inline-flex items-center gap-1.5 text-[#0A0C0B] font-medium">
                     <CheckCircle2 className="w-4 h-4 text-[#006A4E]" />

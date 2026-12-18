@@ -243,6 +243,9 @@ export interface PlatformSettings {
   allowJobPostings: boolean;
   maintenanceBanner: string;
   announcementTone: AnnouncementTone;
+  supportContactLabel: string;
+  supportContactNumber: string;
+  supportContactNote: string;
   updatedBy?: string;
   updatedAt?: Timestamp;
 }
@@ -254,6 +257,9 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   allowJobPostings: true,
   maintenanceBanner: '',
   announcementTone: 'info',
+  supportContactLabel: 'হোয়াটসঅ্যাপ / সাপোর্ট নম্বর',
+  supportContactNumber: '+880 1700-000000',
+  supportContactNote: 'যেকোনো সমস্যা বা প্রজেক্ট সহায়তার জন্য আমাদের সাথে সরাসরি যোগাযোগ করুন।',
 };
 
 export interface AdminMember {

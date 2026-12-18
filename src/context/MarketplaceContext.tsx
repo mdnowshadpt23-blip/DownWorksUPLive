@@ -145,6 +145,9 @@ export interface SavePlatformSettingsInput {
   allowJobPostings: boolean;
   maintenanceBanner: string;
   announcementTone: AnnouncementTone;
+  supportContactLabel: string;
+  supportContactNumber: string;
+  supportContactNote: string;
 }
 
 export interface StartConversationInput {
@@ -343,6 +346,18 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           maintenanceBanner:
             typeof raw.maintenanceBanner === 'string' ? raw.maintenanceBanner : '',
           announcementTone: raw.announcementTone === 'warning' ? 'warning' : 'info',
+          supportContactLabel:
+            typeof raw.supportContactLabel === 'string' && raw.supportContactLabel.trim()
+              ? raw.supportContactLabel
+              : DEFAULT_PLATFORM_SETTINGS.supportContactLabel,
+          supportContactNumber:
+            typeof raw.supportContactNumber === 'string' && raw.supportContactNumber.trim()
+              ? raw.supportContactNumber
+              : DEFAULT_PLATFORM_SETTINGS.supportContactNumber,
+          supportContactNote:
+            typeof raw.supportContactNote === 'string' && raw.supportContactNote.trim()
+              ? raw.supportContactNote
+              : DEFAULT_PLATFORM_SETTINGS.supportContactNote,
           updatedBy: raw.updatedBy,
           updatedAt: raw.updatedAt,
         });
@@ -1818,6 +1833,13 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       const maintenanceBanner = clampStr(input.maintenanceBanner, 240);
       const announcementTone: AnnouncementTone =
         input.announcementTone === 'warning' ? 'warning' : 'info';
+      const supportContactLabel =
+        clampStr(input.supportContactLabel || '', 80) ||
+        DEFAULT_PLATFORM_SETTINGS.supportContactLabel;
+      const supportContactNumber = clampStr(input.supportContactNumber || '', 60);
+      const supportContactNote =
+        clampStr(input.supportContactNote || '', 240) ||
+        DEFAULT_PLATFORM_SETTINGS.supportContactNote;
 
       const ref = doc(db, 'platformSettings', 'global');
       const path = 'platformSettings/global';
@@ -1828,6 +1850,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         allowJobPostings: Boolean(input.allowJobPostings),
         maintenanceBanner,
         announcementTone,
+        supportContactLabel,
+        supportContactNumber,
+        supportContactNote,
         updatedBy: user.uid,
         updatedAt: serverTimestamp(),
       };
@@ -1845,6 +1870,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           allowJobPostings: Boolean(input.allowJobPostings),
           maintenanceBanner,
           announcementTone,
+          supportContactLabel,
+          supportContactNumber,
+          supportContactNote,
           updatedBy: user.uid,
         });
         pushToast('success', 'Global platform settings saved and applied live.');

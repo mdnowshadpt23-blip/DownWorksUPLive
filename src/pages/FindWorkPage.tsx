@@ -27,6 +27,11 @@ import type { Timestamp } from 'firebase/firestore';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { CATEGORIES } from '../data/catalog';
+import {
+  formatRelativeDuration,
+  getClientPresence,
+  usePresenceMinuteTick,
+} from '../data/presenceTracker';
 import type {
   AppRoute,
   BudgetType,
@@ -199,6 +204,7 @@ export function FindWorkPage({
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
   const [searchPage, setSearchPage] = useState(1);
   const [savedPage, setSavedPage] = useState(1);
+  const presenceTick = usePresenceMinuteTick();
 
   // Sync sub-route changes from TopNav dropdown or URL hash
   useEffect(() => {
@@ -717,6 +723,30 @@ export function FindWorkPage({
             <MapPin className="w-3.5 h-3.5 text-[#D92338]" />
             {job.clientLocation}
           </span>
+
+          {(() => {
+            const clientPresence = getClientPresence(
+              job.clientId,
+              job.clientName,
+              job.clientLocation,
+              user?.uid,
+              presenceTick
+            );
+            return clientPresence.isOnline ? (
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/60 text-[#00503A] dark:text-emerald-300 font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {t('ক্লায়েন্ট অনলাইন', 'Client online')}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#F3F5F4] dark:bg-[#132920] border border-[#D8DFDA] dark:border-[#1E4435] text-[#4A524D] dark:text-[#A9C2B6]">
+                <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                {t(
+                  `ক্লায়েন্ট ${formatRelativeDuration(clientPresence.offlineMinutesAgo, 'bn')} অফলাইনে গেছেন`,
+                  `Client offline ${formatRelativeDuration(clientPresence.offlineMinutesAgo, 'en')}`
+                )}
+              </span>
+            );
+          })()}
         </div>
       </article>
     );
@@ -1413,6 +1443,30 @@ export function FindWorkPage({
                             <MapPin className="w-3.5 h-3.5 text-[#D92338]" />
                             {job.clientLocation}
                           </span>
+
+                          {(() => {
+                            const clientPresence = getClientPresence(
+                              job.clientId,
+                              job.clientName,
+                              job.clientLocation,
+                              user?.uid,
+                              presenceTick
+                            );
+                            return clientPresence.isOnline ? (
+                              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/60 text-[#00503A] dark:text-emerald-300 font-semibold">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                {t('ক্লায়েন্ট অনলাইন', 'Client online')}
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[#F3F5F4] dark:bg-[#132920] border border-[#D8DFDA] dark:border-[#1E4435] text-[#4A524D] dark:text-[#A9C2B6]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                                {t(
+                                  `ক্লায়েন্ট ${formatRelativeDuration(clientPresence.offlineMinutesAgo, 'bn')} অফলাইনে গেছেন`,
+                                  `Client offline ${formatRelativeDuration(clientPresence.offlineMinutesAgo, 'en')}`
+                                )}
+                              </span>
+                            );
+                          })()}
                         </div>
                       </article>
                     );

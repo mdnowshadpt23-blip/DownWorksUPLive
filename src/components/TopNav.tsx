@@ -1,29 +1,41 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bell,
   Briefcase,
+  Calendar,
   Check,
   CheckCheck,
   ChevronDown,
   ChevronRight,
+  Clock,
+  Cloud,
+  CloudRain,
   Compass,
+  Copy,
   Download,
   FileText,
+  Flower2,
   Heart,
   LayoutDashboard,
+  Leaf,
   LogIn,
   LogOut,
   Mail,
   Menu,
+  MessageCircle,
   MessageSquare,
   Moon,
+  Phone,
+  Radio,
   Search,
   Send,
   Settings,
   Shield,
   Smartphone,
+  Snowflake,
   Sun,
   User as UserIcon,
+  Users,
   Wallet,
   X,
 } from 'lucide-react';
@@ -31,7 +43,80 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import {
+  BANGLADESH_SEASONS,
+  SIX_SEASON_ORDER,
+  useBangladeshWeather,
+  type BangladeshSeason,
+} from '../hooks/useBangladeshWeather';
+import {
+  buildLivePlatformPresence,
+  formatAccountLiveDate,
+  formatOnlineForDuration,
+  formatRelativeDuration,
+  toLocalDigits,
+  usePresenceMinuteTick,
+} from '../data/presenceTracker';
 import type { AppRoute } from '../types/marketplace';
+
+const BN_SHORT_MONTHS = [
+  'জানু',
+  'ফেব্রু',
+  'মার্চ',
+  'এপ্রি',
+  'মে',
+  'জুন',
+  'জুলা',
+  'আগ',
+  'সেপ্টে',
+  'অক্টো',
+  'নভে',
+  'ডিসে',
+] as const;
+
+const EN_SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+function getBangladeshDateTime(
+  now: Date,
+  lang: 'bn' | 'en'
+): { dateText: string; timeText: string } {
+  const dhaka = new Date(now.getTime() + 6 * 60 * 60 * 1000);
+  const day = dhaka.getUTCDate();
+  const monthIdx = dhaka.getUTCMonth();
+  const year = dhaka.getUTCFullYear();
+  const hours24 = dhaka.getUTCHours();
+  const minutes = dhaka.getUTCMinutes();
+  const seconds = dhaka.getUTCSeconds();
+
+  const period = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = hours24 % 12 || 12;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+
+  const rawTime = `${pad2(hours12)}:${pad2(minutes)}:${pad2(seconds)}`;
+  if (lang === 'bn') {
+    return {
+      dateText: `${toLocalDigits(day, 'bn')} ${BN_SHORT_MONTHS[monthIdx]}, ${toLocalDigits(year, 'bn')}`,
+      timeText: `${toLocalDigits(rawTime, 'bn')} ${period}`,
+    };
+  }
+  return {
+    dateText: `${pad2(day)} ${EN_SHORT_MONTHS[monthIdx]}, ${year}`,
+    timeText: `${rawTime} ${period}`,
+  };
+}
 
 interface TopNavProps {
   currentRoute: AppRoute;
@@ -51,6 +136,9 @@ export function TopNav({
     account,
     activeRole,
     isAdmin,
+    platformSettings,
+    allFreelancers,
+    allJobs,
     myFreelancerProfile,
     savedJobIds,
     mySubmittedProposals,
@@ -60,15 +148,53 @@ export function TopNav({
     unreadNotificationsCount,
     markNotificationRead,
     markAllNotificationsRead,
+    pushToast,
     signOut,
   } = useMarketplace();
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang, t, formatNumber } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
   const { isInstalled, isIOS, install } = usePWAInstall();
+  const presenceTick = usePresenceMinuteTick();
+  const liveWeather = useBangladeshWeather();
+  const [overrideSeason, setOverrideSeason] = useState<BangladeshSeason | null>(null);
+  const [nowDate, setNowDate] = useState(() => new Date());
   const [showInstallModal, setShowInstallModal] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [copiedContactNum, setCopiedContactNum] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [findWorkOpen, setFindWorkOpen] = useState(false);
   const [myJobsOpen, setMyJobsOpen] = useState(false);
+  const [presenceOpen, setPresenceOpen] = useState(false);
+  const [presenceTab, setPresenceTab] = useState<'freelancers' | 'clients'>('freelancers');
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNowDate(new Date());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const bdClock = useMemo(() => getBangladeshDateTime(nowDate, lang), [nowDate, lang]);
+  const activeSeason: BangladeshSeason = overrideSeason ?? liveWeather.season;
+  const SEASON_CYCLE: (BangladeshSeason | null)[] = [null, ...SIX_SEASON_ORDER];
+  const cycleSeasonPreview = () => {
+    const idx = SEASON_CYCLE.indexOf(overrideSeason);
+    const next = SEASON_CYCLE[(idx + 1) % SEASON_CYCLE.length];
+    setOverrideSeason(next);
+    window.dispatchEvent(new CustomEvent<BangladeshSeason | null>('dws-season-override', { detail: next }));
+  };
+  const SeasonIcon =
+    activeSeason === 'grishmo'
+      ? Sun
+      : activeSeason === 'borsha'
+        ? CloudRain
+        : activeSeason === 'shorot'
+          ? Cloud
+          : activeSeason === 'hemonto'
+            ? Leaf
+            : activeSeason === 'boshonto'
+              ? Flower2
+              : Snowflake;
 
   const handleInstallClick = async () => {
     const outcome = await install();
@@ -87,6 +213,12 @@ export function TopNav({
   const myJobsRef = useRef<HTMLDivElement>(null);
   const reportsRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+  const presenceRef = useRef<HTMLDivElement>(null);
+
+  const livePresence = useMemo(
+    () => buildLivePlatformPresence(allFreelancers, allJobs, user?.uid, activeRole, presenceTick),
+    [allFreelancers, allJobs, user?.uid, activeRole, presenceTick]
+  );
 
   const isFreelancerAccount = Boolean(user && activeRole === 'freelancer');
   const isClientAccount = Boolean(user && activeRole === 'client');
@@ -117,6 +249,9 @@ export function TopNav({
       }
       if (notifRef.current && !notifRef.current.contains(target)) {
         setNotifOpen(false);
+      }
+      if (presenceRef.current && !presenceRef.current.contains(target)) {
+        setPresenceOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -367,20 +502,24 @@ export function TopNav({
             </div>
           )}
 
-          {/* Guest: Find Talent */}
-          {!user && (
-            <button
-              type="button"
-              onClick={() => onNavigate('search-talent')}
-              className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
-                currentRoute === 'search-talent' || currentRoute === 'freelancer-profile'
-                  ? 'text-white border-[#F42A41]'
-                  : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
-              }`}
-            >
-              {t('ট্যালেন্ট খুঁজুন', 'Find Talent')}
-            </button>
-          )}
+          {/* Universal Top-Level Freelancers Discovery Tab (Visible to Guests, Clients & Freelancers) */}
+          <button
+            type="button"
+            onClick={() => {
+              setFindWorkOpen(false);
+              setMyJobsOpen(false);
+              setReportsOpen(false);
+              setPresenceOpen(false);
+              onNavigate('search-talent');
+            }}
+            className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
+              currentRoute === 'search-talent' || currentRoute === 'freelancer-profile'
+                ? 'text-white border-[#F42A41]'
+                : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+            }`}
+          >
+            {t('ফ্রিল্যান্সার', 'Freelancers')}
+          </button>
 
           {/* Freelancer-only nav dropdowns: My Jobs + Reports (matching Upwork header, zero Client links) */}
           {isFreelancerAccount && (
@@ -564,32 +703,19 @@ export function TopNav({
             </>
           )}
 
-          {/* Client-only nav links (never shows Find Work or Freelancer Hub) */}
+          {/* Client-only nav links (Freelancers tab is already shown universally above) */}
           {isClientAccount && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate('search-talent')}
-                className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
-                  currentRoute === 'search-talent' || currentRoute === 'freelancer-profile'
-                    ? 'text-white border-[#F42A41]'
-                    : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
-                }`}
-              >
-                {t('ট্যালেন্ট খুঁজুন', 'Find Talent')}
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('client-dashboard')}
-                className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
-                  currentRoute === 'client-dashboard'
-                    ? 'text-white border-[#F42A41]'
-                    : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
-                }`}
-              >
-                {t('ক্লায়েন্ট হাব', 'Client Hub')}
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => onNavigate('client-dashboard')}
+              className={`py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 tracking-[0.01em] ${
+                currentRoute === 'client-dashboard'
+                  ? 'text-white border-[#F42A41]'
+                  : 'text-[#D6E8E0] border-transparent hover:text-white hover:border-[#8BC9B2]'
+              }`}
+            >
+              {t('ক্লায়েন্ট হাব', 'Client Hub')}
+            </button>
           )}
 
           {/* Billing for Guests & Clients */}
@@ -780,6 +906,21 @@ export function TopNav({
             </button>
           )}
 
+          {/* Client-Only Glossy Contact Us Pill (Strictly Hidden from Freelancers & Guests) */}
+          {isClientAccount && (
+            <button
+              type="button"
+              onClick={() => setShowContactModal(true)}
+              title={t('যেকোনো সমস্যায় আমাদের সাথে যোগাযোগ করুন', 'Contact us for any support')}
+              className="inline-flex items-center gap-1.5 pl-1 pr-2.5 sm:pr-3 py-1 rounded-full bg-gradient-to-r from-[#005A42] via-[#006A4E] to-[#003E2E] hover:from-[#006A4E] hover:to-[#004D39] border border-[#E5C784]/65 text-white text-xs font-semibold shadow-[0_6px_16px_-6px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="w-6 h-6 rounded-full bg-white/15 border border-[#E5C784]/40 flex items-center justify-center shrink-0">
+                <Phone className="w-3.5 h-3.5 text-[#E5C784]" />
+              </span>
+              <span className="hidden sm:inline">{t('কন্টাক্ট আস', 'Contact Us')}</span>
+            </button>
+          )}
+
           {!user ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
               {/* Royal Glossy Login Capsule */}
@@ -837,19 +978,19 @@ export function TopNav({
             type="button"
             onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
             aria-label={t('ভাষা পরিবর্তন করুন', 'Switch language')}
-            className="sm:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#F7F5EE] dark:bg-[#0D261D] border border-[#C69C4B]/70 dark:border-[#E5C784]/65 text-[#003124] dark:text-[#F5EFE0] text-[11px] font-bold shadow-inner shrink-0 cursor-pointer"
+            className="sm:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#F7F5EE] dark:bg-[#0D261D] border border-[#C69C4B]/70 dark:border-[#E5C784]/65 text-[#003124] dark:text-[#F5EFE0] text-[10px] font-semibold shadow-inner shrink-0 cursor-pointer"
           >
             {lang === 'bn' ? (
               <>
-                <svg viewBox="0 0 24 24" className="w-4 h-4 rounded-full shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 rounded-full shrink-0" aria-hidden="true">
                   <circle cx="12" cy="12" r="12" fill="#006A4E" />
                   <circle cx="11" cy="12" r="5" fill="#D92338" />
                 </svg>
-                <span>En</span>
+                <span className="text-[9.5px] leading-none tracking-tight">En</span>
               </>
             ) : (
               <>
-                <svg viewBox="0 0 24 24" className="w-4 h-4 rounded-full shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 rounded-full shrink-0" aria-hidden="true">
                   <clipPath id="ukFlagClipMob">
                     <circle cx="12" cy="12" r="12" />
                   </clipPath>
@@ -861,7 +1002,7 @@ export function TopNav({
                     <path d="M12 0 V24 M0 12 H24" stroke="#C8102E" strokeWidth="3.5" />
                   </g>
                 </svg>
-                <span>বাং</span>
+                <span className="text-[10.5px] leading-none">বাং</span>
               </>
             )}
           </button>
@@ -875,7 +1016,7 @@ export function TopNav({
             <button
               type="button"
               onClick={() => setLang('bn')}
-              className={`inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                 lang === 'bn'
                   ? 'bg-gradient-to-r from-[#006A4E] to-[#008260] text-white shadow-sm'
                   : 'text-[#003124] hover:text-[#002017] dark:text-[#E8F3EE] dark:hover:text-white'
@@ -886,14 +1027,14 @@ export function TopNav({
                 <circle cx="12" cy="12" r="12" fill="#006A4E" />
                 <circle cx="11" cy="12" r="5" fill="#D92338" />
               </svg>
-              <span className="hidden md:inline">বাংলা</span>
+              <span className="hidden md:inline leading-none">বাংলা</span>
               {lang === 'bn' && <Check className="w-3 h-3 hidden md:inline shrink-0" />}
             </button>
 
             <button
               type="button"
               onClick={() => setLang('en')}
-              className={`inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 pl-1 pr-1.5 py-0.5 rounded-full text-[10px] font-semibold transition-all cursor-pointer ${
                 lang === 'en'
                   ? 'bg-gradient-to-r from-[#006A4E] to-[#008260] text-white shadow-sm'
                   : 'text-[#003124] hover:text-[#002017] dark:text-[#E8F3EE] dark:hover:text-white'
@@ -912,7 +1053,7 @@ export function TopNav({
                   <path d="M12 0 V24 M0 12 H24" stroke="#C8102E" strokeWidth="3.5" />
                 </g>
               </svg>
-              <span>En</span>
+              <span className="text-[10px] leading-none tracking-tight">En</span>
               {lang === 'en' && <Check className="w-3 h-3 hidden md:inline shrink-0" />}
             </button>
           </div>
@@ -1148,6 +1289,265 @@ export function TopNav({
         </div>
       </div>
 
+      {/* Unified Under-Header Live Bar: Bangladesh Date, AM/PM Clock, Six-Season Weather & Online Freelancers/Clients */}
+      <div
+        ref={presenceRef}
+        className="relative w-full bg-[#001D15] border-t border-white/10 border-b border-[#C69C4B]/30 text-[10.5px] sm:text-[11px]"
+      >
+        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 lg:px-6 py-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          {/* Left: Bangladesh Date + Live AM/PM Clock + Interactive 6-Season Weather */}
+          <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 min-w-0">
+            <span className="inline-flex items-center gap-1 text-[#E5C784] font-medium whitespace-nowrap">
+              <Calendar className="w-3 h-3 shrink-0" />
+              <span className="tabular-nums">{bdClock.dateText}</span>
+            </span>
+
+            <span aria-hidden="true" className="text-white/20 shrink-0">
+              |
+            </span>
+
+            <span className="inline-flex items-center gap-1 font-mono font-semibold text-white whitespace-nowrap tabular-nums">
+              <Clock className="w-3 h-3 text-[#5CE6A0] shrink-0" />
+              <span>{bdClock.timeText}</span>
+              <span className="text-[10px] font-sans font-medium text-[#9FC7B8]">
+                {t('বাংলাদেশ', 'BD')}
+              </span>
+            </span>
+
+            <span aria-hidden="true" className="text-white/20 shrink-0">
+              |
+            </span>
+
+            <button
+              type="button"
+              onClick={cycleSeasonPreview}
+              title={
+                overrideSeason
+                  ? t(
+                      `${BANGLADESH_SEASONS[overrideSeason].bn} (${BANGLADESH_SEASONS[overrideSeason].descBn}) · ক্লিক করে পরের ঋতু দেখুন`,
+                      `${BANGLADESH_SEASONS[overrideSeason].en} (${BANGLADESH_SEASONS[overrideSeason].descEn}) · click to preview next season`
+                    )
+                  : t(
+                      `বাংলাদেশের ষড়ঋতু (লাইভ: ${BANGLADESH_SEASONS[liveWeather.season].bn}) · ক্লিক করে ৬ ঋতু দেখুন`,
+                      `Bangladesh Six Seasons (Live: ${BANGLADESH_SEASONS[liveWeather.season].en}) · click to preview all 6 seasons`
+                    )
+              }
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/8 hover:bg-white/15 border border-[#E5C784]/35 text-[10.5px] font-medium text-[#F4E6C1] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              <SeasonIcon className="w-3 h-3 text-[#5CE6A0] shrink-0" />
+              <span>
+                {overrideSeason
+                  ? t(BANGLADESH_SEASONS[overrideSeason].bn, BANGLADESH_SEASONS[overrideSeason].en)
+                  : `${t(BANGLADESH_SEASONS[liveWeather.season].bn, BANGLADESH_SEASONS[liveWeather.season].en)} · ${formatNumber(liveWeather.temperatureC)}°C`}
+              </span>
+            </button>
+          </div>
+
+          {/* Right: Live Online Freelancers + Online Clients + Account Live + Activity Log Toggle */}
+          <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-0.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setPresenceTab('freelancers');
+                setPresenceOpen((prev) => !prev);
+              }}
+              className="inline-flex items-center gap-1.5 text-[#D8F3E6] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="w-2 h-2 rounded-full bg-[#34D399] shadow-[0_0_6px_rgba(52,211,153,0.9)] shrink-0" />
+              <span className="text-[#9FC7B8]">
+                {t('অনলাইন ফ্রিল্যান্সার:', 'Freelancers Online:')}
+              </span>
+              <span className="font-mono font-bold text-[#6EE7B7] tabular-nums">
+                {toLocalDigits(livePresence.onlineFreelancersCount, lang)}
+              </span>
+            </button>
+
+            <span aria-hidden="true" className="text-white/20 shrink-0">
+              |
+            </span>
+
+            <button
+              type="button"
+              onClick={() => {
+                setPresenceTab('clients');
+                setPresenceOpen((prev) => !prev);
+              }}
+              className="inline-flex items-center gap-1.5 text-[#F4E6C1] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span className="w-2 h-2 rounded-full bg-[#E5C784] shadow-[0_0_6px_rgba(229,199,132,0.85)] shrink-0" />
+              <span className="text-[#D4C39A]">
+                {t('অনলাইন ক্লায়েন্ট:', 'Clients Online:')}
+              </span>
+              <span className="font-mono font-bold text-[#E5C784] tabular-nums">
+                {toLocalDigits(livePresence.onlineClientsCount, lang)}
+              </span>
+            </button>
+
+            {myFreelancerProfile && (
+              <>
+                <span aria-hidden="true" className="hidden xl:inline text-white/20 shrink-0">
+                  |
+                </span>
+                <span className="hidden xl:inline-flex items-center gap-1 text-[#B9DACB] whitespace-nowrap">
+                  <Radio className="w-3 h-3 text-[#34D399] shrink-0" />
+                  <span>
+                    {t(
+                      `লাইভ: ${formatAccountLiveDate(
+                        myFreelancerProfile.createdAt &&
+                          typeof myFreelancerProfile.createdAt.toDate === 'function'
+                          ? myFreelancerProfile.createdAt.toDate().toISOString().slice(0, 10)
+                          : '2026-12-18',
+                        lang
+                      )}`,
+                      `Live: ${formatAccountLiveDate(
+                        myFreelancerProfile.createdAt &&
+                          typeof myFreelancerProfile.createdAt.toDate === 'function'
+                          ? myFreelancerProfile.createdAt.toDate().toISOString().slice(0, 10)
+                          : '2026-12-18',
+                        lang
+                      )}`
+                    )}
+                  </span>
+                </span>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setPresenceOpen((prev) => !prev);
+                setMenuOpen(false);
+                setNotifOpen(false);
+                setFindWorkOpen(false);
+              }}
+              aria-expanded={presenceOpen}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/8 hover:bg-white/15 border border-[#C69C4B]/35 text-[#F4E6C1] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              <span className="hidden md:inline">
+                {t('লাইভ অ্যাক্টিভিটি', 'Live Status')}
+              </span>
+              <span className="md:hidden">{t('লগ', 'Log')}</span>
+              <ChevronDown
+                className={`w-3 h-3 transition-transform ${presenceOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+          </div>
+        </div>
+
+        {/* Live Presence Radar Popover */}
+        {presenceOpen && (
+          <div className="fixed sm:absolute right-2 sm:right-6 top-24 sm:top-full sm:mt-1.5 w-[min(24.5rem,calc(100vw-1rem))] bg-[#FFFDF9] dark:bg-[#0D211A] text-[#0A0C0B] dark:text-[#F0F6F2] border border-[#D8DFDA] dark:border-[#244337] rounded-xl shadow-2xl z-50 overflow-hidden">
+            <div className="px-4 py-3 bg-[#002D21] text-white flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Users className="w-4 h-4 text-[#E5C784] shrink-0" />
+                <p className="text-xs font-bold truncate">
+                  {t('লাইভ অনলাইন ও সর্বশেষ অ্যাক্টিভিটি', 'Live Online & Last Seen Status')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPresenceOpen(false)}
+                aria-label="Close live status"
+                className="p-1 text-[#C5DFD4] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 border-b border-[#E5E0CE] dark:border-[#1E3B30] bg-[#F7F5EE] dark:bg-[#091812] p-1 gap-1">
+              <button
+                type="button"
+                onClick={() => setPresenceTab('freelancers')}
+                className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  presenceTab === 'freelancers'
+                    ? 'bg-[#004432] text-white shadow-xs'
+                    : 'text-[#262B28] dark:text-[#C5DFD4] hover:bg-[#EAE6D7] dark:hover:bg-[#17352A]'
+                }`}
+              >
+                {t(
+                  `ফ্রিল্যান্সার (${toLocalDigits(livePresence.onlineFreelancersCount, lang)} অনলাইন)`,
+                  `Freelancers (${livePresence.onlineFreelancersCount} Online)`
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPresenceTab('clients')}
+                className={`py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  presenceTab === 'clients'
+                    ? 'bg-[#004432] text-white shadow-xs'
+                    : 'text-[#262B28] dark:text-[#C5DFD4] hover:bg-[#EAE6D7] dark:hover:bg-[#17352A]'
+                }`}
+              >
+                {t(
+                  `ক্লায়েন্ট (${toLocalDigits(livePresence.onlineClientsCount, lang)} অনলাইন)`,
+                  `Clients (${livePresence.onlineClientsCount} Online)`
+                )}
+              </button>
+            </div>
+
+            <div className="max-h-72 overflow-y-auto divide-y divide-[#EDE9DA] dark:divide-[#1B352B]">
+              {(presenceTab === 'freelancers'
+                ? livePresence.freelancerFeed
+                : livePresence.clientFeed
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setPresenceOpen(false);
+                    if (presenceTab === 'freelancers' && item.routeTargetId) {
+                      onNavigate('freelancer-profile', item.routeTargetId);
+                    } else {
+                      onNavigate('find-work');
+                    }
+                  }}
+                  className="w-full px-4 py-2.5 text-left hover:bg-[#F3F8F5] dark:hover:bg-[#17352A] transition-colors flex items-start justify-between gap-3 cursor-pointer"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          item.isOnline
+                            ? 'bg-[#10B981] shadow-[0_0_5px_rgba(16,185,129,0.8)]'
+                            : 'bg-[#94A3B8]'
+                        }`}
+                      />
+                      <span className="text-xs font-bold text-[#0A0C0B] dark:text-white truncate">
+                        {item.name}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#4A524D] dark:text-[#A9C7BC] mt-0.5 truncate">
+                      {item.isOnline
+                        ? t(
+                            `এখন অনলাইন · ${formatOnlineForDuration(item.onlineDurationMinutes, lang)}`,
+                            `Online now · ${formatOnlineForDuration(item.onlineDurationMinutes, lang)}`
+                          )
+                        : t(
+                            `${formatRelativeDuration(item.offlineMinutesAgo, lang)} অফলাইনে গেছেন · সর্বশেষ অনলাইন ${formatRelativeDuration(item.offlineMinutesAgo, lang)}`,
+                            `Went offline ${formatRelativeDuration(item.offlineMinutesAgo, lang)} · Last online ${formatRelativeDuration(item.offlineMinutesAgo, lang)}`
+                          )}
+                    </p>
+                    <p className="text-[10px] text-[#6B726E] dark:text-[#84AA9C] mt-0.5">
+                      {t('অ্যাকাউন্ট লাইভ:', 'Account live:')}{' '}
+                      {formatAccountLiveDate(item.accountLiveIso, lang)} · {item.location}
+                    </p>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                      item.isOnline
+                        ? 'bg-[#E3F5ED] dark:bg-[#0D3829] text-[#005A42] dark:text-[#6EE7B7]'
+                        : 'bg-[#F0EEE6] dark:bg-[#162922] text-[#555D58] dark:text-[#9BB5AA]'
+                    }`}
+                  >
+                    {item.isOnline ? t('অনলাইন', 'Online') : t('অফলাইন', 'Offline')}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Mobile & Tablet Nav Drawer (Strictly Role-Isolated + Mobile Search + Theme/Lang Quick Bar) */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-white/10 bg-[#003628] px-4 py-3 space-y-1.5 max-h-[calc(100vh-3.5rem)] overflow-y-auto">
@@ -1262,22 +1662,21 @@ export function TopNav({
             </>
           )}
 
-          {(!user || isClientAccount) && (
-            <button
-              type="button"
-              onClick={() => {
-                onNavigate('search-talent');
-                setMobileOpen(false);
-              }}
-              className={`block w-full text-left px-3 py-2.5 text-sm font-medium rounded-md ${
-                currentRoute === 'search-talent'
-                  ? 'bg-[#D92338] text-white'
-                  : 'text-[#D6E8E0] hover:bg-white/10'
-              }`}
-            >
-              {t('ট্যালেন্ট খুঁজুন', 'Find Talent')}
-            </button>
-          )}
+          {/* Universal Mobile Freelancers Tab */}
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate('search-talent');
+              setMobileOpen(false);
+            }}
+            className={`block w-full text-left px-3 py-2.5 text-sm font-medium rounded-md ${
+              currentRoute === 'search-talent' || currentRoute === 'freelancer-profile'
+                ? 'bg-[#D92338] text-white'
+                : 'text-[#D6E8E0] hover:bg-white/10'
+            }`}
+          >
+            {t('ফ্রিল্যান্সার খুঁজুন (Freelancers)', 'Freelancers')}
+          </button>
 
           {isFreelancerAccount && (
             <>
@@ -1395,6 +1794,20 @@ export function TopNav({
             </button>
           )}
 
+          {isClientAccount && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                setShowContactModal(true);
+              }}
+              className="flex items-center justify-center gap-2 w-full px-3 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#005A42] to-[#003E2E] border border-[#E5C784]/60 rounded-full"
+            >
+              <Phone className="w-4 h-4 text-[#E5C784]" />
+              {t('কন্টাক্ট আস (সাপোর্ট)', 'Contact Us (Support)')}
+            </button>
+          )}
+
           {!isInstalled && (
             <button
               type="button"
@@ -1484,6 +1897,108 @@ export function TopNav({
               >
                 {t('বুঝেছি', 'Got it')}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Client-Only Contact Us / Support Modal */}
+      {isClientAccount && showContactModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div className="bg-[#FFFDF9] dark:bg-[#0E221B] text-[#0A0C0B] dark:text-[#F0F6F2] border border-[#DFD8C4] dark:border-[#244337] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+            <div className="h-[3px] w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
+            <div className="p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#006A4E] to-[#002D21] border border-[#E5C784]/60 text-[#E5C784] flex items-center justify-center shrink-0">
+                    <Phone className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#0A0C0B] dark:text-white">
+                      {t('আমাদের সাথে যোগাযোগ করুন', 'Contact Us')}
+                    </h3>
+                    <p className="text-xs text-[#4A524D] dark:text-[#9FC7B8]">
+                      {t('ক্লায়েন্ট সাপোর্ট ডেস্ক', 'Dedicated Client Support')}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowContactModal(false)}
+                  aria-label="Close contact dialog"
+                  className="p-1.5 text-[#4A524D] dark:text-[#A9C7BC] hover:text-[#0A0C0B] dark:hover:text-white rounded-lg cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <p className="text-sm text-[#262B28] dark:text-[#D6E8E0] leading-relaxed">
+                {platformSettings.supportContactNote ||
+                  t(
+                    'যেকোনো সমস্যা বা প্রজেক্ট সহায়তার জন্য আমাদের সাথে সরাসরি যোগাযোগ করুন।',
+                    'Contact us directly if you have any issue or need assistance with your project.'
+                  )}
+              </p>
+
+              <div className="rounded-xl bg-[#F4F2E8] dark:bg-[#132C23] border border-[#DCD5C0] dark:border-[#244337] p-4 space-y-2">
+                <p className="text-xs font-semibold text-[#00503A] dark:text-[#E5C784]">
+                  {platformSettings.supportContactLabel ||
+                    t('হোয়াটসঅ্যাপ / সাপোর্ট নম্বর', 'WhatsApp / Support Number')}
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-mono text-lg font-bold text-[#0A0C0B] dark:text-white tabular-nums tracking-tight break-all">
+                    {platformSettings.supportContactNumber || '+880 1700-000000'}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const num = platformSettings.supportContactNumber || '+880 1700-000000';
+                      void navigator.clipboard?.writeText(num);
+                      setCopiedContactNum(true);
+                      pushToast(
+                        'success',
+                        t('সাপোর্ট নম্বর কপি করা হয়েছে।', 'Support number copied to clipboard.')
+                      );
+                      window.setTimeout(() => setCopiedContactNum(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#004432] hover:bg-[#005A42] text-white shrink-0 cursor-pointer"
+                  >
+                    {copiedContactNum ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        {t('কপি হয়েছে', 'Copied')}
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        {t('কপি', 'Copy')}
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <a
+                  href={`https://wa.me/${(platformSettings.supportContactNumber || '+8801700000000').replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#006A4E] to-[#004432] hover:from-[#007B5B] hover:to-[#00503A] rounded-full shadow-sm transition-all"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#E5C784] shrink-0" />
+                  <span>{t('হোয়াটসঅ্যাপে মেসেজ', 'WhatsApp')}</span>
+                </a>
+                <a
+                  href={`tel:${(platformSettings.supportContactNumber || '+8801700000000').replace(/[^0-9+]/g, '')}`}
+                  className="inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs sm:text-sm font-semibold text-[#003124] dark:text-[#F5EFE0] bg-[#EFEBD9] dark:bg-[#17352A] hover:bg-[#E4DFC8] dark:hover:bg-[#1F4537] border border-[#C69C4B]/50 rounded-full transition-all"
+                >
+                  <Phone className="w-4 h-4 shrink-0" />
+                  <span>{t('সরাসরি কল করুন', 'Call Now')}</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
