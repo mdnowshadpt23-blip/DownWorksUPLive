@@ -978,9 +978,20 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         );
         return null;
       }
+      if (input.budgetType === 'hourly' && rawBudgetMin < SCHEMA_LIMITS.HOURLY_BUDGET_MIN) {
+        pushToast(
+          'error',
+          'ঘণ্টাভিত্তিক কাজের ন্যূনতম রেট ১০০ টাকা (৳100/ঘণ্টা) হতে হবে। / Minimum hourly rate is ৳100/hr.'
+        );
+        return null;
+      }
+      const minAllowed =
+        input.budgetType === 'fixed'
+          ? SCHEMA_LIMITS.FIXED_BUDGET_MIN
+          : SCHEMA_LIMITS.HOURLY_BUDGET_MIN;
       const budgetMin = Math.max(
-        input.budgetType === 'fixed' ? SCHEMA_LIMITS.FIXED_BUDGET_MIN : 1,
-        Math.min(SCHEMA_LIMITS.BUDGET_MAX, rawBudgetMin || 1)
+        minAllowed,
+        Math.min(SCHEMA_LIMITS.BUDGET_MAX, rawBudgetMin || minAllowed)
       );
       const budgetMax = Math.max(
         budgetMin,
@@ -1072,7 +1083,18 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         );
         return false;
       }
-      const bidAmount = Math.max(1, Math.min(SCHEMA_LIMITS.BUDGET_MAX, rawBid));
+      if (job.budgetType === 'hourly' && rawBid < SCHEMA_LIMITS.HOURLY_BUDGET_MIN) {
+        pushToast(
+          'error',
+          'ঘণ্টাভিত্তিক প্রপোজালের ন্যূনতম রেট ১০০ টাকা (৳100/ঘণ্টা) হতে হবে। / Minimum hourly bid is ৳100/hr.'
+        );
+        return false;
+      }
+      const minBidAllowed =
+        job.budgetType === 'fixed'
+          ? SCHEMA_LIMITS.FIXED_BUDGET_MIN
+          : SCHEMA_LIMITS.HOURLY_BUDGET_MIN;
+      const bidAmount = Math.max(minBidAllowed, Math.min(SCHEMA_LIMITS.BUDGET_MAX, rawBid));
       if (bidAmount <= 0) {
         pushToast('error', 'Enter a valid bid amount.');
         return false;
@@ -1245,9 +1267,17 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         .map((s) => clampStr(s, SCHEMA_LIMITS.SKILL_MAX_LEN))
         .filter(Boolean)
         .slice(0, SCHEMA_LIMITS.MAX_SKILLS);
+      const rawRate = Number(input.hourlyRate);
+      if (!Number.isFinite(rawRate) || rawRate < SCHEMA_LIMITS.RATE_MIN) {
+        pushToast(
+          'error',
+          'ঘণ্টাভিত্তিক রেট ন্যূনতম ১০০ টাকা (৳100/ঘণ্টা) হতে হবে। / Minimum hourly rate is ৳100/hr.'
+        );
+        return false;
+      }
       const hourlyRate = Math.max(
         SCHEMA_LIMITS.RATE_MIN,
-        Math.min(SCHEMA_LIMITS.RATE_MAX, Number(input.hourlyRate) || 1500)
+        Math.min(SCHEMA_LIMITS.RATE_MAX, rawRate)
       );
 
       if (title.length < SCHEMA_LIMITS.PROFILE_TITLE_MIN) {

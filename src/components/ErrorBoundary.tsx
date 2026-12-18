@@ -41,9 +41,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <div className="h-[3px] w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
             <div className="p-7 space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-display text-lg font-bold text-[#004432]">
-                  DownWorks<span className="text-[#D92338]">Up</span>
-                </span>
+                <img
+                  src="./assets/aistudio/DownWorksUp_transparent_logo_fd6f751e.png"
+                  alt="DownWorksUp"
+                  className="h-8 w-auto object-contain"
+                />
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D92338]">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   Runtime Recovery

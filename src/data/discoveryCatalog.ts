@@ -37,6 +37,14 @@ export const DISCOVERY_CATEGORIES: DiscoveryCategoryItem[] = [
     isPopular: true,
   },
   {
+    id: 'Graphic Design',
+    labelBn: 'গ্রাফিক ডিজাইন',
+    labelEn: 'Graphic Design',
+    coreCategory: 'Design & Creative',
+    bannerImg: catDesignCreativeImg,
+    isPopular: true,
+  },
+  {
     id: 'UI/UX Design',
     labelBn: 'UI/UX ডিজাইন',
     labelEn: 'UI/UX Design',
@@ -262,7 +270,7 @@ export const FREELANCER_DISCOVERY_META: Record<string, FreelancerDiscoveryMeta> 
     availabilityType: 'both',
     country: 'Bangladesh',
     city: 'Dhaka',
-    discoveryCategories: ['UI/UX Design', 'Website Design', 'Landing Page Design', 'Branding Services'],
+    discoveryCategories: ['UI/UX Design', 'Graphic Design', 'Website Design', 'Landing Page Design', 'Branding Services'],
     experienceList: [
       {
         roleBn: 'প্রিন্সিপাল প্রোডাক্ট ডিজাইনার — পদ্মা ফিন্যান্সিয়াল সিস্টেমস',
@@ -504,7 +512,7 @@ export const FREELANCER_DISCOVERY_META: Record<string, FreelancerDiscoveryMeta> 
     availabilityType: 'both',
     country: 'Bangladesh',
     city: 'Dhaka',
-    discoveryCategories: ['Logo Design', 'Branding Services', 'Packaging Design', 'Illustrations', 'Website Design'],
+    discoveryCategories: ['Graphic Design', 'Logo Design', 'Branding Services', 'Packaging Design', 'Illustrations', 'Website Design'],
     experienceList: [
       {
         roleBn: 'ব্র্যান্ড আইডেন্টিটি ও ডিজাইন ইঞ্জিনিয়ার — বেঙ্গল রোবোটিক্স',
@@ -710,6 +718,100 @@ export const FREELANCER_DISCOVERY_META: Record<string, FreelancerDiscoveryMeta> 
       },
     ],
   },
+  cat_fl_tasnim: {
+    isPro: true,
+    respondsQuickly: true,
+    escrowReady: true,
+    availabilityType: 'both',
+    country: 'Bangladesh',
+    city: 'Dhaka',
+    discoveryCategories: [
+      'Graphic Design',
+      'Logo Design',
+      'Branding Services',
+      'Social Media Design',
+      'Packaging Design',
+      'Illustrations',
+    ],
+    experienceList: [
+      {
+        roleBn: 'সিনিয়র গ্রাফিক ও ব্র্যান্ড ডিজাইনার — হেরিটেজ ক্রাফট স্টুডিও',
+        roleEn: 'Senior Graphic & Brand Designer at Heritage Craft Studio',
+        period: '2022 - Present',
+      },
+      {
+        roleBn: 'ভিজ্যুয়াল ও সোশ্যাল মিডিয়া ডিজাইনার — দেশি মার্ট বাংলাদেশ',
+        roleEn: 'Visual & Social Media Designer at Deshi Mart BD',
+        period: '2019 - 2022',
+      },
+    ],
+    education: {
+      schoolBn: 'ঢাকা বিশ্ববিদ্যালয় (গ্রাফিক ডিজাইন বিভাগ, চারুকলা)',
+      schoolEn: 'University of Dhaka (Dept. of Graphic Design, Fine Arts)',
+      degreeBn: 'বি.এফ.এ (অনার্স) ইন গ্রাফিক ডিজাইন, ২০১৯',
+      degreeEn: 'B.F.A. (Hons) in Graphic Design, 2019',
+    },
+    tools: [
+      'Adobe Illustrator',
+      'Adobe Photoshop',
+      'Graphic Design',
+      'Logo Design',
+      'Figma',
+      'Canva',
+      'Adobe InDesign',
+    ],
+    colorHexes: ['#006A4E', '#C69C4B', '#D92338', '#9333EA'],
+    workGallery: [
+      {
+        id: 'w_tasnim_1',
+        titleBn: 'হেরিটেজ টি ও অর্গানিক প্যাকেজিং ডিজাইন',
+        titleEn: 'Heritage Tea & Organic Packaging Visual Identity',
+        summaryBn: 'প্রিন্ট-রেডি ডাইলাইন, পান্না-সোনালী ফয়েল লোগো এবং প্রোডাক্ট ব্র্যান্ড গাইড।',
+        summaryEn: 'Print-ready die-lines, emerald-gold foil emblem, and full brand identity guidelines.',
+        imageUrl: catDesignCreativeImg,
+        category: 'Graphic Design',
+        colorHex: '#006A4E',
+        likes: 412,
+        views: 5280,
+      },
+      {
+        id: 'w_tasnim_2',
+        titleBn: 'মিনিমাল বাংলা ও ইংরেজি লোগো কালেকশন',
+        titleEn: 'Signature Bilingual Logo & Monogram Suite',
+        summaryBn: 'স্টার্টআপ ও ফ্যাশন ব্র্যান্ডের জন্য কাস্টম ভেক্টর লোগো এবং টাইপোগ্রাফি মার্ক।',
+        summaryEn: 'Custom vector logos, monograms, and bilingual typography marks for modern startups.',
+        imageUrl: heroStudioImg,
+        category: 'Logo Design',
+        colorHex: '#C69C4B',
+        likes: 356,
+        views: 4410,
+      },
+      {
+        id: 'w_tasnim_3',
+        titleBn: 'ই-কমার্স উৎসব সোশ্যাল মিডিয়া ক্যাম্পেইন',
+        titleEn: 'High-CTR Social Media Ad & Carousel Kit',
+        summaryBn: 'ফেসবুক ও ইনস্টাগ্রাম ক্যাম্পেইনের জন্য ৩০+ এডিটেবল পোস্টার ও ব্যানার টেমপ্লেট।',
+        summaryEn: '30+ conversion-focused Facebook & Instagram campaign posters and ad banners.',
+        imageUrl: catMarketingStrategyImg,
+        category: 'Social Media Design',
+        colorHex: '#D92338',
+        likes: 298,
+        views: 3690,
+      },
+      {
+        id: 'w_tasnim_4',
+        titleBn: 'বোটানিক্যাল ভেক্টর ইলাস্ট্রেশন ও প্রিন্ট পোস্টার',
+        titleEn: 'Botanical Vector Illustration & Print Poster',
+        summaryBn: 'অ্যাডোবি ইলাস্ট্রেটরে তৈরি কাস্টম ভেক্টর আর্টওয়ার্ক ও ব্রোশিওর লেআউট।',
+        summaryEn: 'Bespoke vector illustrations and print brochure layouts created in Adobe Illustrator.',
+        imageUrl: catProductOpsImg,
+        category: 'Illustrations',
+        colorHex: '#9333EA',
+        likes: 264,
+        views: 3120,
+      },
+    ],
+  },
 };
 
 export function getFallbackDiscoveryMeta(
@@ -724,7 +826,7 @@ export function getFallbackDiscoveryMeta(
   const [cityPart = 'Dhaka', countryPart = 'Bangladesh'] = location.split(',').map((s) => s.trim());
   const mappedCategories =
     category === 'Design & Creative'
-      ? ['UI/UX Design', 'Logo Design', 'Branding Services']
+      ? ['Graphic Design', 'UI/UX Design', 'Logo Design', 'Branding Services']
       : category === 'Web & Software Dev'
         ? ['Web & Software Dev', 'Website Design']
         : [category];

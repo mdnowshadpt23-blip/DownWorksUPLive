@@ -304,9 +304,14 @@ export function TopNav({
               setMobileOpen(false);
               setFindWorkOpen(false);
             }}
-            className="font-display text-[17px] sm:text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F42A41]"
+            aria-label="DownWorksUp Home"
+            className="inline-flex items-center bg-[#FFFDF9] hover:bg-white px-2 sm:px-2.5 py-1 rounded-lg border border-[#E5C784]/55 shadow-sm transition-all shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F42A41]"
           >
-            DownWorks<span className="text-[#FF5A6B]">Up</span>
+            <img
+              src="./assets/aistudio/DownWorksUp_transparent_logo_fd6f751e.png"
+              alt="DownWorksUp — Work · Talent · Growth"
+              className="h-7 sm:h-8 w-auto object-contain select-none"
+            />
           </button>
 
           {/* Generous Responsive Header Search Bar */}
@@ -2015,9 +2020,13 @@ export function TopNav({
             <div className="h-[3px] w-full bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-full bg-[#004432] text-[#E5C784] flex items-center justify-center">
-                    <Smartphone className="w-5 h-5" />
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#FFFDF9] border border-[#DFD8C4] p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+                    <img
+                      src="./assets/aistudio/favicon_app_logo_cb145237.png"
+                      alt="DownWorksUp App Icon"
+                      className="w-full h-full object-contain"
+                    />
                   </div>
                   <h3 className="font-display text-lg font-bold text-[#0A0C0B]">
                     {t('DownWorksUp অ্যাপ ইনস্টল করুন', 'Install DownWorksUp App')}

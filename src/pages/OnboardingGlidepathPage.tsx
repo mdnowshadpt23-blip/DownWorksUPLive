@@ -551,7 +551,7 @@ export function OnboardingGlidepathPage({ onNavigate }: OnboardingGlidepathPageP
               <div className="pt-2 border-t border-[#E8EEEA] space-y-4">
                 <div className="max-w-xs">
                   <label className="block text-sm font-medium text-[#0A0C0B] mb-1.5">
-                    {t('ঘণ্টাভিত্তিক রেট (৳ টাকা / ঘণ্টা)', 'Hourly rate (৳ BDT / hr)')}
+                    {t('ঘণ্টাভিত্তিক রেট (ন্যূনতম ৳১০০ / ঘণ্টা)', 'Hourly rate (Min ৳100 / hr)')}
                   </label>
                   <input
                     type="number"
@@ -562,6 +562,9 @@ export function OnboardingGlidepathPage({ onNavigate }: OnboardingGlidepathPageP
                     onChange={(e) => setHourlyRate(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm font-mono tabular-nums border border-[#D8DFDA] rounded-lg focus:outline-none focus:border-[#006A4E]"
                   />
+                  <p className="text-[11px] text-[#4A524D] mt-1">
+                    {t('ন্যূনতম ঘণ্টাভিত্তিক রেট ৳১০০ টাকা প্রযোজ্য।', 'Minimum hourly rate of ৳100/hr applies.')}
+                  </p>
                 </div>
 
                 <div className="bg-[#F6F7F5] border border-[#D8DFDA] rounded-lg p-4 grid grid-cols-3 gap-4 text-xs">

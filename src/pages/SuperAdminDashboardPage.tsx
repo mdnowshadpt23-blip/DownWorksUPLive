@@ -1228,7 +1228,7 @@ export function SuperAdminDashboardPage({ onNavigate }: SuperAdminDashboardPageP
                             <div className="flex items-center gap-1">
                               <input
                                 type="number"
-                                min={1}
+                                min={SCHEMA_LIMITS.RATE_MIN}
                                 max={SCHEMA_LIMITS.RATE_MAX}
                                 value={rateDrafts[fl.id] ?? String(fl.hourlyRate)}
                                 onChange={(e) =>

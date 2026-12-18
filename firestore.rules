@@ -98,6 +98,7 @@ service cloud.firestore {
         && data.bidAmount is number && data.bidAmount > 0 && data.bidAmount <= 50000000
         && data.bidType in ['fixed', 'hourly']
         && (data.bidType != 'fixed' || data.bidAmount >= 500)
+        && (data.bidType != 'hourly' || data.bidAmount >= 100)
         && data.estimatedDuration is string && data.estimatedDuration.size() >= 2 && data.estimatedDuration.size() <= 80
         && data.coverLetter is string && data.coverLetter.size() >= 20 && data.coverLetter.size() <= 3000
         && data.status in ['submitted', 'withdrawn']
@@ -115,7 +116,7 @@ service cloud.firestore {
         && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
         && data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 100
         && data.experienceLevel in ['entry', 'intermediate', 'expert']
-        && data.hourlyRate is number && data.hourlyRate >= 5 && data.hourlyRate <= 250000
+        && data.hourlyRate is number && data.hourlyRate >= 100 && data.hourlyRate <= 250000
         && data.skills is list && data.skills.size() >= 1 && data.skills.size() <= 10
         && data.skills[0] is string && data.skills[0].size() >= 1 && data.skills[0].size() <= 40
         && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
@@ -139,6 +140,7 @@ service cloud.firestore {
         && data.budgetType in ['fixed', 'hourly']
         && data.budgetMin is number && data.budgetMin > 0 && data.budgetMin <= 50000000
         && (data.budgetType != 'fixed' || data.budgetMin >= 500)
+        && (data.budgetType != 'hourly' || data.budgetMin >= 100)
         && data.budgetMax is number && data.budgetMax >= data.budgetMin && data.budgetMax <= 50000000
         && data.experienceLevel in ['entry', 'intermediate', 'expert']
         && data.duration is string && data.duration.size() >= 2 && data.duration.size() <= 80
@@ -161,6 +163,7 @@ service cloud.firestore {
         && data.bidAmount is number && data.bidAmount > 0 && data.bidAmount <= 50000000
         && data.bidType in ['fixed', 'hourly']
         && (data.bidType != 'fixed' || data.bidAmount >= 500)
+        && (data.bidType != 'hourly' || data.bidAmount >= 100)
         && data.estimatedDuration is string && data.estimatedDuration.size() >= 2 && data.estimatedDuration.size() <= 80
         && data.coverLetter is string && data.coverLetter.size() >= 20 && data.coverLetter.size() <= 3000
         && data.status in ['submitted', 'shortlisted', 'hired', 'declined', 'withdrawn']

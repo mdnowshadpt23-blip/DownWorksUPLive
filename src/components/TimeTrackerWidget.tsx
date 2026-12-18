@@ -543,8 +543,12 @@ export function TimeTrackerWidget({
       {/* AUTHENTIC WINDOWS 11 FLUENT TITLE BAR (Strictly Windows — ZERO macOS dots!) */}
       <div className="h-10 bg-[#004432] text-white flex items-center justify-between pl-3.5 select-none border-b border-[#D92338]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-5 h-5 rounded-[4px] bg-white/15 flex items-center justify-center text-white shrink-0">
-            <Windows11Logo className="w-3 h-3" />
+          <span className="w-6 h-6 rounded-[5px] bg-[#FFFDF9] p-0.5 flex items-center justify-center shrink-0 shadow-xs">
+            <img
+              src="./assets/aistudio/favicon_app_logo_cb145237.png"
+              alt="DownWorksUp"
+              className="w-full h-full object-contain"
+            />
           </span>
           <span className="font-display text-xs font-semibold tracking-tight truncate">
             DownWorks<span className="text-[#FF6B7B]">Up</span>{' '}

@@ -713,13 +713,17 @@ export function ClientDashboardPage({ onNavigate }: ClientDashboardPageProps) {
                 <div>
                   <label className="block text-sm font-medium text-[#0A0C0B] mb-1.5">
                     {budgetType === 'hourly'
-                      ? t('সর্বনিম্ন ৳/ঘণ্টা', 'Min ৳/hr')
+                      ? t('সর্বনিম্ন রেট (ন্যূনতম ৳১০০/ঘণ্টা)', 'Min Rate (Min ৳100/hr)')
                       : t('সর্বনিম্ন বাজেট (ন্যূনতম ৳৫০০)', 'Min Budget (Min ৳500)')}
                   </label>
                   <input
                     type="number"
                     required
-                    min={budgetType === 'fixed' ? SCHEMA_LIMITS.FIXED_BUDGET_MIN : 1}
+                    min={
+                      budgetType === 'fixed'
+                        ? SCHEMA_LIMITS.FIXED_BUDGET_MIN
+                        : SCHEMA_LIMITS.HOURLY_BUDGET_MIN
+                    }
                     max={SCHEMA_LIMITS.BUDGET_MAX}
                     value={budgetMin}
                     onChange={(e) => setBudgetMin(e.target.value)}
@@ -729,13 +733,17 @@ export function ClientDashboardPage({ onNavigate }: ClientDashboardPageProps) {
                 <div>
                   <label className="block text-sm font-medium text-[#0A0C0B] mb-1.5">
                     {budgetType === 'hourly'
-                      ? t('সর্বোচ্চ ৳/ঘণ্টা', 'Max ৳/hr')
+                      ? t('সর্বোচ্চ রেট (৳/ঘণ্টা)', 'Max Rate (৳/hr)')
                       : t('সর্বোচ্চ বাজেট (৳)', 'Max Budget (৳)')}
                   </label>
                   <input
                     type="number"
                     required
-                    min={budgetType === 'fixed' ? SCHEMA_LIMITS.FIXED_BUDGET_MIN : 1}
+                    min={
+                      budgetType === 'fixed'
+                        ? SCHEMA_LIMITS.FIXED_BUDGET_MIN
+                        : SCHEMA_LIMITS.HOURLY_BUDGET_MIN
+                    }
                     max={SCHEMA_LIMITS.BUDGET_MAX}
                     value={budgetMax}
                     onChange={(e) => setBudgetMax(e.target.value)}

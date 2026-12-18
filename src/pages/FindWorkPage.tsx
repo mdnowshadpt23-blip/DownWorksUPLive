@@ -663,7 +663,7 @@ export function FindWorkPage({
               key={skill}
               type="button"
               onClick={() => runSearchQuery(skill)}
-              className="px-2.5 py-0.5 bg-[#ECEFED] hover:bg-[#DDE7E2] text-[#262B28] hover:text-[#004432] text-xs font-medium rounded-[4px] transition-colors cursor-pointer"
+              className="px-3 py-1 border-0 bg-[#D7F0E4] dark:bg-[#123B2D] hover:bg-[#004432] text-[#004432] dark:text-[#7CF0BE] hover:text-white text-xs font-bold font-['Lato',Arial,sans-serif] rounded-full transition-colors cursor-pointer"
             >
               {skill}
             </button>
@@ -1625,7 +1625,7 @@ export function FindWorkPage({
                         className="rounded border-[#C6D1CA] accent-[#006A4E]"
                       />
                       <span>
-                        {t('ঘণ্টাভিত্তিক', 'Hourly')}{' '}
+                        {t('ঘণ্টাভিত্তিক (ন্যূনতম ৳১০০/ঘণ্টা)', 'Hourly (Min ৳100/hr)')}{' '}
                         <span className="text-[#5B6560] font-mono tabular-nums">
                           ({typeCounts.hourly})
                         </span>
@@ -2098,7 +2098,7 @@ export function FindWorkPage({
                     className="rounded border-[#C6D1CA] accent-[#006A4E]"
                   />
                   <span>
-                    {t('ঘণ্টাভিত্তিক', 'Hourly')}{' '}
+                    {t('ঘণ্টাভিত্তিক (ন্যূনতম ৳১০০/ঘণ্টা)', 'Hourly (Min ৳100/hr)')}{' '}
                     <span className="text-[#5B6560] font-mono tabular-nums">
                       ({typeCounts.hourly})
                     </span>
@@ -2255,7 +2255,7 @@ export function FindWorkPage({
                 <div className="pt-3 border-t border-[#E8EEEA] space-y-2 text-xs text-[#262B28]">
                   <p className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#006A4E] shrink-0" />
-                    {t('ন্যূনতম ফিক্সড প্রজেক্ট ৳৫০০', 'Fixed projects from ৳500')}
+                    {t('ন্যূনতম ফিক্সড ৳৫০০ · ঘণ্টাভিত্তিক ৳১০০/ঘণ্টা', 'Fixed from ৳500 · Hourly from ৳100/hr')}
                   </p>
                   <p className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#006A4E] shrink-0" />

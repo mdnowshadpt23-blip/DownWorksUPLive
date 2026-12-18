@@ -127,11 +127,15 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
           />
 
           <div className="relative z-10 max-w-xl mx-auto lg:mx-0 w-full space-y-7 my-auto py-2">
-            {/* Royal Crest Header */}
-            <div className="inline-flex items-center gap-3 text-[#E5C784]">
-              <span className="w-9 h-9 rounded-lg bg-[#E5C784]/12 border border-[#E5C784]/35 flex items-center justify-center shrink-0">
-                <Crown className="w-4 h-4 text-[#E5C784]" />
-              </span>
+            {/* Official Brand Logo Header */}
+            <div className="flex flex-wrap items-center gap-3.5">
+              <div className="inline-flex items-center bg-[#FFFDF9] px-3.5 py-2 rounded-xl border border-[#E5C784]/55 shadow-md">
+                <img
+                  src="./assets/aistudio/DownWorksUp_transparent_logo_fd6f751e.png"
+                  alt="DownWorksUp — Work · Talent · Growth"
+                  className="h-9 sm:h-10 w-auto object-contain"
+                />
+              </div>
               <div className="leading-tight">
                 <p className="text-[11px] font-bold tracking-[0.12em] uppercase text-[#E5C784]">
                   {t('রয়েল প্রিমিয়াম অ্যাকাউন্ট', 'Royal Member Access')}
@@ -182,8 +186,8 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
                 <Award className="w-4 h-4 text-[#E5C784] mt-1 shrink-0" />
                 <span>
                   {t(
-                    `স্বচ্ছ ${formatNumber(platformSettings.platformFeePercent)}% প্ল্যাটফর্ম ফি · ন্যূনতম ফিক্সড প্রজেক্ট ৳৫০০`,
-                    `Transparent ${platformSettings.platformFeePercent}% platform fee · Fixed projects from ৳500`
+                    `স্বচ্ছ ${formatNumber(platformSettings.platformFeePercent)}% প্ল্যাটফর্ম ফি · ফিক্সড ৳৫০০+ · ঘণ্টাভিত্তিক ৳১০০+/ঘণ্টা`,
+                    `Transparent ${platformSettings.platformFeePercent}% platform fee · Fixed ৳500+ · Hourly ৳100+/hr`
                   )}
                 </span>
               </li>
@@ -200,11 +204,11 @@ export function AuthPage({ mode, onNavigate }: AuthPageProps) {
                 </p>
               </div>
               <div className="bg-white/[0.05] border border-[#E5C784]/20 rounded-xl py-3 px-2">
-                <p className="text-lg font-bold text-[#E5C784] tabular-nums">
-                  {t('৳৫০০', '৳500')}
+                <p className="text-base font-bold text-[#E5C784] tabular-nums">
+                  {t('৳১০০ / ৳৫০০', '৳100 / ৳500')}
                 </p>
                 <p className="text-[11px] text-[#C7DFD4] mt-0.5">
-                  {t('ন্যূনতম প্রজেক্ট', 'Min Fixed')}
+                  {t('ঘণ্টা / ফিক্সড', 'Hourly / Fixed')}
                 </p>
               </div>
               <div className="bg-white/[0.05] border border-[#E5C784]/20 rounded-xl py-3 px-2">

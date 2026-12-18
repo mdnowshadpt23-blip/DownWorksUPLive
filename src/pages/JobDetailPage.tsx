@@ -252,13 +252,17 @@ export function JobDetailPage({ jobId, onNavigate }: JobDetailPageProps) {
                     <div>
                       <label className="block text-sm font-medium text-[#0A0C0B] mb-1.5">
                         {job.budgetType === 'hourly'
-                          ? t('প্রস্তাবিত ঘণ্টাভিত্তিক রেট (৳/ঘণ্টা)', 'Proposed hourly rate (৳/hr)')
+                          ? t('প্রস্তাবিত ঘণ্টাভিত্তিক রেট (ন্যূনতম ৳১০০/ঘণ্টা)', 'Proposed hourly rate (Min ৳100/hr)')
                           : t('প্রস্তাবিত ফিক্সড বিড (ন্যূনতম ৳৫০০)', 'Proposed fixed bid (Min ৳500)')}
                       </label>
                       <input
                         type="number"
                         required
-                        min={job.budgetType === 'fixed' ? SCHEMA_LIMITS.FIXED_BUDGET_MIN : 1}
+                        min={
+                          job.budgetType === 'fixed'
+                            ? SCHEMA_LIMITS.FIXED_BUDGET_MIN
+                            : SCHEMA_LIMITS.HOURLY_BUDGET_MIN
+                        }
                         max={SCHEMA_LIMITS.BUDGET_MAX}
                         value={bidAmount}
                         onChange={(e) => setBidAmount(e.target.value)}

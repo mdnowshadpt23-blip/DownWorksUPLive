@@ -63,6 +63,12 @@ const CATALOG_FREELANCER_PRESENCE: Record<
     onlineDurationMinutes: 0,
     accountLiveIso: '2024-01-19',
   },
+  cat_fl_tasnim: {
+    isOnline: true,
+    offlineMinutesAgo: 0,
+    onlineDurationMinutes: 27,
+    accountLiveIso: '2024-03-11',
+  },
 };
 
 const CATALOG_CLIENT_PRESENCE: Record<

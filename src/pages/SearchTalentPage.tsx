@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDownNarrowWide,
+  ArrowUpWideNarrow,
+  Award,
   Bookmark,
   Briefcase,
   Check,
@@ -50,7 +53,12 @@ import {
   toLocalDigits,
   usePresenceMinuteTick,
 } from '../data/presenceTracker';
-import type { AppRoute, ExperienceLevel, FreelancerProfile } from '../types/marketplace';
+import {
+  SCHEMA_LIMITS,
+  type AppRoute,
+  type ExperienceLevel,
+  type FreelancerProfile,
+} from '../types/marketplace';
 
 interface SearchTalentPageProps {
   initialQuery?: string;
@@ -99,6 +107,90 @@ function formatCompactViews(n: number, lang: 'bn' | 'en'): string {
   return toLocalDigits(n, lang);
 }
 
+const SEARCH_STOP_WORDS = new Set([
+  'a', 'an', 'the', 'and', 'or', 'for', 'of', 'in', 'to', 'with', 'by', 'on', 'at', 'expert', 'specialist', 'freelancer',
+  'এবং', 'ও', 'এর', 'জন্য', 'ফ্রিল্যান্সার',
+]);
+
+const SEARCH_SYNONYM_GROUPS: string[][] = [
+  ['graphic', 'graphics', 'গ্রাফিক', 'গ্রাফিক্স', 'illustrator', 'photoshop', 'logo', 'brand', 'branding', 'packaging', 'poster', 'banner', 'visual', 'social media'],
+  ['design', 'designer', 'designers', 'ডিজাইন', 'ডিজাইনার', 'ui', 'ux', 'figma', 'creative', 'graphic', 'logo', 'brand', 'visual', 'illustrator', 'photoshop'],
+  ['logo', 'লোগো', 'brand', 'branding', 'monogram', 'identity', 'graphic'],
+  ['web', 'website', 'ওয়েব', 'ওয়েবসাইট', 'react', 'next', 'frontend', 'full-stack', 'software', 'tailwind'],
+  ['develop', 'developer', 'development', 'dev', 'engineer', 'ডেভেলপার', 'ডেভেলপমেন্ট', 'react', 'node', 'typescript', 'full-stack', 'software'],
+  ['data', 'ডাটা', 'ডেটা', 'sql', 'python', 'analytics', 'dbt', 'bi', 'warehouse'],
+  ['seo', 'এসইও', 'market', 'marketing', 'মার্কেটিং', 'growth', 'demand', 'social'],
+  ['writ', 'writer', 'writing', 'রাইটার', 'রাইটিং', 'doc', 'documentation', 'copy', 'content', 'technical'],
+];
+
+function stemSearchToken(token: string): string {
+  const t = token.trim().toLowerCase();
+  if (t.length <= 3) return t;
+  if (t.endsWith('ers') && t.length > 5) return t.slice(0, -3);
+  if (t.endsWith('er') && t.length > 4) return t.slice(0, -2);
+  if (t.endsWith('ing') && t.length > 5) return t.slice(0, -3);
+  if (t.endsWith('ics') && t.length > 5) return t.slice(0, -1);
+  if (t.endsWith('s') && !t.endsWith('ss') && t.length > 4) return t.slice(0, -1);
+  return t;
+}
+
+function expandSearchToken(token: string): string[] {
+  const stem = stemSearchToken(token);
+  const related = new Set<string>([token, stem]);
+  for (const group of SEARCH_SYNONYM_GROUPS) {
+    if (group.some((item) => item === token || item === stem || stemSearchToken(item) === stem)) {
+      for (const item of group) related.add(item);
+    }
+  }
+  return Array.from(related);
+}
+
+function scoreSmartSearch(haystack: string, rawQuery: string): number {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return 1;
+  const hay = haystack.toLowerCase();
+  let score = 0;
+
+  // Strong bonus for exact contiguous phrase match
+  if (hay.includes(q)) {
+    score += 120;
+  }
+
+  const rawTokens = q
+    .split(/[\s,./&|+-]+/)
+    .map((tok) => tok.trim())
+    .filter((tok) => tok.length >= 2 && !SEARCH_STOP_WORDS.has(tok));
+
+  const tokens = rawTokens.length > 0 ? rawTokens : [q];
+  let directHits = 0;
+  let synonymHits = 0;
+
+  for (const tok of tokens) {
+    const stem = stemSearchToken(tok);
+    if (hay.includes(tok) || (stem.length >= 3 && hay.includes(stem))) {
+      directHits += 1;
+      score += 40;
+    } else {
+      const synonyms = expandSearchToken(tok);
+      if (synonyms.some((syn) => syn.length >= 2 && hay.includes(syn))) {
+        synonymHits += 1;
+        score += 14;
+      }
+    }
+  }
+
+  // Bonus when every token matches directly or via stem
+  if (directHits === tokens.length) {
+    score += 35;
+  }
+
+  // Must match at least one token (directly or via curated synonym)
+  if (directHits === 0 && synonymHits === 0 && score === 0) {
+    return 0;
+  }
+  return score;
+}
+
 interface LightboxItem {
   title: string;
   summary: string;
@@ -137,6 +229,7 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
   // Search & Sort
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [sortBy, setSortBy] = useState<SortKey>('recommended');
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
 
   // Filter states (matching all Behance Hire/Services/Explore filters + extra helpful filters)
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -189,10 +282,88 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
 
   const categoryStripRef = useRef<HTMLDivElement>(null);
   const workStripRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const sortMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (initialQuery) setSearchQuery(initialQuery);
   }, [initialQuery]);
+
+  useEffect(() => {
+    if (!sortMenuOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (sortMenuRef.current && !sortMenuRef.current.contains(e.target as Node)) {
+        setSortMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSortMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [sortMenuOpen]);
+
+  const sortOptions: {
+    id: SortKey;
+    labelBn: string;
+    labelEn: string;
+    hintBn: string;
+    hintEn: string;
+    Icon: typeof Sparkles;
+  }[] = [
+    {
+      id: 'recommended',
+      labelBn: 'সুপারিশকৃত',
+      labelEn: 'Recommended',
+      hintBn: 'সেরা ম্যাচ, PRO ও উচ্চ সফলতা',
+      hintEn: 'Best match, PRO & top success',
+      Icon: Sparkles,
+    },
+    {
+      id: 'online-first',
+      labelBn: 'এখন অনলাইন আগে',
+      labelEn: 'Online Now First',
+      hintBn: 'সরাসরি সক্রিয় ফ্রিল্যান্সার প্রথমে',
+      hintEn: 'Active specialists online right now',
+      Icon: Radio,
+    },
+    {
+      id: 'top-rated',
+      labelBn: 'সেরা রেটিং / জনপ্রিয়',
+      labelEn: 'Top Rated',
+      hintBn: 'সর্বোচ্চ জব সাকসেস ও রিভিউ',
+      hintEn: 'Highest job success & reviews',
+      Icon: Award,
+    },
+    {
+      id: 'lowest-price',
+      labelBn: 'কম রেট থেকে বেশি',
+      labelEn: 'Lowest Price',
+      hintBn: 'ন্যূনতম ৳১০০/ঘণ্টা থেকে শুরু',
+      hintEn: 'Starting from ৳100/hr minimum',
+      Icon: ArrowDownNarrowWide,
+    },
+    {
+      id: 'highest-price',
+      labelBn: 'বেশি রেট থেকে কম',
+      labelEn: 'Highest Price',
+      hintBn: 'সিনিয়র ও প্রিন্সিপাল স্পেশালিস্ট',
+      hintEn: 'Senior & principal specialists',
+      Icon: ArrowUpWideNarrow,
+    },
+    {
+      id: 'fastest-response',
+      labelBn: 'দ্রুত রিপ্লাই',
+      labelEn: 'Fastest Response',
+      hintBn: 'তাৎক্ষণিক সাড়া দেওয়া ফ্রিল্যান্সার',
+      hintEn: 'Quickest reply turnaround time',
+      Icon: Zap,
+    },
+  ];
+  const activeSortOption = sortOptions.find((opt) => opt.id === sortBy) || sortOptions[0];
 
   const toggleSaveFreelancer = (flId: string, name: string) => {
     setSavedIds((prev) => {
@@ -300,9 +471,11 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
         const localized = localizeFreelancer(raw);
         const meta = getFallbackDiscoveryMeta(raw.id, raw.category, raw.location, raw.skills);
         const presence = getFreelancerPresence(raw, user?.uid, presenceTick);
-        return { raw, fl: localized, meta, presence };
+        const searchHaystack = `${raw.displayName} ${localized.displayName} ${raw.title} ${localized.title} ${raw.category} ${raw.specialty} ${raw.overview} ${localized.overview} ${raw.skills.join(' ')} ${meta.tools.join(' ')} ${meta.discoveryCategories.join(' ')} ${raw.location} ${meta.city}`;
+        const searchScore = q ? scoreSmartSearch(searchHaystack, q) : 1;
+        return { raw, fl: localized, meta, presence, searchScore };
       })
-      .filter(({ raw, fl, meta, presence }) => {
+      .filter(({ raw, fl, meta, presence, searchScore }) => {
         if (mode === 'saved' && !savedIds.includes(raw.id)) return false;
 
         if (selectedCategory !== 'All') {
@@ -337,8 +510,7 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
         if (selectedExp !== 'all' && raw.experienceLevel !== selectedExp) return false;
 
         if (!q) return true;
-        const hay = `${raw.displayName} ${fl.displayName} ${raw.title} ${fl.title} ${raw.category} ${raw.specialty} ${raw.overview} ${fl.overview} ${raw.skills.join(' ')} ${meta.tools.join(' ')} ${meta.discoveryCategories.join(' ')} ${raw.location} ${meta.city}`.toLowerCase();
-        return hay.includes(q);
+        return searchScore > 0;
       });
 
     return mapped.sort((a, b) => {
@@ -351,7 +523,10 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
       if (sortBy === 'fastest-response') {
         return Number(b.meta.respondsQuickly) - Number(a.meta.respondsQuickly) || Number(b.presence.isOnline) - Number(a.presence.isOnline);
       }
-      // Recommended: online + PRO + jobSuccess
+      // Recommended: search relevance first when query active, then online + PRO + jobSuccess
+      if (q && b.searchScore !== a.searchScore) {
+        return b.searchScore - a.searchScore;
+      }
       return (
         Number(b.meta.isPro) - Number(a.meta.isPro) ||
         Number(b.presence.isOnline) - Number(a.presence.isOnline) ||
@@ -427,8 +602,8 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
       if (selectedExp !== 'all' && srv.experienceLevel !== selectedExp) return false;
       if (deliveryFilter !== 'all' && srv.deliveryKey !== deliveryFilter) return false;
       if (!q) return true;
-      const hay = `${srv.titleBn} ${srv.titleEn} ${srv.descriptionBn} ${srv.descriptionEn} ${srv.category} ${srv.tools.join(' ')} ${srv.creator.name} ${srv.creator.location}`.toLowerCase();
-      return hay.includes(q);
+      const hay = `${srv.titleBn} ${srv.titleEn} ${srv.descriptionBn} ${srv.descriptionEn} ${srv.category} ${srv.tools.join(' ')} ${srv.creator.name} ${srv.creator.location}`;
+      return scoreSmartSearch(hay, q) > 0;
     });
 
     return [...list].sort((a, b) => {
@@ -436,6 +611,11 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
       if (sortBy === 'highest-price') return b.fromPriceBdt - a.fromPriceBdt;
       if (sortBy === 'top-rated') return b.creator.completedProjects - a.creator.completedProjects;
       if (sortBy === 'fastest-response') return Number(b.respondsQuickly) - Number(a.respondsQuickly);
+      if (q) {
+        const sa = scoreSmartSearch(`${a.titleBn} ${a.titleEn} ${a.category} ${a.tools.join(' ')}`, q);
+        const sb = scoreSmartSearch(`${b.titleBn} ${b.titleEn} ${b.category} ${b.tools.join(' ')}`, q);
+        if (sb !== sa) return sb - sa;
+      }
       return Number(b.creator.isPro) - Number(a.creator.isPro) || b.creator.completedProjects - a.creator.completedProjects;
     });
   }, [
@@ -480,12 +660,17 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
       }
       if (selectedColor && prj.colorHex !== selectedColor) return false;
       if (!q) return true;
-      const hay = `${prj.titleBn} ${prj.titleEn} ${prj.summaryBn} ${prj.summaryEn} ${prj.ownerName} ${prj.category} ${prj.tools.join(' ')} ${prj.city}`.toLowerCase();
-      return hay.includes(q);
+      const hay = `${prj.titleBn} ${prj.titleEn} ${prj.summaryBn} ${prj.summaryEn} ${prj.ownerName} ${prj.category} ${prj.tools.join(' ')} ${prj.city}`;
+      return scoreSmartSearch(hay, q) > 0;
     });
 
     return [...list].sort((a, b) => {
       if (sortBy === 'top-rated') return b.likes - a.likes;
+      if (q) {
+        const sa = scoreSmartSearch(`${a.titleBn} ${a.titleEn} ${a.category} ${a.tools.join(' ')}`, q);
+        const sb = scoreSmartSearch(`${b.titleBn} ${b.titleEn} ${b.category} ${b.tools.join(' ')}`, q);
+        if (sb !== sa) return sb - sa;
+      }
       return b.views - a.views;
     });
   }, [
@@ -884,43 +1069,48 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
           </button>
 
           {openPrice && (
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[10px] font-semibold text-[#555D58] dark:text-[#9FC7B8] mb-1">
-                  {t('সর্বনিম্ন (৳)', 'Minimum')}
-                </label>
-                <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#555D58] dark:text-[#9FC7B8]">
-                    ৳
-                  </span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={minPrice}
-                    onChange={(e) => setMinPrice(e.target.value)}
-                    placeholder={t('যেকোনো', 'Any')}
-                    className="w-full pl-6 pr-2 py-1.5 text-xs font-mono tabular-nums bg-[#FFFFFF] dark:bg-[#091812] text-[#0A0C0B] dark:text-white border border-[#D8DFDA] dark:border-[#244337] rounded-lg focus:outline-none focus:border-[#006A4E]"
-                  />
+            <div className="mt-3 space-y-2">
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#555D58] dark:text-[#9FC7B8] mb-1">
+                    {t('সর্বনিম্ন (৳১০০+)', 'Min (৳100+)')}
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#555D58] dark:text-[#9FC7B8]">
+                      ৳
+                    </span>
+                    <input
+                      type="number"
+                      min={SCHEMA_LIMITS.RATE_MIN}
+                      value={minPrice}
+                      onChange={(e) => setMinPrice(e.target.value)}
+                      placeholder={t('১০০', '100')}
+                      className="w-full pl-6 pr-2 py-1.5 text-xs font-mono tabular-nums bg-[#FFFFFF] dark:bg-[#091812] text-[#0A0C0B] dark:text-white border border-[#D8DFDA] dark:border-[#244337] rounded-lg focus:outline-none focus:border-[#006A4E]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-[#555D58] dark:text-[#9FC7B8] mb-1">
+                    {t('সর্বোচ্চ (৳)', 'Maximum')}
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#555D58] dark:text-[#9FC7B8]">
+                      ৳
+                    </span>
+                    <input
+                      type="number"
+                      min={SCHEMA_LIMITS.RATE_MIN}
+                      value={maxPrice}
+                      onChange={(e) => setMaxPrice(e.target.value)}
+                      placeholder={t('যেকোনো', 'Any')}
+                      className="w-full pl-6 pr-2 py-1.5 text-xs font-mono tabular-nums bg-[#FFFFFF] dark:bg-[#091812] text-[#0A0C0B] dark:text-white border border-[#D8DFDA] dark:border-[#244337] rounded-lg focus:outline-none focus:border-[#006A4E]"
+                    />
+                  </div>
                 </div>
               </div>
-              <div>
-                <label className="block text-[10px] font-semibold text-[#555D58] dark:text-[#9FC7B8] mb-1">
-                  {t('সর্বোচ্চ (৳)', 'Maximum')}
-                </label>
-                <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#555D58] dark:text-[#9FC7B8]">
-                    ৳
-                  </span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(e.target.value)}
-                    placeholder={t('যেকোনো', 'Any')}
-                    className="w-full pl-6 pr-2 py-1.5 text-xs font-mono tabular-nums bg-[#FFFFFF] dark:bg-[#091812] text-[#0A0C0B] dark:text-white border border-[#D8DFDA] dark:border-[#244337] rounded-lg focus:outline-none focus:border-[#006A4E]"
-                  />
-                </div>
-              </div>
+              <p className="text-[10px] text-[#006A4E] dark:text-[#6EE7B7] font-medium">
+                {t('ন্যূনতম ঘণ্টাভিত্তিক রেট ৳১০০/ঘণ্টা · ফিক্সড ৳৫০০+', 'Min hourly rate ৳100/hr · Fixed from ৳500')}
+              </p>
             </div>
           )}
         </div>
@@ -1306,41 +1496,125 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
             </div>
           </div>
 
-          {/* Right: Sort Dropdown (Image 1, 4 & 5) */}
-          <div className="relative shrink-0">
-            <label className="sr-only" htmlFor="discovery-sort-select">
-              {t('সাজান', 'Sort by')}
-            </label>
-            <div className="inline-flex items-center h-11 rounded-full bg-[#FFFFFF] dark:bg-[#11261E] border border-[#DCD5C0] dark:border-[#244337] px-3.5 gap-1.5">
-              <span className="text-[11px] font-medium text-[#5B6560] dark:text-[#9FC7B8] hidden sm:inline">
+          {/* Right: Pro-Level Custom Royal Emerald & Gold Sort Dropdown */}
+          <div ref={sortMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              id="discovery-sort-select"
+              aria-haspopup="listbox"
+              aria-expanded={sortMenuOpen}
+              onClick={() => setSortMenuOpen((prev) => !prev)}
+              className={`group inline-flex items-center h-11 rounded-full pl-3.5 pr-3 gap-2 border transition-all cursor-pointer shadow-xs ${
+                sortMenuOpen
+                  ? 'bg-[#003B2B] dark:bg-[#004432] border-[#C69C4B] text-white ring-2 ring-[#C69C4B]/30 shadow-md'
+                  : 'bg-[#FFFFFF] dark:bg-[#11261E] border-[#D5CEB8] dark:border-[#264A3D] text-[#0A0C0B] dark:text-[#F0F6F2] hover:border-[#006A4E] dark:hover:border-[#C69C4B]'
+              }`}
+            >
+              <span
+                className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                  sortMenuOpen
+                    ? 'bg-[#C69C4B]/25 text-[#F4E1AA]'
+                    : 'bg-[#E6F4EE] dark:bg-[#0D3326] text-[#005A42] dark:text-[#6EE7B7]'
+                }`}
+              >
+                <activeSortOption.Icon className="w-3.5 h-3.5" />
+              </span>
+              <span
+                className={`text-[11px] font-medium hidden sm:inline ${
+                  sortMenuOpen ? 'text-[#CBE4DA]' : 'text-[#5B6560] dark:text-[#9FC7B8]'
+                }`}
+              >
                 {t('সাজান:', 'Sort:')}
               </span>
-              <select
-                id="discovery-sort-select"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortKey)}
-                className="bg-transparent text-xs sm:text-sm font-semibold text-[#0A0C0B] dark:text-[#F0F6F2] focus:outline-none cursor-pointer pr-1"
+              <span className="text-xs sm:text-sm font-bold tracking-tight whitespace-nowrap">
+                {t(activeSortOption.labelBn, activeSortOption.labelEn)}
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                  sortMenuOpen
+                    ? 'rotate-180 text-[#E5C784]'
+                    : 'text-[#5B6560] dark:text-[#9FC7B8] group-hover:text-[#006A4E] dark:group-hover:text-[#E5C784]'
+                }`}
+              />
+            </button>
+
+            {sortMenuOpen && (
+              <div
+                role="listbox"
+                aria-label={t('ফলাফল সাজান', 'Sort results')}
+                className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-[285px] sm:w-[305px] rounded-2xl bg-[#FFFDF9] dark:bg-[#0A1D16] border border-[#C69C4B]/65 dark:border-[#C69C4B]/45 shadow-[0_24px_48px_-12px_rgba(0,38,28,0.34)] overflow-hidden z-50"
               >
-                <option value="recommended" className="text-[#0A0C0B]">
-                  {t('সুপারিশকৃত', 'Recommended')}
-                </option>
-                <option value="online-first" className="text-[#0A0C0B]">
-                  {t('এখন অনলাইন আগে', 'Online Now First')}
-                </option>
-                <option value="top-rated" className="text-[#0A0C0B]">
-                  {t('সেরা রেটিং / জনপ্রিয়', 'Top Rated')}
-                </option>
-                <option value="lowest-price" className="text-[#0A0C0B]">
-                  {t('কম রেট থেকে বেশি', 'Lowest Price')}
-                </option>
-                <option value="highest-price" className="text-[#0A0C0B]">
-                  {t('বেশি রেট থেকে কম', 'Highest Price')}
-                </option>
-                <option value="fastest-response" className="text-[#0A0C0B]">
-                  {t('দ্রুত রিপ্লাই', 'Fastest Response')}
-                </option>
-              </select>
-            </div>
+                {/* 3-color Bangladesh Emerald-Gold-Crimson Top Accent */}
+                <div className="h-[3px] w-full bg-gradient-to-r from-[#006A4E] via-[#C69C4B] to-[#D92338]" />
+
+                {/* Executive Header */}
+                <div className="px-4 py-2.5 bg-gradient-to-r from-[#002D21] to-[#004432] flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#E5C784]" />
+                    <span className="text-[11px] font-bold tracking-wide uppercase text-[#F4EFE0]">
+                      {t('ফলাফল সাজানোর ক্রম', 'Sort Discovery Results')}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-white/10 text-[#7CF0BE]">
+                    PRO
+                  </span>
+                </div>
+
+                {/* Options List */}
+                <div className="p-1.5 space-y-0.5">
+                  {sortOptions.map((opt) => {
+                    const isSelected = sortBy === opt.id;
+                    const OptionIcon = opt.Icon;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          setSortBy(opt.id);
+                          setSortMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-[#004432] to-[#005A42] text-white shadow-sm ring-1 ring-[#C69C4B]/60'
+                            : 'text-[#141816] dark:text-[#E5F2EC] hover:bg-[#EDF5F1] dark:hover:bg-[#122D23]'
+                        }`}
+                      >
+                        <span
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border ${
+                            isSelected
+                              ? 'bg-white/12 border-[#E5C784]/50 text-[#F4D98C]'
+                              : 'bg-[#F4F1E6] dark:bg-[#0F261D] border-[#DFD8C4] dark:border-[#1E3F33] text-[#005A42] dark:text-[#6EE7B7]'
+                          }`}
+                        >
+                          <OptionIcon className="w-4 h-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs sm:text-[13px] font-bold leading-tight">
+                            {t(opt.labelBn, opt.labelEn)}
+                          </span>
+                          <span
+                            className={`block text-[10px] mt-0.5 leading-snug ${
+                              isSelected
+                                ? 'text-[#CBE8DC]'
+                                : 'text-[#5B6560] dark:text-[#8FB5A6]'
+                            }`}
+                          >
+                            {t(opt.hintBn, opt.hintEn)}
+                          </span>
+                        </span>
+                        {isSelected && (
+                          <span className="w-5 h-5 rounded-full bg-[#C69C4B] text-[#00261C] flex items-center justify-center shrink-0 shadow-xs">
+                            <Check className="w-3 h-3 stroke-[3]" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -1757,8 +2031,8 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
                             </div>
                           </div>
 
-                          {/* Interactive Tool Filter Buttons Row (matching Image 1) */}
-                          <div className="flex flex-wrap items-center gap-2">
+                          {/* Clean Borderless Highlighted Skill & Tool Tags (Lato / Arial) */}
+                          <div className="flex flex-wrap items-center gap-2 pt-0.5">
                             {visibleTools.map((tool) => {
                               const isToolActive = selectedTool === tool;
                               return (
@@ -1766,10 +2040,10 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
                                   key={tool}
                                   type="button"
                                   onClick={() => setSelectedTool(isToolActive ? '' : tool)}
-                                  className={`px-3 py-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                                  className={`inline-flex items-center px-3.5 py-1.5 rounded-full border-0 text-[12px] sm:text-[13px] font-bold font-['Lato',Arial,sans-serif] tracking-normal transition-colors cursor-pointer ${
                                     isToolActive
-                                      ? 'bg-[#004432] text-white border-[#004432]'
-                                      : 'bg-[#F8F6EE] dark:bg-[#122920] text-[#1E2421] dark:text-[#D6E8E0] border-[#E0DAC6] dark:border-[#244337] hover:bg-[#ECE8D8] dark:hover:bg-[#17352A]'
+                                      ? 'bg-[#004432] text-white shadow-xs'
+                                      : 'bg-[#D7F0E4] dark:bg-[#123B2D] text-[#004432] dark:text-[#7CF0BE] hover:bg-[#004432] hover:text-white dark:hover:bg-[#006A4E] dark:hover:text-white'
                                   }`}
                                 >
                                   {tool}
@@ -1785,9 +2059,9 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
                                     [raw.id]: !prev[raw.id],
                                   }))
                                 }
-                                className="px-2.5 py-1 rounded-lg border border-[#E0DAC6] dark:border-[#244337] bg-[#F4F1E6] dark:bg-[#10241C] text-xs font-semibold text-[#00503A] dark:text-[#E5C784] hover:bg-[#EAE5D5] dark:hover:bg-[#17352A] cursor-pointer"
+                                className="inline-flex items-center px-3 py-1.5 rounded-full border-0 bg-[#F5E4B8] dark:bg-[#3A2B10] text-[12px] sm:text-[13px] font-bold font-['Lato',Arial,sans-serif] text-[#7A5108] dark:text-[#F6DC93] hover:bg-[#C69C4B] hover:text-white transition-colors cursor-pointer tabular-nums"
                               >
-                                {showAllTools ? t('কম', 'Less') : `+${toLocalDigits(extraToolsCount, lang)}`}
+                                {showAllTools ? t('কম দেখুন', 'Less') : `+${toLocalDigits(extraToolsCount, lang)}`}
                               </button>
                             )}
                           </div>
@@ -1965,6 +2239,17 @@ export function SearchTalentPage({ initialQuery = '', onNavigate }: SearchTalent
                                     <RefreshCw className="w-3.5 h-3.5 text-[#006A4E] dark:text-[#6EE7B7] shrink-0" />
                                     <span>{t(srv.conceptsBn, srv.conceptsEn)}</span>
                                   </p>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
+                                  {srv.tools.slice(0, 3).map((tool) => (
+                                    <span
+                                      key={tool}
+                                      className="inline-flex items-center px-2.5 py-0.5 rounded-full border-0 bg-[#D7F0E4] dark:bg-[#123B2D] text-[#004432] dark:text-[#7CF0BE] text-[11px] font-bold font-['Lato',Arial,sans-serif]"
+                                    >
+                                      {tool}
+                                    </span>
+                                  ))}
                                 </div>
                               </div>
 

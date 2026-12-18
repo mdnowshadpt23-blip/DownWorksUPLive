@@ -582,7 +582,7 @@ export function FreelancerProfilePage({
                   {profile.skills.map((skill) => (
                     <span
                       key={skill}
-                      className="px-3 py-1 bg-[#ECEFED] text-[#141816] text-xs font-medium rounded-[4px]"
+                      className="px-3.5 py-1 border-0 bg-[#D7F0E4] dark:bg-[#123B2D] text-[#004432] dark:text-[#7CF0BE] text-xs font-bold font-['Lato',Arial,sans-serif] rounded-full"
                     >
                       {skill}
                     </span>

@@ -109,8 +109,8 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
             <div className="flex-1 flex flex-wrap items-center justify-center text-center gap-x-2.5 gap-y-1 text-[#0A0C0B]">
               <span className="font-normal">
                 {t(
-                  'ফিক্সড প্রজেক্ট মাত্র ৳৫০০ টাকা থেকে · বিকাশ, নগদ, রকেট, উপায়, ব্যাংক একাউন্ট ও ক্যাশ পিকআপ পেমেন্ট সুবিধা।',
-                  'Fixed-price projects starting at ৳500 · bKash, Nagad, Rocket, Upay, Bank Account & Cash Pickup supported.'
+                  'ফিক্সড প্রজেক্ট ৳৫০০ এবং ঘণ্টাভিত্তিক কাজ ন্যূনতম ৳১০০/ঘণ্টা থেকে · বিকাশ, নগদ, রকেট, উপায়, ব্যাংক ও ক্যাশ পিকআপ সুবিধা।',
+                  'Fixed projects from ৳500 & hourly rates from ৳100/hr · bKash, Nagad, Rocket, Upay, Bank & Cash Pickup supported.'
                 )}
               </span>
               <button
@@ -175,8 +175,8 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
 
             <p className="text-base sm:text-lg text-[#F0F8F4] leading-relaxed max-w-xl mx-auto lg:mx-0 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
               {t(
-                'যাচাইকৃত দক্ষ ফ্রিল্যান্সারদের সাথে আত্মবিশ্বাসের সাথে কাজ করুন — স্বচ্ছ টাকা (৳) বিডিং, বিকাশ/নগদ/রকেট/উপায়/ব্যাংক/ক্যাশ পিকআপ পেমেন্ট এবং মাত্র ৫০০ টাকা থেকে ফিক্সড প্রজেক্ট।',
-                'Hire proven independent specialists with confidence — transparent BDT (৳) terms, bKash, Nagad, Rocket, Upay, Bank & Cash Pickup payouts, starting at ৳500.'
+                'যাচাইকৃত দক্ষ ফ্রিল্যান্সারদের সাথে আত্মবিশ্বাসের সাথে কাজ করুন — স্বচ্ছ টাকা (৳) বিডিং, বিকাশ/নগদ/রকেট/উপায়/ব্যাংক/ক্যাশ পিকআপ পেমেন্ট, ন্যূনতম ৳১০০/ঘণ্টা এবং ৳৫০০ থেকে ফিক্সড প্রজেক্ট।',
+                'Hire proven independent specialists with confidence — transparent BDT (৳) terms, bKash, Nagad, Rocket, Upay, Bank & Cash Pickup payouts, hourly from ৳100/hr & fixed from ৳500.'
               )}
             </p>
 
@@ -242,7 +242,7 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
             <div className="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs font-medium text-[#E4F2EC] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#5CE6A0] shrink-0" />
-                {t('ন্যূনতম ফিক্সড প্রজেক্ট ৳৫০০', 'Fixed projects from ৳500')}
+                {t('ফিক্সড ৳৫০০ · ঘণ্টাভিত্তিক ৳১০০/ঘণ্টা', 'Fixed from ৳500 · Hourly from ৳100/hr')}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#5CE6A0] shrink-0" />
@@ -342,8 +342,8 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                   </h3>
                   <p className="text-xs text-[#3C4440] dark:text-[#BED4C8] mt-1.5 leading-relaxed">
                     {t(
-                      'ন্যূনতম ৳৫০০ ফিক্সড বা ঘণ্টাভিত্তিক চুক্তিতে যাচাইকৃত স্পেশালিস্ট',
-                      'Verified specialists for fixed-price (min ৳500) and hourly retainers'
+                      'ন্যূনতম ৳৫০০ ফিক্সড বা ৳১০০/ঘণ্টা চুক্তিতে যাচাইকৃত স্পেশালিস্ট',
+                      'Verified specialists for fixed-price (min ৳500) and hourly (min ৳100/hr)'
                     )}
                   </p>
                 </div>
@@ -356,10 +356,10 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
         <div className="mt-12 pt-8 border-t border-[#DFD8C4] grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8 text-center lg:text-left">
           <div className="min-w-0">
             <p className="font-mono text-xl sm:text-3xl font-bold text-[#003B2B] tabular-nums">
-              {t('৳৫০০', '৳500')}
+              {t('৳১০০ / ৳৫০০', '৳100 / ৳500')}
             </p>
             <p className="text-xs sm:text-sm text-[#262B28] mt-1">
-              {t('ন্যূনতম ফিক্সড প্রজেক্ট বাজেট', 'Minimum fixed-price project budget')}
+              {t('ন্যূনতম ঘণ্টাভিত্তিক ও ফিক্সড বাজেট', 'Min hourly rate & fixed-price budget')}
             </p>
           </div>
           <div className="min-w-0">
@@ -460,9 +460,16 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
                       {fl.overview}
                     </p>
 
-                    <p className="font-mono text-xs text-[#5A5445] mt-3 truncate">
-                      {fl.skills.slice(0, 5).join(' · ')}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-center lg:justify-start gap-1.5 mt-3">
+                      {fl.skills.slice(0, 5).map((skill) => (
+                        <span
+                          key={skill}
+                          className="inline-flex items-center px-3 py-1 rounded-full bg-[#D7F0E4] dark:bg-[#123B2D] text-[#004432] dark:text-[#7CF0BE] text-xs font-bold font-['Lato',Arial,sans-serif] tracking-normal"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </article>
@@ -541,11 +548,15 @@ export function HomePage({ onNavigate, onSearchRedirect }: HomePageProps) {
       <footer className="relative bg-gradient-to-r from-[#002D21] via-[#003E2E] to-[#00281D] text-[#D6E8E0] py-10">
         <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#004432] via-[#C69C4B] to-[#D92338]" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between text-center lg:text-left gap-6">
-          <div>
-            <span className="font-display text-lg font-bold text-white">
-              DownWorks<span className="text-[#FF5A6B]">Up</span>
+          <div className="flex flex-col items-center lg:items-start">
+            <span className="inline-flex items-center bg-[#FFFDF9] px-3 py-1.5 rounded-lg border border-[#E5C784]/50 shadow-sm">
+              <img
+                src="./assets/aistudio/DownWorksUp_transparent_logo_fd6f751e.png"
+                alt="DownWorksUp"
+                className="h-8 w-auto object-contain"
+              />
             </span>
-            <p className="text-xs text-[#C2DACE] mt-1">
+            <p className="text-xs text-[#C2DACE] mt-2">
               © {formatNumber(new Date().getFullYear())}{' '}
               {t(
                 'ডাউনওয়ার্কসআপ — প্রিমিয়াম স্বাধীন ফ্রিল্যান্সিং মার্কেটপ্লেস।',

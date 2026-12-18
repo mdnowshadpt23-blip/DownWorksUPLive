@@ -3,10 +3,10 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-bn: "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", serif;
-  --font-display: "Bricolage Grotesque", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", serif;
-  --font-sans: "Public Sans", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", serif;
-  --font-mono: "IBM Plex Mono", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-bn: "Lato", Arial, "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", sans-serif;
+  --font-display: "Lato", Arial, "Bricolage Grotesque", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", sans-serif;
+  --font-sans: "Lato", Arial, "Public Sans", "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", "Tiro Bangla", sans-serif;
+  --font-mono: "IBM Plex Mono", "Lato", Arial, "SutonnyOMJ", "SolaimanLipi", "Noto Serif Bengali", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
